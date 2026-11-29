@@ -16,7 +16,8 @@
     get profile() { return 'shelfsense_profile' + acct(); },
     get menu() { return 'shelfsense_menu' + acct(); },
     get cart() { return 'shelfsense_cart' + acct(); },
-    get orna() { return 'shelfsense_orna' + acct(); }
+    get orna() { return 'shelfsense_orna' + acct(); },
+    ornaA11y: 'shelfsense_orna_a11y'
   };
 
   const TIERS = {
@@ -92,6 +93,8 @@
   const saveCart = (c) => { write(KEYS.cart, Object.assign(loadCart(), c)); notify(KEYS.cart); };
   const loadOrna = () => read(KEYS.orna) || null;
   const saveOrna = (data) => write(KEYS.orna, data);
+  const loadOrnaA11y = () => read(KEYS.ornaA11y) || null;
+  const saveOrnaA11y = (prefs) => write(KEYS.ornaA11y, prefs);
 
   const num = (n) => Math.round(n).toLocaleString('he-IL');
   const money = (n, digits) => '₪' + Number(n).toLocaleString('he-IL', {
@@ -171,7 +174,7 @@
 
   window.ShelfSense = {
     KEYS, TIERS, GOALS, ACTIVITY, DEFAULT_PROFILE,
-    calcMacros, loadProfile, saveProfile, loadMenu, saveMenu, loadCart, saveCart, loadOrna, saveOrna, currentMenu, currentCart,
+    calcMacros, loadProfile, saveProfile, loadMenu, saveMenu, loadCart, saveCart, loadOrna, saveOrna, loadOrnaA11y, saveOrnaA11y, currentMenu, currentCart,
     num, money, fields, apply
   };
 
