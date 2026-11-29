@@ -23,7 +23,7 @@ tailwind.config = {
         'on-primary-fixed-variant': '#115E59',
         'inverse-primary': '#5EEAD4',
         // Secondary — amber
-        'secondary': '#D97706',
+        'secondary': '#AD4E08', // spec amber #D97706 is 3.2:1 on white; this AA-safe shade (5.0:1) is used for text and filled buttons
         'secondary-container': '#FEF3C7',
         'on-secondary': '#FFFFFF',
         'on-secondary-container': '#92400E',
@@ -32,7 +32,7 @@ tailwind.config = {
         'on-secondary-fixed': '#78350F',
         'on-secondary-fixed-variant': '#92400E',
         // Tertiary — savings / protein
-        'tertiary': '#059669',
+        'tertiary': '#047857', // spec savings green #059669 is 3.8:1 on white; AA-safe (5.5:1)
         'tertiary-container': '#047857',
         'on-tertiary': '#FFFFFF',
         'on-tertiary-container': '#ECFDF5',
@@ -54,7 +54,7 @@ tailwind.config = {
         'surface-container-highest': '#DCE3EC',
         'on-surface': '#0F172A',
         'on-surface-variant': '#475569',
-        'outline': '#94A3B8',
+        'outline': '#5F6F85', // was 2.6:1 (failed for text and field borders); now 5.1:1
         'outline-variant': '#E2E8F0',
         'inverse-surface': '#0F172A',
         'inverse-on-surface': '#F8FAFC',
@@ -68,8 +68,10 @@ tailwind.config = {
         'macro-protein-bg': '#ECFDF5',
         'macro-carbs': '#D97706',
         'macro-carbs-bg': '#FFFBEB',
+        'macro-carbs-text': '#B45309', // AA-safe text shade for carbs pills (the bar keeps #D97706)
         'macro-fat': '#B45309',
-        'macro-fat-bg': '#F8FAFC'
+        'macro-fat-bg': '#F8FAFC',
+        'macro-fat-text': '#92400E'
       },
       borderRadius: {
         DEFAULT: '0.25rem',
@@ -157,7 +159,7 @@ tailwind.config = {
   ];
   function mountTabbar() {
     const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
-    if (page === 'onboarding.html' || page === 'login.html' || page === 'cook.html' || document.getElementById('ss-tabbar')) return;
+    if (page === 'onboarding.html' || page === 'login.html' || page === 'cook.html' || page === 'accessibility.html' || document.getElementById('ss-tabbar')) return;
     const nav = document.createElement('nav');
     nav.id = 'ss-tabbar';
     nav.setAttribute('aria-label', 'ניווט ראשי');

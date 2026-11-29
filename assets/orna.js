@@ -1012,7 +1012,7 @@
         animation: ornaPop 0.28s ease-out;
       }
       #orna-nudge-close {
-        background: transparent; border: none; color: #94A3B8; cursor: pointer;
+        background: transparent; border: none; color: #475569; cursor: pointer;
         padding: 0; font-size: 16px; line-height: 1; flex-shrink: 0;
       }
       #orna-nudge-close:hover { color: #0F172A; }

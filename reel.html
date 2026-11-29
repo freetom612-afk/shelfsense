@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl" class="h-full bg-slate-950 text-slate-100">
-<head><script src="assets/auth.js"></script>
+<head><script src="assets/auth.js"></script><script src="assets/a11y.js"></script>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>ShelfSense — Reel: קערת בקר טחון ואורז</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,7 +50,7 @@
 <body class="h-full w-full flex items-center justify-center bg-neutral-950 p-0 sm:p-4 overflow-hidden select-none">
 
   <!-- Mobile 9:16 Video Container Mockup -->
-  <div class="relative w-full max-w-[420px] h-full sm:h-[860px] sm:max-h-[95vh] sm:rounded-[36px] overflow-hidden shadow-2xl bg-black border border-slate-800 flex flex-col justify-between" id="videoWrapper">
+  <div class="relative w-full max-w-[420px] h-full sm:h-[860px] sm:max-h-[95vh] sm:rounded-[36px] overflow-hidden shadow-2xl bg-black border border-slate-800 flex flex-col justify-between" id="videoWrapper" role="main" aria-label="סרטון מתכון">
 
     <!-- SCENE MEDIA LAYERS (9:16 Background Images with Zoom & Motion) -->
 
@@ -100,7 +100,7 @@
           <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
           <span id="timeCounter">00:00 / 00:15</span>
         </div>
-        <button id="btnSoundToggle" class="w-8 h-8 rounded-full bg-black/50 backdrop-blur-md border border-white/20 flex items-center justify-center text-slate-200 hover:text-white transition">
+        <button id="btnSoundToggle" aria-label="השתקה והפעלת קול" class="w-8 h-8 rounded-full bg-black/50 backdrop-blur-md border border-white/20 flex items-center justify-center text-slate-200 hover:text-white transition">
           <svg id="iconSoundOn" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
           <svg id="iconSoundMute" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z m12 0l4-4m0 4l-4-4"></path></svg>
         </button>
@@ -119,14 +119,14 @@
 
       <!-- Like / Save / Export -->
       <div class="flex flex-col items-center">
-        <button id="likeBtn" class="w-11 h-11 rounded-full bg-black/50 backdrop-blur-md border border-white/20 flex items-center justify-center text-rose-400 hover:text-rose-300 shadow active:scale-90 transition">
+        <button id="likeBtn" aria-label="אהבתי" class="w-11 h-11 rounded-full bg-black/50 backdrop-blur-md border border-white/20 flex items-center justify-center text-rose-400 hover:text-rose-300 shadow active:scale-90 transition">
           <svg class="w-6 h-6 fill-rose-500" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
         </button>
         <span class="text-[10px] text-slate-200 mt-1 font-semibold">14.8K</span>
       </div>
 
       <div class="flex flex-col items-center">
-        <button class="w-11 h-11 rounded-full bg-black/50 backdrop-blur-md border border-white/20 flex items-center justify-center text-white shadow active:scale-90 transition">
+        <button type="button" aria-label="תגובות" class="w-11 h-11 rounded-full bg-black/50 backdrop-blur-md border border-white/20 flex items-center justify-center text-white shadow active:scale-90 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
         </button>
         <span class="text-[10px] text-slate-200 mt-1 font-semibold">324</span>
@@ -268,7 +268,7 @@
       <!-- Playback Controls, Scene Jumpers, and CTA -->
       <div class="flex items-center justify-between gap-3 mt-1">
         <!-- Play / Pause Button -->
-        <button id="btnPlayPause" class="w-10 h-10 rounded-full bg-teal-500 hover:bg-teal-400 text-slate-950 flex items-center justify-center font-bold shadow-lg transition active:scale-95">
+        <button id="btnPlayPause" aria-label="ניגון והשהיה של הסרטון" class="w-10 h-10 rounded-full bg-teal-500 hover:bg-teal-400 text-slate-950 flex items-center justify-center font-bold shadow-lg transition active:scale-95">
           <!-- Pause Icon (Default playing) -->
           <svg id="iconPause" class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
           <!-- Play Icon -->

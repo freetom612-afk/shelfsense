@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="he">
-<head><script src="assets/auth.js"></script>
+<head><script src="assets/auth.js"></script><script src="assets/a11y.js"></script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>ShelfSense — 10 מתכונים דלי קלוריות</title>
@@ -116,8 +116,8 @@
     return `<div class="flex flex-wrap gap-1 font-label-sm text-label-sm">
       <span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-semibold">${r.kcal} קק״ל</span>
       <span class="px-2 py-0.5 rounded-full bg-macro-protein-bg text-macro-protein">${r.protein}ג חלבון</span>
-      <span class="px-2 py-0.5 rounded-full bg-macro-carbs-bg text-macro-carbs">${r.carbs}ג פחמימה</span>
-      <span class="px-2 py-0.5 rounded-full bg-macro-fat-bg text-macro-fat border border-outline-variant">${r.fat}ג שומן</span>
+      <span class="px-2 py-0.5 rounded-full bg-macro-carbs-bg text-macro-carbs-text">${r.carbs}ג פחמימה</span>
+      <span class="px-2 py-0.5 rounded-full bg-macro-fat-bg text-macro-fat-text border border-outline-variant">${r.fat}ג שומן</span>
     </div>`;
   }
 

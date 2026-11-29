@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html dir="rtl" lang="he"><head><script src="assets/auth.js"></script>
+<html dir="rtl" lang="he"><head><script src="assets/auth.js"></script><script src="assets/a11y.js"></script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>ShelfSense - מדריך מתכון ועוגן בישול: קערת עוף מקסיקני</title>
@@ -60,7 +60,7 @@
 <!-- Right Trailing Actions -->
 <div class="flex items-center gap-space-sm">
 <div class="relative hidden lg:block">
-<input class="h-10 w-64 pl-4 pr-10 rounded-lg border border-outline-variant text-body-md font-body-md bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="חיפוש מתכון, רכיב, ערכי מאקרו..." type="text"/>
+<input class="h-10 w-64 pl-4 pr-10 rounded-lg border border-outline-variant text-body-md font-body-md bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" aria-label="חיפוש מתכון, רכיב או ערכי מאקרו" placeholder="חיפוש מתכון, רכיב, ערכי מאקרו..." type="text"/>
 <span class="material-symbols-outlined absolute right-3 top-2.5 text-outline pointer-events-none" data-icon="search">search</span>
 </div>
 <button aria-label="Notifications" class="p-2 text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 rounded-lg active:scale-[0.98]">
@@ -89,7 +89,7 @@
 <!-- Top Video Frame Bar -->
 <div class="px-space-md py-space-sm bg-surface-container-low border-b border-outline-variant/60 flex items-center justify-between">
 <div class="flex items-center gap-space-sm">
-<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary font-label-sm text-label-sm border border-primary/20">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-on-primary-fixed-variant font-label-sm text-label-sm border border-primary/20">
 <span class="w-2 h-2 rounded-full bg-primary animate-ping"></span>
 <span>🎥 סרטון מתכון רץ (15 שניות Reel)</span>
 </span>
@@ -126,7 +126,7 @@
 <!-- Video Overlay: Quick Scrub Stage Markers (Floating Pills) -->
 <div class="absolute top-12 left-4 right-4 hidden sm:flex items-center justify-between pointer-events-none">
 <div class="flex flex-wrap gap-2 pointer-events-auto">
-<button class="bg-surface-container-lowest/90 backdrop-blur-md text-primary font-label-sm text-label-sm px-3 py-1 rounded-full border border-primary shadow-sm hover:bg-primary hover:text-white transition-colors flex items-center gap-1">
+<button class="bg-surface-container-lowest/90 backdrop-blur-md text-on-primary-fixed-variant font-label-sm text-label-sm px-3 py-1 rounded-full border border-primary shadow-sm hover:bg-primary hover:text-white transition-colors flex items-center gap-1">
 <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
 <span>0-3s: הירו וערכים תזונתיים</span>
 </button>
@@ -137,7 +137,7 @@
 <span>10-15s: חלוקה ל-3 קופסאות</span>
 </button>
 </div>
-<span class="bg-secondary-container text-on-secondary font-label-sm text-label-sm px-2.5 py-1 rounded-md font-semibold tracking-wide hidden sm:block">
+<span class="bg-secondary-container text-on-secondary-container font-label-sm text-label-sm px-2.5 py-1 rounded-md font-semibold tracking-wide hidden sm:block">
             LIVE PREVIEW
           </span>
 </div>
@@ -247,7 +247,7 @@
 <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-label-lg">1</span>
 <span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-2 py-0.5 rounded">12 דק׳ בישול</span>
 </div>
-<h4 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-2">בישול בסיס האורז הבסמטי</h4>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-2">בישול בסיס האורז הבסמטי</h3>
 <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
               שוטפים את האורז עד למים צלולים. מבשלים ביחס של 1:1.5 מים רותחים עם מעט מלח. מכבים ומשהים 5 דקות מכוסה לשמירה על מרקם אוורירי ומופרד.
             </p>
@@ -264,7 +264,7 @@
 <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-label-lg">2</span>
 <span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-2 py-0.5 rounded">8 דק׳ במחבת</span>
 </div>
-<h4 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-2">תיבול וצריבת חזה העוף</h4>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-2">תיבול וצריבת חזה העוף</h3>
 <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
               מערבבים את רצועות העוף עם כף שמן זית, פפריקה מעושנת, כמון, שום ומלח. מחממים מחבת פסים לוהטת וצורבים 3-4 דקות מכל צד עד להזהבה עסיסית.
             </p>
@@ -281,7 +281,7 @@
 <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-label-lg">3</span>
 <span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-2 py-0.5 rounded">3 דק׳ הקפצה</span>
 </div>
-<h4 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-2">הקפצת שעועית וירקות</h4>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-2">הקפצת שעועית וירקות</h3>
 <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
               באותה מחבת ללא שטיפה, מקפיצים בצל, פלפלים ועגבניות, ומוסיפים את השעועית השחורה לספיגת מיצי הצריבה והתבלינים.
             </p>
@@ -298,7 +298,7 @@
 <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-label-lg">4</span>
 <span class="font-label-sm text-label-sm bg-tertiary-fixed text-on-tertiary-fixed px-2 py-0.5 rounded font-bold">אחסון שבועי</span>
 </div>
-<h4 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-2">הרכבה וחלוקה לקופסאות</h4>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-2">הרכבה וחלוקה לקופסאות</h3>
 <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
               מחלקים בצורה שווה ל-3 קופסאות זכוכית אטומות הרמטית: מצע אורז, רצועות עוף צרובות, ותערובת שעועית וירקות.
             </p>
@@ -461,8 +461,8 @@ function renderRecipe() {
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-space-sm">
         ${card('חלבון', d.protein, 'גרם', 'text-macro-protein', 'bg-macro-protein')}
         ${card('קלוריות', d.kcal, 'קק״ל', 'text-on-surface', 'bg-primary')}
-        ${card('פחמימות', d.carbs, 'גרם', 'text-macro-carbs', 'bg-macro-carbs')}
-        ${card('שומן', d.fat, 'גרם', 'text-macro-fat', 'bg-macro-fat')}
+        ${card('פחמימות', d.carbs, 'גרם', 'text-macro-carbs-text', 'bg-macro-carbs')}
+        ${card('שומן', d.fat, 'גרם', 'text-macro-fat-text', 'bg-macro-fat')}
       </div>
     </div>
     <div class="lg:col-span-4 bg-surface-container-lowest rounded-xl border border-outline-variant/80 p-space-md shadow-sm flex flex-col gap-space-sm">
@@ -509,7 +509,7 @@ function renderRecipe() {
       <div class="bg-surface-container-low/40 rounded-xl border border-outline-variant/60 p-space-md flex flex-col justify-between">
         <div><div class="flex items-center justify-between mb-3"><span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-label-lg">${i + 1}</span>
         <span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-2 py-0.5 rounded">${min} דק׳</span></div>
-        <h4 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-2">${t}</h4>
+        <h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-2">${t}</h3>
         <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">${body}</p></div>
       </div>`).join('');
     initStepTimers();

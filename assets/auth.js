@@ -37,7 +37,7 @@
   }
 
   // ---- gate ----
-  if (!isLogin && !(session && session.email)) {
+  if (!isLogin && page !== 'accessibility.html' && !(session && session.email)) {
     document.documentElement.style.visibility = 'hidden';
     location.replace('login.html?next=' + encodeURIComponent(page + location.search + location.hash));
     return;
