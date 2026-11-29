@@ -96,7 +96,13 @@
   const clampPeople = (n) => Math.max(1, Math.min(8, Math.round(Number(n) || 1)));
 
   // ---------- household ----------
-  const DEFAULT_HOUSEHOLD = { mode: 'couple', members: [], dateNight: { on: false, dish: '' }, cart: Object.assign({}, DEFAULT_CART) };
+  // How the other person relates to you; chosen by whoever creates the invite code.
+  const RELATIONS = {
+    partner:  { label: 'בן/בת זוג',     icon: 'favorite' },
+    roommate: { label: 'שותפ/ה לדירה', icon: 'groups' },
+    family:   { label: 'משפחה / אחר',   icon: 'family_restroom' }
+  };
+  const DEFAULT_HOUSEHOLD = { members: [], dateNight: { on: false, dish: '', with: '' }, cart: Object.assign({}, DEFAULT_CART) };
   const loadHousehold = () => {
     const h = read(KEYS.household) || {};
     return Object.assign({}, DEFAULT_HOUSEHOLD, h, {
@@ -119,11 +125,12 @@
     enc(str) { let s = ''; new TextEncoder().encode(str).forEach((b) => { s += String.fromCharCode(b); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },
     dec(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return new TextDecoder().decode(Uint8Array.from(atob(s), (c) => c.charCodeAt(0))); }
   };
-  function makeInvite() {
+  // rel = how YOU relate to the person who will receive the code (partner / roommate / family)
+  function makeInvite(rel) {
     const m = selfMember();
-    return 'SS1.' + b64u.enc(JSON.stringify({ v: 1, n: m.name, t: m.tier, k: m.calories, p: m.protein, c: m.carbs, f: m.fat, r: m.restrictions, d: m.dislikes, x: m.people, m: m.menu }));
+    return 'SS1.' + b64u.enc(JSON.stringify({ v: 1, q: RELATIONS[rel] ? rel : 'family', n: m.name, t: m.tier, k: m.calories, p: m.protein, c: m.carbs, f: m.fat, r: m.restrictions, d: m.dislikes, x: m.people, m: m.menu }));
   }
-  function inviteLink() { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'household.html?join=' + encodeURIComponent(makeInvite()); }
+  function inviteLink(rel) { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'account.html?join=' + encodeURIComponent(makeInvite(rel)); }
   /** Validate and sanitise an invite code (or a link containing one). Returns { ok, member } or { ok:false, error }. */
   function parseInvite(input) {
     const D = window.ShelfSenseData;
@@ -140,7 +147,7 @@
     const num1 = (v, lo, hi) => { v = Number(v); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : lo; };
     const arr = (v) => (Array.isArray(v) ? v.slice(0, 20).map((x) => str(x, 30)).filter(Boolean) : []);
     const member = {
-      name: str(o.n, 30) || 'חבר/ה', tier: TIERS[o.t] ? o.t : 'balanced', calories: num1(o.k, 1000, 6000), protein: num1(o.p, 0, 500), carbs: num1(o.c, 0, 900), fat: num1(o.f, 0, 400),
+      rel: RELATIONS[o.q] ? o.q : 'family', name: str(o.n, 30) || 'חבר/ה', tier: TIERS[o.t] ? o.t : 'balanced', calories: num1(o.k, 1000, 6000), protein: num1(o.p, 0, 500), carbs: num1(o.c, 0, 900), fat: num1(o.f, 0, 400),
       restrictions: arr(o.r), dislikes: arr(o.d), people: clampPeople(o.x), menu, addedAt: Date.now()
     };
     let h = 5381; const sig = member.name + JSON.stringify(menu); for (let i = 0; i < sig.length; i++) h = ((h << 5) + h + sig.charCodeAt(i)) >>> 0;
@@ -263,7 +270,7 @@
   window.ShelfSense = {
     KEYS, TIERS, GOALS, ACTIVITY, DEFAULT_PROFILE,
     calcMacros, loadProfile, saveProfile, loadMenu, saveMenu, loadCart, saveCart, loadOrna, saveOrna, currentMenu, currentCart,
-    clampPeople, loadHousehold, saveHousehold, selfMember, makeInvite, inviteLink, parseInvite,
+    clampPeople, RELATIONS, loadHousehold, saveHousehold, selfMember, makeInvite, inviteLink, parseInvite,
     num, money, fields, apply
   };
 
