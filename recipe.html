@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <!-- Tailwind CSS v3 -->
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script src="assets/data.js"></script><script src="assets/state.js"></script>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script src="assets/data.js"></script><script src="assets/state.js"></script><script src="assets/recipes.js"></script><script src="assets/cook-steps.js"></script>
 <!-- Injected Tailwind Config -->
 <script src="assets/theme.js"></script><script src="assets/orna.js"></script>
 <style>
@@ -499,7 +499,8 @@ function renderRecipe() {
   document.getElementById('recipe-video').hidden = notFlagship;
   if (notFlagship) {
     const fresh = d.ing.filter(([pid]) => RD.PRODUCTS[pid].cat === 'fresh').map(([pid]) => RD.PRODUCTS[pid].name);
-    const steps = [
+    const stepKinds = window.ShelfSenseCook;
+    const steps = d.steps && d.steps.length ? d.steps.map(([text, min], i) => [stepKinds ? stepKinds.KIND_LABEL[stepKinds.classify(text)] : 'שלב ' + (i + 1), escR(text), min || 0]) : [
       ['הכנת המצרכים', 'שוטפים, חותכים ומודדים: ' + (fresh.join(', ') || 'מוצרי המזווה') + '.', 5],
       ['בישול', escR(d.desc), Math.max(3, d.prep - 8)],
       [d.type === 'anchor' ? 'חלוקה לקופסאות' : 'הגשה', d.type === 'anchor' ? `מחלקים ל-${portions} קופסאות ומקררים — טרי עד 4 ימים.` : 'מרכיבים בצלחת ומגישים מיד.', 3]
@@ -508,7 +509,7 @@ function renderRecipe() {
     document.getElementById('steps-grid').innerHTML = steps.map(([t, body, min], i) => `
       <div class="bg-surface-container-low/40 rounded-xl border border-outline-variant/60 p-space-md flex flex-col justify-between">
         <div><div class="flex items-center justify-between mb-3"><span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-label-lg">${i + 1}</span>
-        <span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-2 py-0.5 rounded">${min} דק׳</span></div>
+        <span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-2 py-0.5 rounded">${min ? min + ' דק׳' : 'ללא טיימר'}</span></div>
         <h4 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-2">${t}</h4>
         <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">${body}</p></div>
       </div>`).join('');
