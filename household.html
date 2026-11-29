@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<script src="assets/auth.js"></script><script src="assets/a11y.js"></script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ShelfSense — סל משותף</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/data.js"></script>
+<script src="assets/state.js"></script>
+<script src="assets/theme.js"></script>
+<script src="assets/product-art.js"></script>
+<style>
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; line-height: 1; vertical-align: middle; }
+  .fill-icon { font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body class="bg-background text-on-surface antialiased min-h-screen flex flex-col">
+
+<header class="sticky top-0 z-40 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant">
+  <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-space-md">
+    <a class="flex items-center gap-space-xs font-headline-sm text-headline-sm font-bold text-primary" href="index.html">
+      <span class="material-symbols-outlined fill-icon text-[28px]">restaurant_menu</span><span>ShelfSense</span>
+    </a>
+    <a href="dashboard.html" class="font-label-lg text-label-lg text-primary underline">חזרה לתפריט</a>
+  </div>
+</header>
+
+<main class="flex-grow w-full max-w-3xl mx-auto px-4 py-space-md md:py-space-lg flex flex-col gap-space-lg">
+
+  <section class="flex flex-col gap-space-xs">
+    <h1 class="font-headline-lg text-headline-lg md:font-display-lg md:text-display-lg tracking-tight">סל משותף</h1>
+    <p class="font-body-lg text-body-lg text-on-surface-variant">הקניות של כל המחוברים באותה עגלה. לכל אחד נשאר התפריט האישי שלו, והעלות מתחלקת לפי מה שכל אחד אוכל.</p>
+  </section>
+
+  <!-- nobody linked yet -->
+  <section id="empty" class="hidden rounded-xl border border-outline-variant bg-surface-container-lowest p-space-lg flex flex-col gap-space-sm items-start">
+    <span class="material-symbols-outlined fill-icon text-[40px] text-primary" aria-hidden="true">group_add</span>
+    <h2 class="font-headline-md text-headline-md">עדיין לא חיברתם אף אחד</h2>
+    <p class="font-body-lg text-body-lg text-on-surface-variant">בהגדרות החשבון אפשר לשתף את התפריט עם בן/בת זוג, שותפים לדירה או משפחה, ולקבל סל אחד לכולם.</p>
+    <a href="account.html" class="h-12 px-space-lg rounded-lg bg-primary text-on-primary font-label-lg text-label-lg hover:bg-surface-tint inline-flex items-center">להגדרות שיתוף</a>
+  </section>
+
+  <div id="content" class="flex flex-col gap-space-lg" hidden>
+
+    <section aria-labelledby="h-members" class="flex flex-col gap-space-sm">
+      <div class="flex items-center justify-between gap-space-sm">
+        <h2 id="h-members" class="font-headline-md text-headline-md">מי בעגלה</h2>
+        <a href="account.html" class="font-label-lg text-label-lg text-primary underline">ניהול חיבורים</a>
+      </div>
+      <ul id="members" class="flex flex-col gap-space-xs"></ul>
+    </section>
+
+    <!-- date night (only with a partner) -->
+    <section id="date-box" aria-labelledby="h-date" class="rounded-xl border border-outline-variant bg-surface-container-lowest p-space-md flex flex-col gap-space-sm" hidden>
+      <div class="flex items-start justify-between gap-space-md">
+        <div>
+          <h2 id="h-date" class="font-headline-md text-headline-md flex items-center gap-2"><span class="material-symbols-outlined fill-icon text-secondary" aria-hidden="true">wine_bar</span>ערב דייט</h2>
+          <p class="font-body-md text-body-md text-on-surface-variant">ארוחה מיוחדת לשניים שנוספת לסל, מעבר לתפריט השבועי של כל אחד.</p>
+        </div>
+        <button type="button" id="date-toggle" role="switch" aria-checked="false" aria-labelledby="h-date" class="shrink-0 w-14 h-8 rounded-full border-2 border-outline relative transition-colors"><span class="absolute top-0.5 w-6 h-6 rounded-full bg-white shadow transition-all" id="date-knob" style="inset-inline-start:2px"></span></button>
+      </div>
+      <div id="date-pick" hidden class="flex flex-col gap-space-xs">
+        <div id="date-with-row" class="flex flex-col gap-space-xs" hidden>
+          <label for="date-with" class="font-label-lg text-label-lg">עם מי?</label>
+          <select id="date-with" class="h-12 rounded-lg border border-outline bg-white px-3 font-body-lg text-body-lg"></select>
+        </div>
+        <label for="date-dish" class="font-label-lg text-label-lg">איזו מנה?</label>
+        <select id="date-dish" class="h-12 rounded-lg border border-outline bg-white px-3 font-body-lg text-body-lg"></select>
+        <p id="date-info" class="font-body-md text-body-md text-on-surface-variant"></p>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-cart" class="flex flex-col gap-space-sm">
+      <h2 id="h-cart" class="font-headline-md text-headline-md">הסל</h2>
+      <div id="cart-summary" class="rounded-xl border border-outline-variant bg-surface-container-lowest p-space-md flex flex-col gap-space-md" style="font-variant-numeric: tabular-nums;"></div>
+      <div id="cart-lines" class="flex flex-col gap-space-xs" style="font-variant-numeric: tabular-nums;"></div>
+      <p class="font-label-md text-label-md text-on-surface-variant">מחירי אב-טיפוס. מוצרי מזווה (שמן, תבלינים, אורז ועוד) מסומנים כ"קיים בבית" ואינם בסל.</p>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  const SS = window.ShelfSense, D = window.ShelfSenseData, A = window.ShelfSenseA11y, REL = SS.RELATIONS;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let H = SS.loadHousehold();
+  const save = () => SS.saveHousehold(H);
+  const allMembers = () => [SS.selfMember()].concat(H.members);
+  const partners = () => H.members.filter((m) => m.rel === 'partner');
+
+  // ---------- who is in the cart ----------
+  function renderMembers() {
+    $('members').innerHTML = allMembers().map((m) => {
+      const tier = SS.TIERS[m.tier] || SS.TIERS.balanced;
+      const r = m.self ? null : (REL[m.rel] || REL.family);
+      return `<li class="rounded-xl border border-outline-variant bg-surface-container-lowest p-space-sm flex items-center gap-space-sm">
+        <span class="w-10 h-10 shrink-0 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline-sm text-headline-sm" aria-hidden="true">${esc((m.name || '?').trim()[0] || '?')}</span>
+        <div class="min-w-0 flex-1"><div class="font-label-lg text-label-lg">${esc(m.name)} <span class="font-normal text-on-surface-variant">${m.self ? '(אני)' : '• ' + r.label}</span></div>
+          <div class="font-label-md text-label-md text-on-surface-variant">${tier.label} • ${SS.num(m.calories)} קק״ל${m.people > 1 ? ' • מבשל/ת ל-' + m.people : ''}</div></div></li>`;
+    }).join('');
+  }
+
+  // ---------- date night (with a partner) ----------
+  function renderDate() {
+    const ps = partners();
+    $('date-box').hidden = !ps.length;
+    if (!ps.length) return;
+    if (!ps.some((p) => p.id === H.dateNight.with)) H.dateNight.with = ps[0].id;
+    const partner = ps.find((p) => p.id === H.dateNight.with);
+    const opts = D.dateNightOptions([SS.selfMember(), partner]);
+    $('date-toggle').disabled = !opts.length;
+    if (!opts.length) { $('date-pick').hidden = true; return; }
+    if (!opts.includes(H.dateNight.dish)) H.dateNight.dish = opts[0];
+    const on = !!H.dateNight.on;
+    $('date-toggle').setAttribute('aria-checked', String(on));
+    $('date-toggle').style.background = on ? '#0F766E' : '#fff';
+    $('date-knob').style.insetInlineStart = on ? '26px' : '2px';
+    $('date-pick').hidden = !on;
+    $('date-with-row').hidden = ps.length < 2;
+    $('date-with').innerHTML = ps.map((p) => `<option value="${esc(p.id)}" ${p.id === H.dateNight.with ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+    $('date-dish').innerHTML = opts.map((id) => `<option value="${id}" ${id === H.dateNight.dish ? 'selected' : ''}>${esc(D.DISHES[id].name)}</option>`).join('');
+    const d = D.DISHES[H.dateNight.dish];
+    $('date-info').textContent = d ? `מנה לשניים: ${d.kcal} קק״ל, ${d.protein}ג׳ חלבון לאדם. הדייט כולל גם את ההגבלות והרכיבים שאתם לא אוהבים.` : '';
+  }
+
+  // ---------- merged cart ----------
+  function currentCart() {
+    const members = allMembers();
+    const ps = partners();
+    const partner = ps.find((p) => p.id === H.dateNight.with) || ps[0];
+    const extra = (partner && H.dateNight.on && D.DISHES[H.dateNight.dish]) ? [{ id: 'date', dishId: H.dateNight.dish, servings: 2, label: 'ערב דייט' }] : [];
+    const cart = D.buildHouseholdCart(members, H.cart, extra);
+    // the date-night dinner is shared by the two partners only
+    const dateCost = cart.split.date || 0;
+    const perHead = {};
+    members.forEach((m) => { perHead[m.id] = (cart.split[m.id] || 0); });
+    if (extra.length) { perHead.self += dateCost / 2; perHead[partner.id] += dateCost / 2; }
+    return { cart, members, perHead, dateCost, hasDate: extra.length > 0, partner };
+  }
+
+  function renderCart() {
+    const { cart, members, perHead, dateCost, hasDate, partner } = currentCart();
+    const names = {}; members.forEach((m) => { names[m.id] = m.self ? 'אני' : m.name; }); names.date = 'ערב דייט';
+    const store = cart.store, other = store === 'רמי לוי' ? 'שופרסל' : 'רמי לוי';
+    const saved = Math.max(0, cart.chains[other] - cart.chains[store]);
+    const totalSplit = Object.values(perHead).reduce((a, b) => a + b, 0) || 1;
+    $('cart-summary').innerHTML = `
+      <div class="flex flex-wrap items-end justify-between gap-space-sm">
+        <div><div class="font-label-lg text-label-lg text-on-surface-variant">סה״כ לתשלום</div><div class="font-display-lg-mobile text-display-lg-mobile md:font-display-lg md:text-display-lg font-bold text-primary leading-none">${SS.money(cart.total, 2)}</div>
+          <div class="font-label-md text-label-md text-on-surface-variant mt-1">${cart.inCart.length} מוצרים • ${cart.packs} אריזות${saved > 0 ? ' • חוסך ' + SS.money(saved, 2) + ' מול ' + other : ''}</div></div>
+        <div class="flex gap-space-xs" role="radiogroup" aria-label="רשת שיווק">
+          ${['רמי לוי', 'שופרסל'].map((s) => `<button type="button" role="radio" aria-checked="${s === store}" data-store="${s}" class="store-btn px-space-md h-11 rounded-lg font-label-lg text-label-lg ${s === store ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-on-surface hover:bg-surface-container-highest'}">${s}</button>`).join('')}
+        </div>
+      </div>
+      <div>
+        <h3 class="font-headline-sm text-headline-sm mb-space-xs">חלוקת העלות</h3>
+        <ul class="flex flex-col gap-space-xs">
+          ${members.map((m) => { const v = perHead[m.id] || 0; return `<li><div class="flex justify-between font-label-lg text-label-lg"><span>${esc(names[m.id])}</span><span>${SS.money(v, 2)}</span></div>
+            <div class="h-2 rounded-full bg-surface-container-high overflow-hidden" aria-hidden="true"><div class="h-full bg-primary rounded-full" style="width:${(v / totalSplit * 100).toFixed(0)}%"></div></div></li>`; }).join('')}
+        </ul>
+        ${hasDate ? `<p class="font-label-md text-label-md text-on-surface-variant mt-space-xs">כולל ערב דייט (${SS.money(dateCost, 2)}) שמתחלק שווה בשווה ביניכם לבין ${esc(partner.name)}.</p>` : ''}
+        <p class="font-label-md text-label-md text-on-surface-variant mt-space-xs">החלוקה היא לפי כמה מכל מוצר נצרך בארוחות של כל אחד. אריזה שלמה משותפת בין כולם.</p>
+      </div>
+      <button type="button" id="export-btn" class="h-14 rounded-lg bg-primary text-on-primary font-headline-sm text-headline-sm shadow-md hover:bg-surface-tint flex items-center justify-center gap-2"><span class="material-symbols-outlined" aria-hidden="true">shopping_cart_checkout</span>ייצוא עגלה משותפת לסופר אונליין</button>
+      <p class="font-label-md text-label-md text-on-surface-variant text-center">התשלום מתבצע באתר הרשת.</p>`;
+
+    const lines = cart.inCart.slice().sort((a, b) => b.total - a.total);
+    $('cart-lines').innerHTML = lines.map((l) => {
+      const byWho = {}; l.uses.forEach((u) => { const k = u.who || 'date'; byWho[k] = (byWho[k] || 0) + u.amount; });
+      const who = Object.keys(byWho).map((k) => `${esc(names[k] || k)} ${D.fmtAmount(l.id, byWho[k])}`).join(' • ');
+      return `<div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-space-sm flex items-center gap-space-sm">
+        <div class="shrink-0">${window.ShelfSenseArt ? window.ShelfSenseArt.html(l.id, 48) : ''}</div>
+        <div class="min-w-0 flex-1"><div class="font-label-lg text-label-lg">${esc(l.product.name)} <span class="text-on-surface-variant font-normal">• ${l.packs}× ${esc(l.product.packLabel)}</span></div>
+          <div class="font-label-md text-label-md text-on-surface-variant">${who}</div></div>
+        <div class="font-headline-sm text-headline-sm shrink-0">${SS.money(l.total, 2)}</div></div>`;
+    }).join('');
+    $('export-btn').addEventListener('click', () => exportCart(cart, members.length));
+  }
+
+  function exportCart(cart, people) {
+    const overlay = document.createElement('div');
+    overlay.className = 'fixed inset-0 z-[10000] bg-inverse-surface/60 backdrop-blur-sm flex items-center justify-center p-4';
+    overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', 'ייצוא העגלה המשותפת הושלם');
+    overlay.innerHTML = `<div class="bg-surface-container-lowest rounded-2xl max-w-md w-full p-6 text-center shadow-2xl">
+      <div class="w-16 h-16 bg-tertiary/10 text-tertiary rounded-full flex items-center justify-center mx-auto mb-4"><span class="material-symbols-outlined text-[36px]" aria-hidden="true">check</span></div>
+      <h2 class="font-headline-md text-headline-md mb-2">העגלה המשותפת של ${cart.store} מוכנה</h2>
+      <p class="font-body-md text-body-md text-on-surface-variant mb-6">הוזרקו <strong>${cart.inCart.length}</strong> מוצרים (${cart.packs} אריזות) בסך <strong>${SS.money(cart.total, 2)}</strong> עבור ${people} אנשים. כדי לסיים: מאשרים את העגלה, משלמים ומתאמים משלוח באתר ${cart.store}.</p>
+      <button type="button" class="close-modal px-5 py-2.5 bg-primary text-on-primary rounded-lg font-label-lg text-label-lg">סגור</button></div>`;
+    document.body.appendChild(overlay);
+    const release = A ? A.trapFocus(overlay, () => close()) : null;
+    const close = () => { if (release) release(); overlay.remove(); const b = $('export-btn'); if (b) b.focus(); };
+    overlay.querySelector('.close-modal').addEventListener('click', close);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+    overlay.querySelector('.close-modal').focus();
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', (e) => {
+    const s = e.target.closest('.store-btn'); if (s) { H.cart.store = s.dataset.store; save(); renderCart(); }
+  });
+  $('date-toggle').addEventListener('click', () => { H.dateNight.on = !H.dateNight.on; save(); renderDate(); renderCart(); });
+  $('date-dish').addEventListener('change', (e) => { H.dateNight.dish = e.target.value; save(); renderDate(); renderCart(); });
+  $('date-with').addEventListener('change', (e) => { H.dateNight.with = e.target.value; save(); renderDate(); renderCart(); });
+  window.addEventListener('shelfsense:change', (e) => { if (e.detail && String(e.detail.key).indexOf('shelfsense_household') !== 0) renderAll(); });
+
+  function renderAll() {
+    H = SS.loadHousehold();
+    const has = H.members.length > 0;
+    $('empty').classList.toggle('hidden', has); $('content').hidden = !has;
+    if (!has) return;
+    renderMembers(); renderDate(); renderCart();
+  }
+  renderAll();
+  if (location.hash === '#date' && !$('date-box').hidden) { $('date-box').scrollIntoView({ block: 'center' }); $('date-toggle').focus(); }
+})();
+</script>
+</body>
+</html>

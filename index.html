@@ -1,6 +1,6 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head>
+<head><script src="assets/auth.js"></script><script src="assets/a11y.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ShelfSense | תזונה מדויקת • סל חכם • שיטת הלגו</title>
@@ -15,9 +15,9 @@
             --primary-hover: #115E59;
             --primary-light: #CCFBF1;
             --primary-fixed: #9CF2E8;
-            --secondary: #D97706;
+            --secondary: #B45309; /* AA-safe amber for text (spec #D97706 = 3.2:1 on white) */
             --secondary-light: #FEF3C7;
-            --tertiary: #059669;
+            --tertiary: #047857; /* AA-safe savings green (spec #059669 = 3.8:1) */
             --tertiary-light: #ECFDF5;
             --neutral-dark: #0F172A;
             --neutral-slate: #1E293B;
@@ -768,7 +768,7 @@
             margin: 0 auto 16px;
         }
 
-        .flow-step-item h4 {
+        .flow-step-item h3 {
             font-size: 1.05rem;
             font-weight: 700;
             margin-bottom: 8px;
@@ -844,7 +844,7 @@
         }
 
         .user-rating {
-            color: #F59E0B;
+            color: #B45309;
             font-size: 0.95rem;
             margin-bottom: 14px;
         }
@@ -875,7 +875,7 @@
             font-size: 1.1rem;
         }
 
-        .user-info h5 {
+        .user-info h3 {
             font-size: 0.95rem;
             font-weight: 700;
             color: var(--neutral-dark);
@@ -953,7 +953,7 @@
             margin-bottom: 14px;
         }
 
-        .footer-col h4 {
+        .footer-col h3 {
             color: var(--neutral-dark);
             font-size: 0.95rem;
             font-weight: 700;
@@ -1038,12 +1038,13 @@
             </nav>
 
             <div class="nav-actions">
-                <a href="onboarding.html" class="btn btn-secondary">כניסת משתמש</a>
+                
                 <a href="onboarding.html" class="btn btn-primary">בנה תפריט שבועי חינם</a>
             </div>
         </div>
     </header>
 
+    <main id="main-content">
     <!-- HERO SECTION -->
     <section class="hero">
         <div class="container">
@@ -1215,7 +1216,7 @@
                         </li>
                         <li>
                             <span class="bullet">✓</span>
-                            <span><strong>הזרקת עגלה בלחיצה אחת:</strong> העברת כל המק"טים ישירות לסופר אונליין לפי המחיר המשתלם ביותר.</span>
+                            <span><strong>הזרקת עגלה בלחיצה אחת:</strong> העברת כל המוצרים ישירות לסופר אונליין לפי המחיר המשתלם ביותר.</span>
                         </li>
                     </ul>
                 </div>
@@ -1388,7 +1389,7 @@
                         <ul class="feature-bullets">
                             <li><span class="check">✓</span> איחוד כמויות: 400 גרם עוף ממתכון א' + 600 גרם ממתכון ב' = 1 ק"ג בעגלה</li>
                             <li><span class="check">✓</span> החלפת מותגים חכמה בתוך הסל להוזלת מחיר (מותג פרטי מול מותג מוביל)</li>
-                            <li><span class="check">✓</span> כפתור "ייצוא עגלה לסופר אונליין" (הזרקת מק"טים ישירות לרמי לוי)</li>
+                            <li><span class="check">✓</span> כפתור "ייצוא עגלה לסופר אונליין" (הוספת המוצרים ישירות לעגלה ברמי לוי)</li>
                         </ul>
                         <div>
                             <a href="onboarding.html" class="btn btn-primary">העבר עגלה לסופר</a>
@@ -1413,25 +1414,25 @@
             <div class="flow-steps-grid">
                 <div class="flow-step-item">
                     <div class="step-circle">1</div>
-                    <h4>נתונים ויעדים</h4>
+                    <h3>נתונים ויעדים</h3>
                     <p>גיל, גובה, משקל ומטרה: חיטוב וגירעון קלורי, שמירה על משקל, או עלייה במסת שריר.</p>
                 </div>
 
                 <div class="flow-step-item">
                     <div class="step-circle">2</div>
-                    <h4>פרופיל תקציב</h4>
+                    <h3>פרופיל תקציב</h3>
                     <p>בחירה בין חסכוני (סטודנט/בייסיק), מאוזן (סטנדרט) או חופשי (דגים טריים ובקר פרימיום).</p>
                 </div>
 
                 <div class="flow-step-item">
                     <div class="step-circle">3</div>
-                    <h4>העדפות וכשרות</h4>
+                    <h3>העדפות וכשרות</h3>
                     <p>הגדרות כשרות, צמחוני/טבעוני, ללא גלוטן/לקטוז, וסימון מהיר של רכיבים שנואים.</p>
                 </div>
 
                 <div class="flow-step-item">
                     <div class="step-circle">4</div>
-                    <h4>תפריט & סל לסופר</h4>
+                    <h3>תפריט & סל לסופר</h3>
                     <p>המערכת מייצרת תפריט שבועי מודולרי, מזריקה את המצרכים לעגלה ואתם מוכנים!</p>
                 </div>
             </div>
@@ -1466,7 +1467,7 @@
                 </div>
 
                 <div class="pantry-card-sample">
-                    <h4 style="margin-bottom: 16px; font-weight: 700; color: var(--neutral-dark);">תצוגת סל קניות מפוצל • ShelfSense</h4>
+                    <h3 style="margin-bottom: 16px; font-weight: 700; color: var(--neutral-dark);">תצוגת סל קניות מפוצל • ShelfSense</h3>
                     
                     <div style="font-size: 0.8rem; font-weight: 700; color: var(--tertiary); margin-bottom: 8px;">
                         🥦 סל מתכלה שבועי (נכנס לעגלה אוטומטית)
@@ -1507,7 +1508,7 @@
 
             <div class="testimonials-grid">
                 <div class="testimonial-box">
-                    <div class="user-rating">★★★★★</div>
+                    <div class="user-rating" role="img" aria-label="דירוג 5 מתוך 5 כוכבים">★★★★★</div>
                     <p>
                         "שיטת הלגו פשוט הצילה אותי. בישלתי פעמיים בשבוע, הכל היה מדוד לקופסאות, 
                         וביום חמישי כשהייתי גמור מהעבודה פשוט שלפתי את ארוחת הגיבוי. גאוני!"
@@ -1515,14 +1516,14 @@
                     <div class="user-profile">
                         <div class="user-avatar">אב</div>
                         <div class="user-info">
-                            <h5>איתי ברקוביץ'</h5>
+                            <h3>איתי ברקוביץ'</h3>
                             <span>מתאמן בחיטוב, תל אביב</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="testimonial-box">
-                    <div class="user-rating">★★★★★</div>
+                    <div class="user-rating" role="img" aria-label="דירוג 5 מתוך 5 כוכבים">★★★★★</div>
                     <p>
                         "החיסכון בסופר אמיתי לגמרי. במקום לקנות בלי הכרה בשופרסל ולזרוק ירקות רקובים בסופ״ש, 
                         העגלה של ShelfSense ברמי לוי יצאה בדיוק ₪385 לכל השבוע."
@@ -1530,14 +1531,14 @@
                     <div class="user-profile">
                         <div class="user-avatar">שש</div>
                         <div class="user-info">
-                            <h5>שיר שפירא</h5>
+                            <h3>שיר שפירא</h3>
                             <span>הייטקיסטית ואמא לשניים, רמת גן</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="testimonial-box">
-                    <div class="user-rating">★★★★★</div>
+                    <div class="user-rating" role="img" aria-label="דירוג 5 מתוך 5 כוכבים">★★★★★</div>
                     <p>
                         "האונבורדינג לקח לי דקה וחצי. הוא ישר בנה לי תפריט עשיר בחלבון בלי גלוטן ובלי כוסברה 
                         והעביר את כל המוצרים ישירות לעגלה. חוסך לי לפחות 4 שעות שבועיות."
@@ -1545,7 +1546,7 @@
                     <div class="user-profile">
                         <div class="user-avatar">דכ</div>
                         <div class="user-info">
-                            <h5>דניאל כהן</h5>
+                            <h3>דניאל כהן</h3>
                             <span>סטודנט להנדסה, חיפה</span>
                         </div>
                     </div>
@@ -1568,6 +1569,8 @@
         </div>
     </section>
 
+    </main>
+
     <!-- FOOTER -->
     <footer class="footer">
         <div class="container">
@@ -1587,7 +1590,7 @@
                 </div>
 
                 <div class="footer-col">
-                    <h4>המוצר</h4>
+                    <h3>המוצר</h3>
                     <ul>
                         <li><a href="dashboard.html">שיטת הלגו (Meal Prep)</a></li>
                         <li><a href="recipe.html">דשבורד שבועי</a></li>
@@ -1598,7 +1601,7 @@
                 </div>
 
                 <div class="footer-col">
-                    <h4>רשתות שיווק</h4>
+                    <h3>רשתות שיווק</h3>
                     <ul>
                         <li><a href="#">רמי לוי אונליין</a></li>
                         <li><a href="#">שופרסל Online</a></li>
@@ -1608,12 +1611,12 @@
                 </div>
 
                 <div class="footer-col">
-                    <h4>חברה ומשפטי</h4>
+                    <h3>חברה ומשפטי</h3>
                     <ul>
                         <li><a href="#">אודות ShelfSense</a></li>
                         <li><a href="#">שקיפות נתונים ופרטיות</a></li>
                         <li><a href="#">תנאי שימוש</a></li>
-                        <li><a href="#">נגישות</a></li>
+                        <li><a href="accessibility.html">הצהרת נגישות</a></li>
                     </ul>
                 </div>
             </div>
