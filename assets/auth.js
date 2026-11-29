@@ -132,6 +132,7 @@
           <div dir="ltr" style="font-size:12px;color:#475569;text-align:right;overflow-wrap:anywhere">${esc(user.email)}</div>
         </div>
         <a role="menuitem" href="onboarding.html" style="display:block;padding:9px 12px;border-radius:8px;color:#0F172A;text-decoration:none">הגדרות פרופיל ותזונה</a>
+        <a role="menuitem" href="household.html" style="display:block;padding:9px 12px;border-radius:8px;color:#0F172A;text-decoration:none">משק הבית וסל משותף</a>
         ${isDev() ? '<a role="menuitem" href="?dev=0" style="display:block;padding:9px 12px;border-radius:8px;color:#B45309;text-decoration:none;background:#FFFBEB">מצב מפתח פעיל · לחצו לכיבוי</a>' : ''}
         <button role="menuitem" type="button" id="ss-logout" style="display:block;width:100%;text-align:right;padding:9px 12px;border-radius:8px;border:0;background:none;color:#B91C1C;font:600 14px Rubik,sans-serif;cursor:pointer">התנתקות</button>
       </div>`;
