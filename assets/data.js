@@ -333,27 +333,37 @@
 
   // ---------- Cart aggregation ----------
   // cartState: { brands: {pid: idx}, removed: [pid], extraPacks: {pid: n}, pantryAdded: [pid], store }
-  function buildCart(profile, menu, cartState) {
-    const state = Object.assign({ brands: {}, removed: [], extraPacks: {}, pantryAdded: [], store: 'רמי לוי' }, cartState || {});
-    const need = {}; // pid → { amount, uses: [{slot, dish, amount}] }
-    Object.entries(menu).forEach(([slot, dishId]) => {
-      if (!dishId) return;
-      const d = DISHES[dishId];
-      const servings = SLOTS[slot].servings;
-      d.ing.forEach(([pid, q]) => {
-        need[pid] = need[pid] || { amount: 0, uses: [] };
-        const amount = q * servings;
-        need[pid].amount += amount;
-        need[pid].uses.push({ slot, dishId, amount });
-      });
-    });
+  const TIER_ORDER = ['saver', 'balanced', 'free'];
+  const clampPeople = (n) => Math.max(1, Math.min(8, Math.round(Number(n) || 1)));
 
+  // Add one dish to a need map: pid -> { amount, uses: [{slot, dishId, amount, who}] }.
+  // `who` is the owner of the meal (used to split the household cart cost); `slot` is a SLOTS key or a free label.
+  function addDishNeeds(need, dishId, servings, slot, who) {
+    const d = DISHES[dishId];
+    if (!d) return;
+    d.ing.forEach(([pid, q]) => {
+      need[pid] = need[pid] || { amount: 0, uses: [] };
+      const amount = q * servings;
+      need[pid].amount += amount;
+      need[pid].uses.push({ slot, dishId, amount, who: who || null });
+    });
+  }
+  // One weekly menu (slot -> dishId) eaten by `people` people
+  function addMenuNeeds(need, menu, people, who) {
+    Object.entries(menu || {}).forEach(([slot, dishId]) => {
+      if (dishId && SLOTS[slot]) addDishNeeds(need, dishId, SLOTS[slot].servings * people, slot, who);
+    });
+  }
+
+  // need map -> whole packs, brand choices, prices and totals (shared by the personal and the household cart)
+  function finishCart(need, tier, cartState) {
+    const state = Object.assign({ brands: {}, removed: [], extraPacks: {}, pantryAdded: [], store: 'רמי לוי' }, cartState || {});
     // Private-label brands are named after the active chain
     const named = (b) => Object.assign({}, b, { name: b.privateLabel ? 'מותג פרטי ' + state.store : b.name });
     const line = (pid) => {
       const p = PRODUCTS[pid];
       const n = need[pid];
-      const idx = brandIndex(pid, profile.tier, state);
+      const idx = brandIndex(pid, tier, state);
       const neededPacks = n.amount > 0 ? Math.ceil(n.amount / p.pack - 1e-9) : 1;
       const packs = Math.max(1, neededPacks + (state.extraPacks[pid] || 0));
       const unitPrice = price(pid, idx, state.store);
@@ -383,6 +393,39 @@
     };
   }
 
+  // Personal cart. profile.people = how many people this account cooks for (amounts scale linearly).
+  function buildCart(profile, menu, cartState) {
+    const need = {};
+    addMenuNeeds(need, menu, clampPeople(profile && profile.people), null);
+    return finishCart(need, profile.tier, cartState);
+  }
+
+  // ---------- Household (several people, one cart) ----------
+  // members: [{ id, tier, people, menu }], extraMeals: [{ id, dishId, servings, label }]  (e.g. a date-night dinner)
+  // Brand defaults follow the most frugal member's budget profile. `split` = what each person owes, in proportion
+  // to how much of every product their own meals use (extra meals are listed under their own id).
+  function buildHouseholdCart(members, cartState, extraMeals) {
+    const need = {};
+    members.forEach(m => addMenuNeeds(need, m.menu, clampPeople(m.people), m.id));
+    (extraMeals || []).forEach(x => addDishNeeds(need, x.dishId, x.servings || 2, x.label || 'extra', x.id || 'extra'));
+    const idx = members.map(m => TIER_ORDER.indexOf(m.tier)).filter(i => i >= 0);
+    const tier = TIER_ORDER[idx.length ? Math.min.apply(null, idx) : 1];
+    const cart = finishCart(need, tier, cartState);
+    const split = {};
+    cart.inCart.forEach(l => {
+      if (!(l.need > 0)) return;
+      l.uses.forEach(u => { const k = u.who || 'extra'; split[k] = (split[k] || 0) + l.total * (u.amount / l.need); });
+    });
+    Object.keys(split).forEach(k => { split[k] = Math.round(split[k] * 100) / 100; });
+    cart.split = split; cart.tier = tier;
+    return cart;
+  }
+
+  // Special-occasion dinners for two. The household's diets and disliked ingredients are respected; the budget tier is not.
+  const DATE_DISHES = ['entrecote', 'salmon-quinoa', 'beef-mushroom', 'thighs-sweetpot'];
+  function dateNightOptions(members) {
+    return DATE_DISHES.filter(id => DISHES[id] && members.every(m => dietOk(DISHES[id], m.restrictions) && !dislikeHit(DISHES[id], m.dislikes)));
+  }
   // Human-readable amount in a product's unit
   function fmtAmount(pid, amount) {
     const u = PRODUCTS[pid].unit;
@@ -394,6 +437,7 @@
   window.ShelfSenseData = {
     PRODUCTS, DISHES, SLOTS, KCAL_TOL, PROTEIN_TOL,
     dietOk, dislikeHit, fitsProfile, slotCandidates, buildMenu, swapOptions,
-    buildCart, dishCost, fmtAmount, sku, defaultBrandIndex, price
+    buildCart, buildHouseholdCart, dateNightOptions, DATE_DISHES, TIER_ORDER, clampPeople,
+    dishCost, fmtAmount, sku, defaultBrandIndex, price
   };
 })();

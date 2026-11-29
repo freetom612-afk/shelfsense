@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<script src="assets/auth.js"></script><script src="assets/a11y.js"></script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ShelfSense — הגדרות חשבון ושיתוף</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/data.js"></script>
+<script src="assets/state.js"></script>
+<script src="assets/theme.js"></script>
+<style>
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; line-height: 1; vertical-align: middle; }
+  .fill-icon { font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24; }
+  .code-box { direction: ltr; text-align: left; font-family: ui-monospace, Consolas, monospace; font-size: 12px; word-break: break-all; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body class="bg-background text-on-surface antialiased min-h-screen flex flex-col">
+
+<header class="sticky top-0 z-40 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant">
+  <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-space-md">
+    <a class="flex items-center gap-space-xs font-headline-sm text-headline-sm font-bold text-primary" href="index.html">
+      <span class="material-symbols-outlined fill-icon text-[28px]">restaurant_menu</span><span>ShelfSense</span>
+    </a>
+    <a href="dashboard.html" class="font-label-lg text-label-lg text-primary underline">חזרה לתפריט</a>
+  </div>
+</header>
+
+<main class="flex-grow w-full max-w-3xl mx-auto px-4 py-space-md md:py-space-lg flex flex-col gap-space-lg">
+  <h1 class="font-headline-lg text-headline-lg md:font-display-lg md:text-display-lg tracking-tight">הגדרות חשבון</h1>
+
+  <div id="status" class="hidden rounded-xl p-space-sm px-space-md font-label-lg text-label-lg" role="status" aria-live="polite"></div>
+
+  <!-- profile -->
+  <section aria-labelledby="h-profile" class="rounded-xl border border-outline-variant bg-surface-container-lowest p-space-md flex flex-col gap-space-sm">
+    <h2 id="h-profile" class="font-headline-md text-headline-md">הפרופיל שלי</h2>
+    <div class="flex items-center gap-space-md">
+      <span id="me-avatar" class="w-14 h-14 shrink-0 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline-md text-headline-md" aria-hidden="true"></span>
+      <div class="min-w-0"><div id="me-name" class="font-headline-sm text-headline-sm"></div><div id="me-email" class="font-body-md text-body-md text-on-surface-variant" dir="ltr" style="text-align:right"></div><div id="me-line" class="font-body-md text-body-md text-on-surface-variant"></div></div>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-space-sm">
+      <div class="flex items-center gap-space-sm"><span class="font-label-lg text-label-lg">כמה אנשים אוכלים איתי?</span><div data-people-stepper></div></div>
+      <a href="onboarding.html" class="h-11 px-space-md rounded-lg border border-outline font-label-lg text-label-lg hover:border-primary inline-flex items-center gap-1"><span class="material-symbols-outlined" aria-hidden="true">tune</span>עריכת פרופיל ותזונה</a>
+    </div>
+  </section>
+
+  <!-- sharing -->
+  <section aria-labelledby="h-share" class="flex flex-col gap-space-sm">
+    <h2 id="h-share" class="font-headline-md text-headline-md flex items-center gap-2"><span class="material-symbols-outlined fill-icon text-primary" aria-hidden="true">share</span>שיתוף וחיבור</h2>
+    <p class="font-body-lg text-body-lg text-on-surface-variant">מחברים את התפריט שלכם עם אנשים שאתם גרים או אוכלים איתם, וקונים הכול בסל משותף אחד. לכל אחד נשאר התפריט האישי שלו.</p>
+
+    <!-- A. I share -->
+    <div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-space-md flex flex-col gap-space-sm">
+      <h3 class="font-headline-sm text-headline-sm">שיתוף התפריט שלי</h3>
+      <fieldset class="flex flex-col gap-space-xs">
+        <legend class="font-label-lg text-label-lg mb-1">עם מי אתם משתפים?</legend>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-xs" role="radiogroup" aria-label="עם מי משתפים" id="rel-group"></div>
+      </fieldset>
+      <div id="share-code-box" class="flex flex-col gap-space-sm" hidden>
+        <p class="font-body-md text-body-md text-on-surface-variant">שלחו את הקוד לאדם הזה. הקוד כולל את התפריט השבועי, יעד הקלוריות וההגבלות שלכם, בלי סיסמה ובלי מייל. אחרי שיצטרף, הוא יקבל קוד חוזר. הדביקו אותו בחלק "יש לי קוד" כדי שהחיבור יהיה משני הצדדים.</p>
+        <label for="my-code" class="sr-only">הקוד שלי</label>
+        <textarea id="my-code" readonly rows="3" class="w-full rounded-lg border border-outline bg-surface-container-low p-2 code-box"></textarea>
+        <div class="flex flex-wrap gap-space-sm">
+          <button type="button" id="copy-code" class="h-11 px-space-md rounded-lg border border-outline font-label-lg text-label-lg hover:border-primary flex items-center gap-1"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span>העתקת הקוד</button>
+          <button type="button" id="copy-link" class="h-11 px-space-md rounded-lg border border-outline font-label-lg text-label-lg hover:border-primary flex items-center gap-1"><span class="material-symbols-outlined" aria-hidden="true">link</span>העתקת קישור</button>
+          <button type="button" id="share-code" class="h-11 px-space-md rounded-lg bg-primary text-on-primary font-label-lg text-label-lg hover:bg-surface-tint flex items-center gap-1" hidden><span class="material-symbols-outlined" aria-hidden="true">ios_share</span>שיתוף</button>
+        </div>
+        <p class="font-label-md text-label-md text-on-surface-variant">אם התפריט שלכם ישתנה, שלחו קוד חדש.</p>
+      </div>
+    </div>
+
+    <!-- B. I have a code -->
+    <div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-space-md flex flex-col gap-space-sm">
+      <h3 class="font-headline-sm text-headline-sm">יש לי קוד</h3>
+      <form id="join-form" class="flex flex-col sm:flex-row gap-space-sm" novalidate>
+        <label for="join-input" class="sr-only">קוד שיתוף שקיבלתי</label>
+        <input id="join-input" type="text" class="flex-1 h-12 rounded-lg border border-outline bg-white px-3 code-box" placeholder="SS1.…" autocomplete="off" spellcheck="false"/>
+        <button type="submit" class="h-12 px-space-lg rounded-lg bg-primary text-on-primary font-label-lg text-label-lg hover:bg-surface-tint">בדיקת הקוד</button>
+      </form>
+      <div id="join-confirm" class="hidden rounded-xl border-2 border-primary bg-primary-fixed/50 p-space-md flex flex-col gap-space-sm" aria-live="polite"></div>
+    </div>
+
+    <!-- C. after joining: reply code + date night offer -->
+    <div id="join-result" class="hidden rounded-xl border border-tertiary/50 bg-tertiary-fixed/50 p-space-md flex flex-col gap-space-sm" aria-live="polite"></div>
+  </section>
+
+  <!-- connections -->
+  <section aria-labelledby="h-conn" class="flex flex-col gap-space-sm">
+    <h2 id="h-conn" class="font-headline-md text-headline-md">מחוברים אליי</h2>
+    <ul id="members" class="flex flex-col gap-space-sm"></ul>
+    <a id="cart-link" href="household.html" class="h-12 rounded-lg bg-primary text-on-primary font-label-lg text-label-lg hover:bg-surface-tint flex items-center justify-center gap-2" hidden><span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>לסל המשותף</a>
+  </section>
+</main>
+
+<script>
+(function () {
+  const SS = window.ShelfSense, D = window.ShelfSenseData, REL = SS.RELATIONS;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const MAX_OTHERS = 5;
+  let H = SS.loadHousehold();
+  let shareRel = '';
+  let pending = null;
+  const save = () => SS.saveHousehold(H);
+
+  function flash(msg, kind) {
+    const el = $('status');
+    el.textContent = msg;
+    el.className = 'rounded-xl p-space-sm px-space-md font-label-lg text-label-lg ' + (kind === 'error' ? 'bg-error-container text-on-error-container' : 'bg-tertiary-fixed text-on-tertiary-fixed-variant');
+    clearTimeout(flash.t); flash.t = setTimeout(() => el.classList.add('hidden'), 6000);
+  }
+
+  // ---------- profile ----------
+  function renderProfile() {
+    const me = SS.selfMember(), user = window.ShelfSenseAuth && window.ShelfSenseAuth.currentUser();
+    const tier = SS.TIERS[me.tier] || SS.TIERS.balanced;
+    $('me-avatar').textContent = (me.name || '?').trim()[0] || '?';
+    $('me-name').textContent = me.name;
+    $('me-email').textContent = user ? user.email : '';
+    $('me-line').textContent = `${tier.label} • ${SS.num(me.calories)} קק״ל • ${SS.num(me.protein)}ג׳ חלבון`;
+  }
+
+  // ---------- share (I create a code) ----------
+  function renderShare() {
+    $('rel-group').innerHTML = Object.keys(REL).map((k) => {
+      const on = k === shareRel;
+      return `<button type="button" role="radio" aria-checked="${on}" data-rel="${k}" class="rel-btn text-right rounded-xl border-2 p-space-sm flex items-center gap-space-xs font-label-lg text-label-lg ${on ? 'border-primary bg-primary-fixed/60' : 'border-outline-variant hover:border-primary'}">
+        <span class="material-symbols-outlined fill-icon text-primary" aria-hidden="true">${REL[k].icon}</span>${REL[k].label}</button>`;
+    }).join('');
+    $('share-code-box').hidden = !shareRel;
+    if (shareRel) $('my-code').value = SS.makeInvite(shareRel);
+  }
+  async function copyText(text, okMsg) {
+    try { await navigator.clipboard.writeText(text); flash(okMsg); }
+    catch (e) { const t = $('my-code'); t.focus(); t.select(); flash('לא ניתן להעתיק אוטומטית. הטקסט מסומן, אפשר להעתיק ידנית.', 'error'); }
+  }
+
+  // ---------- connections ----------
+  function renderMembers() {
+    H = SS.loadHousehold();
+    const list = H.members;
+    $('members').innerHTML = list.length ? list.map((m) => {
+      const tier = SS.TIERS[m.tier] || SS.TIERS.balanced;
+      const when = m.addedAt ? new Date(m.addedAt).toLocaleDateString('he-IL') : '';
+      const r = REL[m.rel] || REL.family;
+      return `<li class="rounded-xl border border-outline-variant bg-surface-container-lowest p-space-md flex items-center gap-space-md">
+        <span class="w-12 h-12 shrink-0 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline-sm text-headline-sm" aria-hidden="true">${esc((m.name || '?').trim()[0] || '?')}</span>
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-space-xs"><span class="font-headline-sm text-headline-sm">${esc(m.name)}</span>
+            <span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm inline-flex items-center gap-1"><span class="material-symbols-outlined text-[14px] fill-icon" aria-hidden="true">${r.icon}</span>${r.label}</span></div>
+          <div class="font-body-md text-body-md text-on-surface-variant">${tier.label} • ${SS.num(m.calories)} קק״ל • ${SS.num(m.protein)}ג׳ חלבון${m.people > 1 ? ' • מבשל/ת ל-' + m.people : ''}</div>
+          ${when ? `<div class="font-label-md text-label-md text-on-surface-variant">הנתונים מ-${when}</div>` : ''}
+        </div>
+        <button type="button" class="h-10 px-3 rounded-lg border border-outline font-label-md text-label-md hover:border-error hover:text-error" data-rm="${esc(m.id)}" aria-label="ניתוק החיבור עם ${esc(m.name)}">ניתוק</button>
+      </li>`;
+    }).join('') : '<li class="font-body-md text-body-md text-on-surface-variant">עדיין לא חיברתם אף אחד.</li>';
+    $('cart-link').hidden = !list.length;
+    if (list.length) $('cart-link').lastChild.textContent = `לסל המשותף (${list.length + 1} אנשים)`;
+  }
+
+  // ---------- join (I received a code) ----------
+  function showConfirm(r) {
+    const box = $('join-confirm');
+    box.classList.remove('hidden');
+    if (!r.ok) { pending = null; box.innerHTML = `<p class="font-label-lg text-label-lg text-error">${esc(r.error)}</p>`; return; }
+    pending = r.member;
+    const m = pending, rel = REL[m.rel];
+    box.innerHTML = `<h4 class="font-headline-sm text-headline-sm">${esc(m.name)} משתף/ת איתך את התפריט (${rel.label})</h4>
+      <p class="font-body-md text-body-md">${SS.TIERS[m.tier].label} • ${SS.num(m.calories)} קק״ל ביום • ${Object.keys(m.menu).length} ארוחות בתפריט השבועי. החיבור משפיע רק על הסל המשותף שלכם.</p>
+      <div class="flex gap-space-sm"><button type="button" id="join-yes" class="h-12 px-space-lg rounded-lg bg-primary text-on-primary font-label-lg text-label-lg">אישור וחיבור</button><button type="button" id="join-no" class="h-12 px-space-lg rounded-lg border border-outline font-label-lg text-label-lg">ביטול</button></div>`;
+    $('join-yes').addEventListener('click', approve);
+    $('join-no').addEventListener('click', () => { pending = null; box.classList.add('hidden'); });
+    $('join-yes').focus();
+  }
+
+  function approve() {
+    const m = pending; if (!m) return;
+    H = SS.loadHousehold();
+    const i = H.members.findIndex((x) => x.id === m.id || x.name === m.name);
+    if (i >= 0) H.members[i] = m;
+    else if (H.members.length >= MAX_OTHERS) { flash('אפשר לחבר עד ' + MAX_OTHERS + ' אנשים.', 'error'); return; }
+    else H.members.push(m);
+    save(); pending = null;
+    $('join-confirm').classList.add('hidden'); $('join-input').value = '';
+    renderMembers();
+    showResult(m);
+    history.replaceState(null, '', location.pathname);
+  }
+
+  function showResult(m) {
+    const box = $('join-result'), rel = REL[m.rel];
+    box.classList.remove('hidden');
+    const reply = SS.makeInvite(m.rel);
+    box.innerHTML = `<h4 class="font-headline-sm text-headline-sm flex items-center gap-2"><span class="material-symbols-outlined fill-icon text-tertiary" aria-hidden="true">check_circle</span>התחברתם ל${esc(m.name)} (${rel.label})</h4>
+      <p class="font-body-md text-body-md">כדי שגם ${esc(m.name)} יראה אתכם, שלחו לו/ה את הקוד שלכם:</p>
+      <label for="reply-code" class="sr-only">קוד חוזר</label>
+      <textarea id="reply-code" readonly rows="3" class="w-full rounded-lg border border-outline bg-white p-2 code-box"></textarea>
+      <div class="flex flex-wrap gap-space-sm"><button type="button" id="reply-copy" class="h-11 px-space-md rounded-lg border border-outline font-label-lg text-label-lg hover:border-primary">העתקת הקוד החוזר</button></div>
+      ${m.rel === 'partner' ? `<div class="rounded-xl bg-surface-container-lowest border border-secondary/40 p-space-md flex flex-col gap-space-sm">
+          <h5 class="font-headline-sm text-headline-sm flex items-center gap-2"><span class="material-symbols-outlined fill-icon text-secondary" aria-hidden="true">wine_bar</span>רוצים ערב דייט?</h5>
+          <p class="font-body-md text-body-md text-on-surface-variant">אפשר להוסיף לסל המשותף ארוחה מיוחדת לשניים, בנוסף לתפריט השבועי של כל אחד.</p>
+          <div class="flex flex-wrap gap-space-sm"><button type="button" id="date-yes" class="h-11 px-space-lg rounded-lg bg-primary text-on-primary font-label-lg text-label-lg">כן, לבחירת מנה</button><button type="button" id="date-no" class="h-11 px-space-lg rounded-lg border border-outline font-label-lg text-label-lg">אולי אחר כך</button></div></div>` : ''}`;
+    $('reply-code').value = reply;
+    $('reply-copy').addEventListener('click', () => { navigator.clipboard.writeText(reply).then(() => flash('הקוד הועתק. שלחו אותו אל ' + m.name + '.'), () => { $('reply-code').select(); flash('הטקסט מסומן, אפשר להעתיק ידנית.', 'error'); }); });
+    if (m.rel === 'partner') {
+      $('date-yes').addEventListener('click', () => {
+        const h = SS.loadHousehold(); const opts = D.dateNightOptions([SS.selfMember(), m]);
+        h.dateNight = { on: true, dish: opts[0] || '', with: m.id }; SS.saveHousehold(h);
+        location.href = 'household.html#date';
+      });
+      $('date-no').addEventListener('click', () => { $('date-yes').closest('div.rounded-xl').remove(); });
+    }
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', (e) => {
+    const r = e.target.closest('.rel-btn'); if (r) { shareRel = r.dataset.rel; renderShare(); const b = document.querySelector(`.rel-btn[data-rel="${shareRel}"]`); if (b) b.focus(); return; }
+    const rm = e.target.closest('[data-rm]');
+    if (rm) { H = SS.loadHousehold(); const gone = H.members.find((x) => x.id === rm.dataset.rm); H.members = H.members.filter((x) => x.id !== rm.dataset.rm); if (H.dateNight.with === rm.dataset.rm) H.dateNight = { on: false, dish: '', with: '' }; save(); renderMembers(); flash('החיבור עם ' + (gone ? gone.name : 'האדם') + ' נותק.'); }
+  });
+  $('join-form').addEventListener('submit', (e) => { e.preventDefault(); showConfirm(SS.parseInvite($('join-input').value)); });
+  $('copy-code').addEventListener('click', () => copyText($('my-code').value, 'הקוד הועתק. שלחו אותו לאדם שבחרתם.'));
+  $('copy-link').addEventListener('click', () => copyText(SS.inviteLink(shareRel), 'הקישור הועתק. מי שיפתח אותו יראה בקשת חיבור.'));
+  if (navigator.share) {
+    $('share-code').hidden = false;
+    $('share-code').addEventListener('click', () => { navigator.share({ title: 'ShelfSense', text: 'מתחברים ב-ShelfSense לסל קניות משותף', url: SS.inviteLink(shareRel) }).catch(() => {}); });
+  }
+
+  // opened from an invite link: show the confirmation straight away
+  const j = new URLSearchParams(location.search).get('join');
+  if (j) { $('join-input').value = j; showConfirm(SS.parseInvite(j)); }
+
+  renderProfile(); renderShare(); renderMembers();
+})();
+</script>
+</body>
+</html>
