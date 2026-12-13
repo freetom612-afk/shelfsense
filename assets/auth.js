@@ -1,18 +1,13 @@
-/* ShelfSense — DEMO sign-in (window.ShelfSenseAuth).
+/* ShelfSense — Neon Managed Better Auth integration (window.ShelfSenseAuth).
  *
- * This is a prototype login, NOT real security: the site is static (no server) and the code is public.
- *  - Accounts live in this browser's localStorage only (shelfsense_users); they don't exist on other devices.
- *  - Passwords are never stored in clear text: a salted PBKDF2-SHA256 hash is kept instead.
- *  - Anyone who opens DevTools can bypass the gate. Replace with a real auth service (Firebase / Supabase)
- *    before handling real users.
- *
- * Load this file FIRST in <head> of every page. On any page except login.html it redirects visitors
- * without a session to login.html?next=<page>. Profile / menu / cart data are stored per account
- * (see assets/state.js).
+ * Requires assets/neon.js to be loaded right before this file in <head>.
+ * On any page except login.html, visitors without an active Neon session are
+ * redirected to login.html?next=<page>. Profile / menu / cart data are stored
+ * in Neon PostgreSQL with Row-Level Security and cached locally in localStorage.
  */
 (function () {
-  const USERS_KEY = 'shelfsense_users';
   const SESSION_KEY = 'shelfsense_session';
+  const Neon = window.ShelfSenseNeon;
 
   const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
@@ -21,7 +16,7 @@
   const isLogin = page === 'login.html';
 
   // Developer mode: ?dev=1 turns it on in this browser, ?dev=0 turns it off. It only reveals internal details
-  // (e.g. SKU codes in the cart) and is NOT a permission system: the data is in the public source anyway.
+  // (e.g. SKU codes in the cart) and is NOT a permission system.
   const DEV_KEY = 'shelfsense_dev';
   try {
     const dv = new URLSearchParams(location.search).get('dev');
@@ -29,7 +24,16 @@
     else if (dv === '0') localStorage.removeItem(DEV_KEY);
   } catch (e) { /* storage unavailable */ }
   const isDev = () => { try { return localStorage.getItem(DEV_KEY) === '1'; } catch (e) { return false; } };
-  const session = read(SESSION_KEY);
+
+  function isValidNeonSession(s) {
+    return !!(s && s.email && s.id && s.provider === 'neon');
+  }
+
+  let session = read(SESSION_KEY);
+  if (session && !isValidNeonSession(session)) {
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* ignore */ }
+    session = null;
+  }
 
   // Only same-site page names are allowed as a redirect target (no open redirect)
   function safeNext(n) {
@@ -37,30 +41,30 @@
   }
 
   // ---- gate ----
-  if (!isLogin && !(session && session.email)) {
+  if (!isLogin && !isValidNeonSession(session)) {
     document.documentElement.style.visibility = 'hidden';
     location.replace('login.html?next=' + encodeURIComponent(page + location.search + location.hash));
     return;
   }
 
-  // ---- crypto helpers ----
-  const b64 = (buf) => btoa(String.fromCharCode.apply(null, new Uint8Array(buf)));
-  const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-  async function hashPassword(password, saltB64) {
-    if (!(window.crypto && crypto.subtle)) throw new Error('crypto-unavailable');
-    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
-    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: unb64(saltB64), iterations: 100000, hash: 'SHA-256' }, key, 256);
-    return b64(bits);
-  }
-
   const normEmail = (e) => String(e || '').trim().toLowerCase();
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+  function handleExpiredSession() {
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* ignore */ }
+    if (!isLogin) {
+      location.replace('login.html?next=' + encodeURIComponent(page + location.search + location.hash));
+    }
+  }
+
   const api = {
-    SESSION_KEY, USERS_KEY, safeNext, isDev,
+    SESSION_KEY,
+    safeNext,
+    isDev,
+    handleExpiredSession,
     currentUser() {
       const s = read(SESSION_KEY);
-      return s && s.email ? { email: s.email, name: s.name || '' } : null;
+      return isValidNeonSession(s) ? { id: s.id, email: s.email, name: s.name || '' } : null;
     },
     validate(email, password) {
       if (!EMAIL_RE.test(normEmail(email))) return 'כתובת המייל לא תקינה';
@@ -71,33 +75,48 @@
       const e = normEmail(email);
       const bad = api.validate(e, password);
       if (bad) return { ok: false, error: bad };
-      const users = read(USERS_KEY) || {};
-      if (users[e]) return { ok: false, error: 'כבר קיים חשבון עם המייל הזה. אפשר להתחבר.' };
-      try {
-        const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
-        users[e] = { name: String(name || '').trim().slice(0, 40), salt, hash: await hashPassword(password, salt), created: Date.now() };
-      } catch (err) {
-        return { ok: false, error: 'הדפדפן לא תומך בהצפנה הנדרשת. נסה דפדפן עדכני.' };
+      if (!Neon || !Neon.signUp) return { ok: false, error: 'רכיב החיבור ל-Neon לא נטען. רעננו את הדף.' };
+
+      const res = await Neon.signUp(name, e, password);
+      if (!res.ok) return { ok: false, error: res.error };
+
+      if (window.ShelfSense) {
+        const SS = window.ShelfSense;
+        const cleanName = String(name || '').trim().slice(0, 40);
+        const initProfile = Object.assign({}, SS.DEFAULT_PROFILE, {
+          name: cleanName || (res.user && res.user.name) || '',
+          completed: false
+        });
+        SS.saveProfile(initProfile);
+        if (SS.flushCloud) {
+          try { await SS.flushCloud(); } catch (err) { /* onboarding/dashboard will retry */ }
+        }
       }
-      if (!write(USERS_KEY, users)) return { ok: false, error: 'לא ניתן לשמור חשבון בדפדפן הזה (האחסון חסום).' };
-      write(SESSION_KEY, { email: e, name: users[e].name, at: Date.now() });
       return { ok: true };
     },
     async logIn(email, password) {
       const e = normEmail(email);
       const bad = api.validate(e, password);
       if (bad) return { ok: false, error: bad };
-      const u = (read(USERS_KEY) || {})[e];
-      let match = false;
-      try { match = !!u && (await hashPassword(password, u.salt)) === u.hash; } catch (err) {
-        return { ok: false, error: 'הדפדפן לא תומך בהצפנה הנדרשת. נסה דפדפן עדכני.' };
+      if (!Neon || !Neon.signIn) return { ok: false, error: 'רכיב החיבור ל-Neon לא נטען. רעננו את הדף.' };
+
+      const res = await Neon.signIn(e, password);
+      if (!res.ok) return { ok: false, error: res.error };
+
+      if (window.ShelfSense && window.ShelfSense.syncFromCloud) {
+        try { await window.ShelfSense.syncFromCloud(); } catch (err) { /* pages also sync on load */ }
       }
-      if (!match) return { ok: false, error: 'המייל או הסיסמה שגויים' };
-      write(SESSION_KEY, { email: e, name: u.name, at: Date.now() });
       return { ok: true };
     },
-    logOut() {
-      try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* ignore */ }
+    async logOut() {
+      if (window.ShelfSense && window.ShelfSense.flushCloud) {
+        try { await window.ShelfSense.flushCloud({ keepalive: true }); } catch (e) { /* ignore */ }
+      }
+      if (Neon && Neon.signOut) {
+        try { await Neon.signOut(); } catch (e) { /* ignore */ }
+      } else {
+        try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* ignore */ }
+      }
       location.href = 'login.html';
     }
   };
@@ -106,9 +125,30 @@
   // ---- user menu (avatar button + dropdown) ----
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+  function applySyncBadge(detail) {
+    const dot = document.getElementById('ss-neon-dot');
+    const txt = document.getElementById('ss-neon-text');
+    const wrap = document.getElementById('ss-neon-status');
+    if (!dot || !txt || !wrap) return;
+    const status = detail && detail.status ? detail.status : 'synced';
+    if (status === 'saving' || status === 'syncing') {
+      dot.style.background = '#D97706';
+      wrap.style.color = '#B45309';
+      txt.textContent = status === 'syncing' ? 'טוען מ-Neon...' : 'שומר ב-Neon...';
+    } else if (status === 'error') {
+      dot.style.background = '#DC2626';
+      wrap.style.color = '#DC2626';
+      txt.textContent = 'שגיאת סנכרון';
+    } else {
+      dot.style.background = '#059669';
+      wrap.style.color = '#059669';
+      txt.textContent = 'מסונכרן ל-Neon DB';
+    }
+  }
+
   function mountUserMenu() {
     const user = api.currentUser();
-    // No account button on the login page or inside the full-screen Reel player
+    // No account button on the login page or inside the full-screen Reel / Cook player
     if (!user || isLogin || page === 'reel.html' || page === 'cook.html' || document.getElementById('ss-user-btn')) return;
     const slot = document.getElementById('ss-user-slot') ||
       (document.querySelector('header > div') && Object.assign(document.createElement('span'), { id: 'ss-user-slot' }));
@@ -130,6 +170,10 @@
         <div style="padding:8px 12px 10px;border-bottom:1px solid #E2E8F0;margin-bottom:6px">
           <div style="font-weight:600">${esc(label)}</div>
           <div dir="ltr" style="font-size:12px;color:#475569;text-align:right;overflow-wrap:anywhere">${esc(user.email)}</div>
+          <div id="ss-neon-status" style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:#059669;font-weight:500">
+            <span id="ss-neon-dot" style="width:8px;height:8px;border-radius:9999px;background:#059669;flex-shrink:0"></span>
+            <span id="ss-neon-text">מסונכרן ל-Neon DB</span>
+          </div>
         </div>
         <a role="menuitem" href="onboarding.html" style="display:block;padding:9px 12px;border-radius:8px;color:#0F172A;text-decoration:none">הגדרות פרופיל ותזונה</a>
         ${isDev() ? '<a role="menuitem" href="?dev=0" style="display:block;padding:9px 12px;border-radius:8px;color:#B45309;text-decoration:none;background:#FFFBEB">מצב מפתח פעיל · לחצו לכיבוי</a>' : ''}
@@ -142,6 +186,8 @@
     document.addEventListener('click', (e) => { if (!slot.contains(e.target)) setOpen(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
     slot.querySelector('#ss-logout').addEventListener('click', api.logOut);
+    applySyncBadge(Neon && Neon.lastSync);
+    window.addEventListener('shelfsense:sync', (e) => applySyncBadge(e.detail));
     // On phones show only the avatar so the header stays compact
     const st = document.createElement('style');
     st.textContent = '@media (max-width:767px){.ss-user-name{display:none}#ss-user-btn{padding:0 4px!important}}';

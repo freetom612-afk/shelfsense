@@ -1,4 +1,4 @@
-/* ShelfSense — shared state between pages (localStorage).
+/* ShelfSense — shared state between pages (localStorage cache + Neon DB cloud sync).
  * Keys:
  *   shelfsense_profile  — onboarding result (body data, goal, macros, budget tier, restrictions, dislikes)
  *   shelfsense_menu     — dashboard dish swaps per slot { anchor1: dishId, anchor2: dishId }
@@ -7,7 +7,7 @@
  * Every page loads this file and marks elements with data-ss="<field>" to be filled in.
  */
 (function () {
-  // Data is stored per signed-in account (assets/auth.js): "shelfsense_profile:<email>".
+  // Data is cached locally per signed-in account (assets/auth.js): "shelfsense_profile:<email>".
   // Without a session (e.g. login page) the plain key is used.
   const acct = () => {
     try { const s = JSON.parse(localStorage.getItem('shelfsense_session')); return s && s.email ? ':' + s.email : ''; } catch (e) { return ''; }
@@ -74,8 +74,8 @@
     return { tdee, delta, calories, protein, carbs, fat, proteinPerKg };
   }
 
-  function notify(key) {
-    try { window.dispatchEvent(new CustomEvent('shelfsense:change', { detail: { key } })); } catch (e) {}
+  function notify(key, source) {
+    try { window.dispatchEvent(new CustomEvent('shelfsense:change', { detail: { key, source: source || 'local' } })); } catch (e) {}
   }
 
   const loadProfile = () => {
@@ -86,15 +86,140 @@
     }
     return p;
   };
-  const saveProfile = (p) => { write(KEYS.profile, Object.assign({}, p, { updatedAt: Date.now() })); notify(KEYS.profile); };
   const loadMenu = () => read(KEYS.menu) || {};
-  const saveMenu = (m) => { write(KEYS.menu, m); notify(KEYS.menu); };
   const loadCart = () => Object.assign({}, DEFAULT_CART, read(KEYS.cart) || {});
-  const saveCart = (c) => { write(KEYS.cart, Object.assign(loadCart(), c)); notify(KEYS.cart); };
   const loadOrna = () => read(KEYS.orna) || null;
-  const saveOrna = (data) => write(KEYS.orna, data);
   const loadOrnaA11y = () => read(KEYS.ornaA11y) || null;
-  const saveOrnaA11y = (prefs) => write(KEYS.ornaA11y, prefs);
+
+  // ---- Neon cloud sync layer ----
+  const dirty = { profile: false, menu: false, cart: false, orna: false };
+  const rev = { profile: 0, menu: 0, cart: 0, orna: 0 };
+  const timers = { profile: null, menu: null, cart: null, orna: null };
+  const inFlight = { profile: null, menu: null, cart: null, orna: null };
+
+  function hasNeonSession() {
+    const N = window.ShelfSenseNeon;
+    if (!N) return false;
+    const s = N.readSession ? N.readSession() : read('shelfsense_session');
+    return !!(s && s.provider === 'neon' && s.id);
+  }
+
+  function handleCloudError(err, opts) {
+    if (err && err.code === 'AUTH_REQUIRED' && !(opts && opts.keepalive)) {
+      if (window.ShelfSenseAuth && window.ShelfSenseAuth.handleExpiredSession) {
+        window.ShelfSenseAuth.handleExpiredSession();
+      }
+    }
+  }
+
+  function pushKind(kind, opts) {
+    if (timers[kind]) { clearTimeout(timers[kind]); timers[kind] = null; }
+    const N = window.ShelfSenseNeon;
+    if (!N || !hasNeonSession()) return Promise.resolve(null);
+
+    const myRev = rev[kind];
+    let job;
+    if (kind === 'profile') job = N.upsertProfile(loadProfile(), opts);
+    else if (kind === 'menu') job = N.upsertMenu(loadMenu(), opts);
+    else if (kind === 'cart') job = N.upsertCart(loadCart(), opts);
+    else if (kind === 'orna') job = N.upsertOrna(loadOrna(), loadOrnaA11y(), opts);
+    else return Promise.resolve(null);
+
+    const p = job.then((res) => {
+      if (rev[kind] === myRev) dirty[kind] = false;
+      return res;
+    }).catch((err) => {
+      handleCloudError(err, opts);
+      return null;
+    });
+    inFlight[kind] = p;
+    return p;
+  }
+
+  function scheduleCloudSave(kind, immediate) {
+    rev[kind]++;
+    dirty[kind] = true;
+    if (!hasNeonSession()) return;
+    if (timers[kind]) { clearTimeout(timers[kind]); timers[kind] = null; }
+    if (immediate) {
+      pushKind(kind);
+    } else {
+      timers[kind] = setTimeout(() => {
+        timers[kind] = null;
+        pushKind(kind);
+      }, 350);
+    }
+  }
+
+  async function flushCloud(opts) {
+    if (!hasNeonSession()) return;
+    const jobs = ['profile', 'menu', 'cart', 'orna'].map((kind) => {
+      if (timers[kind] || dirty[kind]) return pushKind(kind, opts);
+      if (inFlight[kind]) return inFlight[kind];
+      return null;
+    }).filter(Boolean);
+    if (jobs.length) await Promise.allSettled(jobs);
+  }
+
+  async function syncFromCloud() {
+    const N = window.ShelfSenseNeon;
+    if (!N || !hasNeonSession()) return { ok: false, skipped: true };
+    try {
+      const data = await N.loadAllUserData();
+      if (!dirty.profile && data.profile) {
+        write(KEYS.profile, Object.assign({}, DEFAULT_PROFILE, data.profile));
+        notify(KEYS.profile, 'cloud');
+      }
+      if (!dirty.menu && data.menu) {
+        write(KEYS.menu, data.menu);
+        notify(KEYS.menu, 'cloud');
+      }
+      if (!dirty.cart && data.cart) {
+        write(KEYS.cart, Object.assign({}, DEFAULT_CART, data.cart));
+        notify(KEYS.cart, 'cloud');
+      }
+      if (!dirty.orna) {
+        if (data.orna) {
+          write(KEYS.orna, data.orna);
+          notify(KEYS.orna, 'cloud');
+        }
+        if (data.ornaA11y) {
+          write(KEYS.ornaA11y, data.ornaA11y);
+          notify(KEYS.ornaA11y, 'cloud');
+        }
+      }
+      apply();
+      return { ok: true, data };
+    } catch (err) {
+      handleCloudError(err);
+      return { ok: false, error: err && (err.code || err.message) };
+    }
+  }
+
+  const saveProfile = (p) => {
+    const next = Object.assign({}, p, { updatedAt: Date.now() });
+    write(KEYS.profile, next);
+    notify(KEYS.profile, 'local');
+    scheduleCloudSave('profile', !!next.completed);
+  };
+  const saveMenu = (m) => {
+    write(KEYS.menu, m);
+    notify(KEYS.menu, 'local');
+    scheduleCloudSave('menu', false);
+  };
+  const saveCart = (c) => {
+    write(KEYS.cart, Object.assign(loadCart(), c));
+    notify(KEYS.cart, 'local');
+    scheduleCloudSave('cart', false);
+  };
+  const saveOrna = (data) => {
+    write(KEYS.orna, data);
+    scheduleCloudSave('orna', false);
+  };
+  const saveOrnaA11y = (prefs) => {
+    write(KEYS.ornaA11y, prefs);
+    scheduleCloudSave('orna', false);
+  };
 
   const num = (n) => Math.round(n).toLocaleString('he-IL');
   const money = (n, digits) => '₪' + Number(n).toLocaleString('he-IL', {
@@ -175,12 +300,26 @@
   window.ShelfSense = {
     KEYS, TIERS, GOALS, ACTIVITY, DEFAULT_PROFILE,
     calcMacros, loadProfile, saveProfile, loadMenu, saveMenu, loadCart, saveCart, loadOrna, saveOrna, loadOrnaA11y, saveOrnaA11y, currentMenu, currentCart,
+    syncFromCloud, flushCloud,
     num, money, fields, apply
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => apply());
-  } else {
+  window.addEventListener('pagehide', () => flushCloud({ keepalive: true }));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushCloud({ keepalive: true });
+  });
+
+  const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  const runInit = () => {
     apply();
+    if (page !== 'login.html' && hasNeonSession()) {
+      setTimeout(() => { syncFromCloud(); }, 0);
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', runInit);
+  } else {
+    runInit();
   }
 })();
