@@ -15,7 +15,10 @@
 | `dashboard.html` | התפריט השבועי: 2 ארוחות עוגן, 2 ארוחות מהירות, ארוחת בוקר וארוחת גיבוי מהמזווה. "החלף מנה" (מנה שלמה, ±5% קלוריות ו-±10% חלבון) |
 | `recipe.html` | מתכון מלא: מצרכים מפוצלים למתכלים ולמזווה, בחירת 1/3/5 מנות, שלבים עם טיימר |
 | `low-calorie-recipes.html` | ספריית 10 מתכונים דלי קלוריות, עם סינון ומנות מותאמות לתפריט |
-| `cart.html` | סל חכם: איחוד כמויות לאריזות, החלפת מותג של אותו מוצר, "יש לי בבית", השוואת רשתות, שכבת מזווה וייצוא עגלה |
+| `cart.html` | סל חכם: איחוד כמויות לאריזות, החלפת מותג של אותו מוצר, "יש לי בבית", השוואת רשתות, שכבת מזווה, מספר סועדים וייצוא עגלה |
+| `account.html` | הגדרות חשבון, מספר סועדים, שיתוף תפריט וחיבור משק בית |
+| `household.html` | סל קניות משותף וחלוקת עלויות למשק בית + אפשרות לערב דייט |
+| `accessibility.html` | הצהרת נגישות |
 | `reel.html` | Reel אנכי של 15 שניות |
 
 ## חוקי המוצר שמיושמים
@@ -30,10 +33,12 @@
 
 ```
 index.html, onboarding.html, dashboard.html,
-recipe.html, low-calorie-recipes.html, cart.html, reel.html
+recipe.html, low-calorie-recipes.html, cart.html,
+account.html, household.html, accessibility.html, cook.html, reel.html
 assets/
   neon.js    חיבור Neon Managed Better Auth ו-Neon Data API (כתובות ציבוריות בלבד)
   auth.js    אימות משתמשים, ניהול session ותפריט חשבון עם סטטוס סנכרון
+  a11y.js    שכבת נגישות (תפריט הגדרות נגישות, מקלדת וקוראי מסך)
   data.js    מוצרים, מנות, ארוחות שבועיות, buildMenu / swapOptions / buildCart
   state.js   מצב משותף בין דפים (מטמון localStorage + סנכרון ל-Neon DB), data-ss="..."
   theme.js   ערכת העיצוב המשותפת (Tailwind) וסרגל ניווט תחתון במובייל

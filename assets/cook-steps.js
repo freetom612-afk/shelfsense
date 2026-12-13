@@ -43,6 +43,14 @@
     const D = window.ShelfSenseData;
     const d = D && D.DISHES[dishId];
     if (!d) return [];
+    if (d.steps && d.steps.length) {
+      const used = {};
+      return d.steps.map(([text, min]) => {
+        const kind = classify(text);
+        used[kind] = (used[kind] || 0) + 1;
+        return { title: KIND_LABEL[kind] + (used[kind] > 1 ? ' ' + used[kind] : ''), body: text, min: min || 0, kind, tip: '' };
+      });
+    }
     const fresh = d.ing.filter(([pid]) => D.PRODUCTS[pid].cat === 'fresh').map(([pid]) => D.PRODUCTS[pid].name);
     return [
       { title: 'הכנת המצרכים', body: 'שוטפים, חותכים ומודדים: ' + (fresh.join(', ') || 'מוצרי המזווה') + '.', min: 0, kind: 'prep', tip: '' },

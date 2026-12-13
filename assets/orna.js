@@ -1764,6 +1764,8 @@
         animation: ornaPop 0.28s ease-out;
       }
       #orna-nudge-close {
+        background: transparent; border: none; color: #475569; cursor: pointer;
+        padding: 0; font-size: 16px; line-height: 1; flex-shrink: 0;
         background: transparent; border: none; color: var(--orna-muted); cursor: pointer;
         padding: 0; font-size: 18px; line-height: 1; flex-shrink: 0;
       }

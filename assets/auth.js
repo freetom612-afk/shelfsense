@@ -1,16 +1,16 @@
 /* ShelfSense — Neon Managed Better Auth integration (window.ShelfSenseAuth).
  *
  * Requires assets/neon.js to be loaded right before this file in <head>.
- * On any page except login.html, visitors without an active Neon session are
- * redirected to login.html?next=<page>. Profile / menu / cart data are stored
- * in Neon PostgreSQL with Row-Level Security and cached locally in localStorage.
+ * On any page except login.html and accessibility.html, visitors without an active
+ * Neon session are redirected to login.html?next=<page>. Profile / menu / cart /
+ * orna / household data are stored in Neon PostgreSQL with Row-Level Security
+ * and cached locally in localStorage.
  */
 (function () {
   const SESSION_KEY = 'shelfsense_session';
   const Neon = window.ShelfSenseNeon;
 
   const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
-  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
 
   const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   const isLogin = page === 'login.html';
@@ -41,7 +41,7 @@
   }
 
   // ---- gate ----
-  if (!isLogin && !isValidNeonSession(session)) {
+  if (!isLogin && page !== 'accessibility.html' && !isValidNeonSession(session)) {
     document.documentElement.style.visibility = 'hidden';
     location.replace('login.html?next=' + encodeURIComponent(page + location.search + location.hash));
     return;
@@ -52,7 +52,7 @@
 
   function handleExpiredSession() {
     try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* ignore */ }
-    if (!isLogin) {
+    if (!isLogin && page !== 'accessibility.html') {
       location.replace('login.html?next=' + encodeURIComponent(page + location.search + location.hash));
     }
   }
@@ -132,7 +132,7 @@
     if (!dot || !txt || !wrap) return;
     const status = detail && detail.status ? detail.status : 'synced';
     if (status === 'saving' || status === 'syncing') {
-      dot.style.background = '#D97706';
+      dot.style.background = '#B45309';
       wrap.style.color = '#B45309';
       txt.textContent = status === 'syncing' ? 'טוען מ-Neon...' : 'שומר ב-Neon...';
     } else if (status === 'error') {
@@ -140,8 +140,8 @@
       wrap.style.color = '#DC2626';
       txt.textContent = 'שגיאת סנכרון';
     } else {
-      dot.style.background = '#059669';
-      wrap.style.color = '#059669';
+      dot.style.background = '#047857';
+      wrap.style.color = '#047857';
       txt.textContent = 'מסונכרן ל-Neon DB';
     }
   }
@@ -170,12 +170,13 @@
         <div style="padding:8px 12px 10px;border-bottom:1px solid #E2E8F0;margin-bottom:6px">
           <div style="font-weight:600">${esc(label)}</div>
           <div dir="ltr" style="font-size:12px;color:#475569;text-align:right;overflow-wrap:anywhere">${esc(user.email)}</div>
-          <div id="ss-neon-status" style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:#059669;font-weight:500">
-            <span id="ss-neon-dot" style="width:8px;height:8px;border-radius:9999px;background:#059669;flex-shrink:0"></span>
+          <div id="ss-neon-status" style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:#047857;font-weight:500">
+            <span id="ss-neon-dot" style="width:8px;height:8px;border-radius:9999px;background:#047857;flex-shrink:0"></span>
             <span id="ss-neon-text">מסונכרן ל-Neon DB</span>
           </div>
         </div>
-        <a role="menuitem" href="onboarding.html" style="display:block;padding:9px 12px;border-radius:8px;color:#0F172A;text-decoration:none">הגדרות פרופיל ותזונה</a>
+        <a role="menuitem" href="account.html" style="display:block;padding:9px 12px;border-radius:8px;color:#0F172A;text-decoration:none">הגדרות חשבון ושיתוף</a>
+        <a role="menuitem" href="onboarding.html" style="display:block;padding:9px 12px;border-radius:8px;color:#0F172A;text-decoration:none">עריכת פרופיל ותזונה</a>
         ${isDev() ? '<a role="menuitem" href="?dev=0" style="display:block;padding:9px 12px;border-radius:8px;color:#B45309;text-decoration:none;background:#FFFBEB">מצב מפתח פעיל · לחצו לכיבוי</a>' : ''}
         <button role="menuitem" type="button" id="ss-logout" style="display:block;width:100%;text-align:right;padding:9px 12px;border-radius:8px;border:0;background:none;color:#B91C1C;font:600 14px Rubik,sans-serif;cursor:pointer">התנתקות</button>
       </div>`;

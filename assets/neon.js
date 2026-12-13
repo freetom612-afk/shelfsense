@@ -313,9 +313,9 @@
     };
   }
 
-  function fromProfileRow(row) {
+  function fromProfileRow(row, ssMeta) {
     if (!row) return null;
-    return {
+    const out = {
       name: row.display_name || '',
       sex: row.sex || 'male',
       age: Number(row.age) || 28,
@@ -333,6 +333,12 @@
       completed: !!row.completed,
       updatedAt: row.updated_at ? Date.parse(row.updated_at) || Date.now() : Date.now()
     };
+    if (row.people != null) {
+      out.people = clampInt(row.people, 1, 8, 1);
+    } else if (ssMeta && ssMeta.people != null) {
+      out.people = clampInt(ssMeta.people, 1, 8, 1);
+    }
+    return out;
   }
 
   async function loadAllUserData() {
@@ -353,13 +359,25 @@
       const chat = ornaRow && ornaRow.chat_state && Object.keys(ornaRow.chat_state).length > 0
         ? ornaRow.chat_state
         : null;
-      const a11y = ornaRow && ornaRow.a11y_prefs && Object.keys(ornaRow.a11y_prefs).length > 0
+      const rawA11y = (ornaRow && ornaRow.a11y_prefs && typeof ornaRow.a11y_prefs === 'object')
         ? ornaRow.a11y_prefs
+        : null;
+      const ssMeta = (rawA11y && rawA11y.__ss_meta && typeof rawA11y.__ss_meta === 'object')
+        ? rawA11y.__ss_meta
+        : null;
+      let a11y = null;
+      if (rawA11y) {
+        const cleanA11y = Object.assign({}, rawA11y);
+        delete cleanA11y.__ss_meta;
+        if (Object.keys(cleanA11y).length > 0) a11y = cleanA11y;
+      }
+      const household = (ssMeta && ssMeta.household && typeof ssMeta.household === 'object')
+        ? ssMeta.household
         : null;
 
       emitSync('synced');
       return {
-        profile: fromProfileRow(profileRow),
+        profile: fromProfileRow(profileRow, ssMeta),
         menu: menuRow && menuRow.overrides && typeof menuRow.overrides === 'object' ? menuRow.overrides : null,
         cart: cartRow ? {
           store: cartRow.store || 'רמי לוי',
@@ -369,7 +387,8 @@
           pantryAdded: Array.isArray(cartRow.pantry_added) ? cartRow.pantry_added : []
         } : null,
         orna: chat,
-        ornaA11y: a11y
+        ornaA11y: a11y,
+        household
       };
     } catch (err) {
       emitSync('error', err && (err.code || err.message));
@@ -442,10 +461,18 @@
     }
   }
 
-  async function upsertOrna(chatState, a11yPrefs, opts) {
+  async function upsertOrna(chatState, a11yPrefs, opts, ssMeta) {
     const s = readSession();
     if (!s || !s.id || s.provider !== 'neon') return null;
     emitSync('saving');
+    const a11yPayload = a11yPrefs && typeof a11yPrefs === 'object' ? Object.assign({}, a11yPrefs) : {};
+    delete a11yPayload.__ss_meta;
+    if (ssMeta && typeof ssMeta === 'object') {
+      const meta = {};
+      if (ssMeta.people !== undefined) meta.people = clampInt(ssMeta.people, 1, 8, 1);
+      if (ssMeta.household !== undefined) meta.household = ssMeta.household;
+      if (Object.keys(meta).length > 0) a11yPayload.__ss_meta = meta;
+    }
     try {
       const rows = await rest('/orna_state?on_conflict=user_id', {
         method: 'POST',
@@ -453,7 +480,7 @@
         body: {
           user_id: s.id,
           chat_state: chatState && typeof chatState === 'object' ? chatState : {},
-          a11y_prefs: a11yPrefs && typeof a11yPrefs === 'object' ? a11yPrefs : {}
+          a11y_prefs: a11yPayload
         },
         keepalive: !!(opts && opts.keepalive)
       });
