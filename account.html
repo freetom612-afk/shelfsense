@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="he">
 <head>
-<script src="assets/auth.js"></script><script src="assets/a11y.js"></script>
+<script src="assets/neon.js"></script><script src="assets/auth.js"></script><script src="assets/a11y.js"></script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>ShelfSense — הגדרות חשבון ושיתוף</title>
@@ -208,9 +208,10 @@
     $('reply-code').value = reply;
     $('reply-copy').addEventListener('click', () => { navigator.clipboard.writeText(reply).then(() => flash('הקוד הועתק. שלחו אותו אל ' + m.name + '.'), () => { $('reply-code').select(); flash('הטקסט מסומן, אפשר להעתיק ידנית.', 'error'); }); });
     if (m.rel === 'partner') {
-      $('date-yes').addEventListener('click', () => {
+      $('date-yes').addEventListener('click', async () => {
         const h = SS.loadHousehold(); const opts = D.dateNightOptions([SS.selfMember(), m]);
         h.dateNight = { on: true, dish: opts[0] || '', with: m.id }; SS.saveHousehold(h);
+        if (SS.flushCloud) { try { await SS.flushCloud(); } catch (e) {} }
         location.href = 'household.html#date';
       });
       $('date-no').addEventListener('click', () => { $('date-yes').closest('div.rounded-xl').remove(); });
@@ -235,6 +236,7 @@
   const j = new URLSearchParams(location.search).get('join');
   if (j) { $('join-input').value = j; showConfirm(SS.parseInvite(j)); }
 
+  window.addEventListener('shelfsense:change', () => { renderProfile(); renderShare(); renderMembers(); });
   renderProfile(); renderShare(); renderMembers();
 })();
 </script>

@@ -15,7 +15,10 @@
 | `dashboard.html` | התפריט השבועי: 2 ארוחות עוגן, 2 ארוחות מהירות, ארוחת בוקר וארוחת גיבוי מהמזווה. "החלף מנה" (מנה שלמה, ±5% קלוריות ו-±10% חלבון) |
 | `recipe.html` | מתכון מלא: מצרכים מפוצלים למתכלים ולמזווה, בחירת 1/3/5 מנות, שלבים עם טיימר |
 | `low-calorie-recipes.html` | ספריית 10 מתכונים דלי קלוריות, עם סינון ומנות מותאמות לתפריט |
-| `cart.html` | סל חכם: איחוד כמויות לאריזות, החלפת מותג של אותו מוצר, "יש לי בבית", השוואת רשתות, שכבת מזווה וייצוא עגלה |
+| `cart.html` | סל חכם: איחוד כמויות לאריזות, החלפת מותג של אותו מוצר, "יש לי בבית", השוואת רשתות, שכבת מזווה, מספר סועדים וייצוא עגלה |
+| `account.html` | הגדרות חשבון, מספר סועדים, שיתוף תפריט וחיבור משק בית |
+| `household.html` | סל קניות משותף וחלוקת עלויות למשק בית + אפשרות לערב דייט |
+| `accessibility.html` | הצהרת נגישות |
 | `reel.html` | Reel אנכי של 15 שניות |
 
 ## חוקי המוצר שמיושמים
@@ -30,12 +33,17 @@
 
 ```
 index.html, onboarding.html, dashboard.html,
-recipe.html, low-calorie-recipes.html, cart.html, reel.html
+recipe.html, low-calorie-recipes.html, cart.html,
+account.html, household.html, accessibility.html, cook.html, reel.html
 assets/
+  neon.js    חיבור Neon Managed Better Auth ו-Neon Data API (כתובות ציבוריות בלבד)
+  auth.js    אימות משתמשים, ניהול session ותפריט חשבון עם סטטוס סנכרון
+  a11y.js    שכבת נגישות (תפריט הגדרות נגישות, מקלדת וקוראי מסך)
   data.js    מוצרים, מנות, ארוחות שבועיות, buildMenu / swapOptions / buildCart
-  state.js   מצב משותף בין דפים (localStorage), data-ss="..."
+  state.js   מצב משותף בין דפים (מטמון localStorage + סנכרון ל-Neon DB), data-ss="..."
   theme.js   ערכת העיצוב המשותפת (Tailwind) וסרגל ניווט תחתון במובייל
   img/       כל התמונות (מקומיות)
+db/schema.sql       סכמת PostgreSQL ב-Neon + מדיניות Row-Level Security (RLS)
 scripts/serve.ps1   שרת סטטי לפיתוח
 CLAUDE.md, AGENTS.md, .agents/   הנחיות פרויקט ועיצוב
 ```
@@ -56,6 +64,6 @@ powershell -ExecutionPolicy Bypass -File scripts/serve.ps1 -Root . -Port 5517
 
 העיצוב נבנה ב-Stitch (מערכת "Fresh Precision"): פונט Rubik בלבד, אמרלד `#0F766E`, אמבר `#D97706`, חיסכון `#059669`, טקסט `#0F172A`, רקע `#F8FAFC`. פינות 8px לשדות וכפתורים, 16px לכרטיסים וצורת גלולה לתגיות. מספרים ומחירים מוצגים בספרות אחידות (`tabular-nums`). הערכים המלאים נמצאים ב-`assets/theme.js`.
 
-## מצב ושמירה
+## מצב, אימות ושמירה בענן (Neon PostgreSQL)
 
-הפרופיל, התפריט ובחירות הסל נשמרים ב-`localStorage` של הדפדפן (`shelfsense_profile`, `shelfsense_menu`, `shelfsense_cart`). אין שרת, ולכן הנתונים לא משותפים בין משתמשים או מכשירים.
+האתר מחובר למסד הנתונים **Neon PostgreSQL** בענן באמצעות **Neon Managed Better Auth** (התחברות והרשמה עם JWT) ו-**Neon Data API** המאובטח במדיניות **Row-Level Security (RLS)** (`db/schema.sql`), ללא חשיפת סיסמאות או מחרוזת חיבור בקוד הדפדפן. הפרופיל, התפריט, הסל ומצב אורנה נשמרים בטבלאות `user_profiles`, `weekly_menus`, `shopping_carts` ו-`orna_state` ונטענים מחדש בכל מכשיר עם מטמון מקומי מהיר ב-`localStorage`. יש להריץ דרך שרת HTTP מקומי (למשל `http://localhost:5517`) או באתר החי (`https://freetom612-afk.github.io/shelfsense/`).

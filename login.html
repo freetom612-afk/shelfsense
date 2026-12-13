@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>ShelfSense — כניסה</title>
-<script src="assets/auth.js"></script><script src="assets/a11y.js"></script>
+<script src="assets/neon.js"></script><script src="assets/auth.js"></script><script src="assets/a11y.js"></script>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300..900&amp;display=swap" rel="stylesheet"/>
@@ -71,10 +71,10 @@
       </form>
     </section>
 
-    <aside class="rounded-xl bg-secondary-fixed/60 border border-secondary/30 p-space-md flex gap-space-sm items-start" aria-label="הודעת הדגמה">
-      <span class="material-symbols-outlined text-secondary text-[22px] shrink-0">info</span>
+    <aside class="rounded-xl bg-primary-fixed/40 border border-primary/20 p-space-md flex gap-space-sm items-start" aria-label="מידע על שמירת הנתונים">
+      <span class="material-symbols-outlined text-primary text-[22px] shrink-0">cloud_done</span>
       <p class="font-body-sm text-body-sm text-on-surface">
-        <strong>מצב הדגמה.</strong> זהו אב-טיפוס: החשבון נשמר רק בדפדפן הזה ולא נשלח לשום שרת. הסיסמה נשמרת מוצפנת (hash עם salt), אבל זו אינה הגנה אמיתית, ואין להשתמש כאן בסיסמה שבה אתם משתמשים באתרים אחרים.
+        <strong>חיבור ענן מאובטח ב-Neon.</strong> החשבון, הפרופיל התזונתי, התפריט השבועי והסל נשמרים במסד הנתונים PostgreSQL של Neon עם אבטחת Row-Level Security (הפרדה מלאה לכל משתמש), כך שתוכלו להתחבר ולראות את הנתונים מכל מכשיר.
       </p>
     </aside>
   </div>

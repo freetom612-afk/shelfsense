@@ -1,14 +1,14 @@
-/* ShelfSense — shared state between pages (localStorage).
+/* ShelfSense — shared state between pages (localStorage cache + Neon DB cloud sync).
  * Keys:
- *   shelfsense_profile  — onboarding result (body data, goal, macros, budget tier, restrictions, dislikes)
- *   shelfsense_menu     — dashboard dish swaps per slot { anchor1: dishId, anchor2: dishId }
- *   shelfsense_cart     — cart choices { store, brands: {productId: brandIdx}, removed, extraPacks, pantryAdded }
+ *   shelfsense_profile   — onboarding result (body data, goal, macros, budget tier, people, restrictions, dislikes)
+ *   shelfsense_menu      — dashboard dish swaps per slot { anchor1: dishId, anchor2: dishId }
+ *   shelfsense_cart      — cart choices { store, brands: {productId: brandIdx}, removed, extraPacks, pantryAdded }
  *   shelfsense_household — household (couple / roommates): linked members (invite-code snapshots), date night, shared cart choices
  * Menu and cart contents are computed from assets/data.js (load it before this file).
  * Every page loads this file and marks elements with data-ss="<field>" to be filled in.
  */
 (function () {
-  // Data is stored per signed-in account (assets/auth.js): "shelfsense_profile:<email>".
+  // Data is cached locally per signed-in account (assets/auth.js): "shelfsense_profile:<email>".
   // Without a session (e.g. login page) the plain key is used.
   const acct = () => {
     try { const s = JSON.parse(localStorage.getItem('shelfsense_session')); return s && s.email ? ':' + s.email : ''; } catch (e) { return ''; }
@@ -20,7 +20,6 @@
     get orna() { return 'shelfsense_orna' + acct(); },
     ornaA11y: 'shelfsense_orna_a11y',
     get household() { return 'shelfsense_household' + acct(); }
-
   };
 
   const TIERS = {
@@ -78,8 +77,8 @@
     return { tdee, delta, calories, protein, carbs, fat, proteinPerKg };
   }
 
-  function notify(key) {
-    try { window.dispatchEvent(new CustomEvent('shelfsense:change', { detail: { key } })); } catch (e) {}
+  function notify(key, source) {
+    try { window.dispatchEvent(new CustomEvent('shelfsense:change', { detail: { key, source: source || 'local' } })); } catch (e) {}
   }
 
   const loadProfile = () => {
@@ -90,11 +89,8 @@
     }
     return p;
   };
-  const saveProfile = (p) => { write(KEYS.profile, Object.assign({}, p, { updatedAt: Date.now() })); notify(KEYS.profile); };
   const loadMenu = () => read(KEYS.menu) || {};
-  const saveMenu = (m) => { write(KEYS.menu, m); notify(KEYS.menu); };
   const loadCart = () => Object.assign({}, DEFAULT_CART, read(KEYS.cart) || {});
-  const saveCart = (c) => { write(KEYS.cart, Object.assign(loadCart(), c)); notify(KEYS.cart); };
   const clampPeople = (n) => Math.max(1, Math.min(8, Math.round(Number(n) || 1)));
 
   // ---------- household ----------
@@ -105,15 +101,15 @@
     family:   { label: 'משפחה / אחר',   icon: 'family_restroom' }
   };
   const DEFAULT_HOUSEHOLD = { members: [], dateNight: { on: false, dish: '', with: '' }, cart: Object.assign({}, DEFAULT_CART) };
-  const loadHousehold = () => {
-    const h = read(KEYS.household) || {};
-    return Object.assign({}, DEFAULT_HOUSEHOLD, h, {
-      members: Array.isArray(h.members) ? h.members : [],
-      dateNight: Object.assign({}, DEFAULT_HOUSEHOLD.dateNight, h.dateNight || {}),
-      cart: Object.assign({}, DEFAULT_CART, h.cart || {})
+  function normalizeHousehold(h) {
+    const src = (h && typeof h === 'object') ? h : {};
+    return Object.assign({}, DEFAULT_HOUSEHOLD, src, {
+      members: Array.isArray(src.members) ? src.members : [],
+      dateNight: Object.assign({}, DEFAULT_HOUSEHOLD.dateNight, src.dateNight || {}),
+      cart: Object.assign({}, DEFAULT_CART, src.cart || {})
     });
-  };
-  const saveHousehold = (h) => { write(KEYS.household, h); notify(KEYS.household); };
+  }
+  const loadHousehold = () => normalizeHousehold(read(KEYS.household));
 
   /** The signed-in user as a household member (always live, never a snapshot). */
   function selfMember() {
@@ -158,9 +154,162 @@
   }
 
   const loadOrna = () => read(KEYS.orna) || null;
-  const saveOrna = (data) => write(KEYS.orna, data);
   const loadOrnaA11y = () => read(KEYS.ornaA11y) || null;
-  const saveOrnaA11y = (prefs) => write(KEYS.ornaA11y, prefs);
+
+  // ---- Neon cloud sync layer ----
+  const dirty = { profile: false, menu: false, cart: false, orna: false };
+  const rev = { profile: 0, menu: 0, cart: 0, orna: 0 };
+  const timers = { profile: null, menu: null, cart: null, orna: null };
+  const inFlight = { profile: null, menu: null, cart: null, orna: null };
+
+  function hasNeonSession() {
+    const N = window.ShelfSenseNeon;
+    if (!N) return false;
+    const s = N.readSession ? N.readSession() : read('shelfsense_session');
+    return !!(s && s.provider === 'neon' && s.id);
+  }
+
+  function handleCloudError(err, opts) {
+    if (err && err.code === 'AUTH_REQUIRED' && !(opts && opts.keepalive)) {
+      if (window.ShelfSenseAuth && window.ShelfSenseAuth.handleExpiredSession) {
+        window.ShelfSenseAuth.handleExpiredSession();
+      }
+    }
+  }
+
+  function pushKind(kind, opts) {
+    if (timers[kind]) { clearTimeout(timers[kind]); timers[kind] = null; }
+    const N = window.ShelfSenseNeon;
+    if (!N || !hasNeonSession()) return Promise.resolve(null);
+
+    const myRev = rev[kind];
+    let job;
+    if (kind === 'profile') job = N.upsertProfile(loadProfile(), opts);
+    else if (kind === 'menu') job = N.upsertMenu(loadMenu(), opts);
+    else if (kind === 'cart') job = N.upsertCart(loadCart(), opts);
+    else if (kind === 'orna') {
+      const meta = { people: clampPeople(loadProfile().people), household: loadHousehold() };
+      job = N.upsertOrna(loadOrna(), loadOrnaA11y(), opts, meta);
+    }
+    else return Promise.resolve(null);
+
+    const p = job.then((res) => {
+      if (rev[kind] === myRev) dirty[kind] = false;
+      return res;
+    }).catch((err) => {
+      handleCloudError(err, opts);
+      return null;
+    });
+    inFlight[kind] = p;
+    return p;
+  }
+
+  function scheduleCloudSave(kind, immediate) {
+    rev[kind]++;
+    dirty[kind] = true;
+    if (!hasNeonSession()) return;
+    if (timers[kind]) { clearTimeout(timers[kind]); timers[kind] = null; }
+    if (immediate) {
+      pushKind(kind);
+    } else {
+      timers[kind] = setTimeout(() => {
+        timers[kind] = null;
+        pushKind(kind);
+      }, 350);
+    }
+  }
+
+  async function flushCloud(opts) {
+    if (!hasNeonSession()) return;
+    const jobs = ['profile', 'menu', 'cart', 'orna'].map((kind) => {
+      if (timers[kind] || dirty[kind]) return pushKind(kind, opts);
+      if (inFlight[kind]) return inFlight[kind];
+      return null;
+    }).filter(Boolean);
+    if (jobs.length) await Promise.allSettled(jobs);
+  }
+
+  async function syncFromCloud() {
+    const N = window.ShelfSenseNeon;
+    if (!N || !hasNeonSession()) return { ok: false, skipped: true };
+    try {
+      const data = await N.loadAllUserData();
+      if (!dirty.profile && data.profile) {
+        const localProfile = read(KEYS.profile);
+        const mergedProfile = Object.assign({}, DEFAULT_PROFILE, data.profile);
+        if (data.profile.people != null) {
+          mergedProfile.people = clampPeople(data.profile.people);
+        } else if (localProfile && localProfile.people != null) {
+          mergedProfile.people = clampPeople(localProfile.people);
+        }
+        write(KEYS.profile, mergedProfile);
+        notify(KEYS.profile, 'cloud');
+      }
+      if (!dirty.menu && data.menu) {
+        write(KEYS.menu, data.menu);
+        notify(KEYS.menu, 'cloud');
+      }
+      if (!dirty.cart && data.cart) {
+        write(KEYS.cart, Object.assign({}, DEFAULT_CART, data.cart));
+        notify(KEYS.cart, 'cloud');
+      }
+      if (!dirty.orna) {
+        if (data.orna) {
+          write(KEYS.orna, data.orna);
+          notify(KEYS.orna, 'cloud');
+        }
+        if (data.ornaA11y) {
+          write(KEYS.ornaA11y, data.ornaA11y);
+          notify(KEYS.ornaA11y, 'cloud');
+        }
+        if (data.household) {
+          write(KEYS.household, normalizeHousehold(data.household));
+          notify(KEYS.household, 'cloud');
+        }
+      }
+      apply();
+      return { ok: true, data };
+    } catch (err) {
+      handleCloudError(err);
+      return { ok: false, error: err && (err.code || err.message) };
+    }
+  }
+
+  const saveProfile = (p) => {
+    const src = p || {};
+    const curPeople = src.people != null ? src.people : loadProfile().people;
+    const next = Object.assign({}, src, {
+      people: clampPeople(curPeople),
+      updatedAt: Date.now()
+    });
+    write(KEYS.profile, next);
+    notify(KEYS.profile, 'local');
+    scheduleCloudSave('profile', !!next.completed);
+    scheduleCloudSave('orna', !!next.completed);
+  };
+  const saveMenu = (m) => {
+    write(KEYS.menu, m);
+    notify(KEYS.menu, 'local');
+    scheduleCloudSave('menu', false);
+  };
+  const saveCart = (c) => {
+    write(KEYS.cart, Object.assign(loadCart(), c));
+    notify(KEYS.cart, 'local');
+    scheduleCloudSave('cart', false);
+  };
+  const saveHousehold = (h) => {
+    write(KEYS.household, normalizeHousehold(h));
+    notify(KEYS.household, 'local');
+    scheduleCloudSave('orna', false);
+  };
+  const saveOrna = (data) => {
+    write(KEYS.orna, data);
+    scheduleCloudSave('orna', false);
+  };
+  const saveOrnaA11y = (prefs) => {
+    write(KEYS.ornaA11y, prefs);
+    scheduleCloudSave('orna', false);
+  };
 
   const num = (n) => Math.round(n).toLocaleString('he-IL');
   const money = (n, digits) => '₪' + Number(n).toLocaleString('he-IL', {
@@ -224,6 +373,42 @@
     };
   }
 
+  // ---------- "number of diners" stepper: <div data-people-stepper></div> ----------
+  // Saves profile.people; pages re-render on the 'shelfsense:change' event.
+  let peopleListenerBound = false;
+  function injectPeopleCss() {
+    if (document.getElementById('ss-people-css')) return;
+    const s = document.createElement('style'); s.id = 'ss-people-css';
+    s.textContent = '.ss-people{display:inline-flex;align-items:center;gap:6px;font-family:Rubik,sans-serif;font-size:14px;font-weight:600;color:#0F172A}' +
+      '.ss-people output{min-width:28px;text-align:center;font-size:18px;font-weight:700}' +
+      '.ss-pp-btn{width:40px;height:40px;border-radius:10px;border:1px solid #94A3B8;background:#fff;color:#0F172A;font:700 20px/1 sans-serif;cursor:pointer}' +
+      '.ss-pp-btn:disabled{opacity:.4;cursor:default}.ss-pp-btn:not(:disabled):hover{border-color:#0F766E;color:#0F766E}';
+    document.head.appendChild(s);
+  }
+  function renderPeople() {
+    if (!document.querySelector('[data-people-stepper]')) return;
+    injectPeopleCss();
+    const n = clampPeople(loadProfile().people);
+    document.querySelectorAll('[data-people-stepper]').forEach((el) => {
+      el.innerHTML = '<span class="ss-people" role="group" aria-label="מספר סועדים"><span>סועדים</span>' +
+        '<button type="button" class="ss-pp-btn" data-pp="-1" aria-label="הפחתת סועד"' + (n <= 1 ? ' disabled' : '') + '>−</button>' +
+        '<output aria-live="polite">' + n + '</output>' +
+        '<button type="button" class="ss-pp-btn" data-pp="1" aria-label="הוספת סועד"' + (n >= 8 ? ' disabled' : '') + '>+</button></span>';
+    });
+  }
+  function initPeople() {
+    if (!document.querySelector('[data-people-stepper]')) return;
+    injectPeopleCss();
+    renderPeople();
+    if (peopleListenerBound) return;
+    peopleListenerBound = true;
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-pp]'); if (!b) return;
+      const p = loadProfile(); p.people = clampPeople(clampPeople(p.people) + Number(b.dataset.pp));
+      saveProfile(p); renderPeople(); apply();
+    });
+  }
+
   function apply(root) {
     const f = fields();
     (root || document).querySelectorAll('[data-ss]').forEach((el) => {
@@ -239,49 +424,34 @@
     (root || document).querySelectorAll('[data-ss-width="budget-usage"]').forEach((el) => {
       el.style.width = f._usage.toFixed(1) + '%';
     });
+    if (!root || root === document) renderPeople();
   }
 
-  // ---------- "number of diners" stepper: <div data-people-stepper></div> ----------
-  // Saves profile.people; pages re-render on the 'shelfsense:change' event.
-  function injectPeopleCss() {
-    if (document.getElementById('ss-people-css')) return;
-    const s = document.createElement('style'); s.id = 'ss-people-css';
-    s.textContent = '.ss-people{display:inline-flex;align-items:center;gap:6px;font-family:Rubik,sans-serif;font-size:14px;font-weight:600;color:#0F172A}' +
-      '.ss-people output{min-width:28px;text-align:center;font-size:18px;font-weight:700}' +
-      '.ss-pp-btn{width:40px;height:40px;border-radius:10px;border:1px solid #94A3B8;background:#fff;color:#0F172A;font:700 20px/1 sans-serif;cursor:pointer}' +
-      '.ss-pp-btn:disabled{opacity:.4;cursor:default}.ss-pp-btn:not(:disabled):hover{border-color:#0F766E;color:#0F766E}';
-    document.head.appendChild(s);
-  }
-  function renderPeople() {
-    const n = clampPeople(loadProfile().people);
-    document.querySelectorAll('[data-people-stepper]').forEach((el) => {
-      el.innerHTML = '<span class="ss-people" role="group" aria-label="מספר סועדים"><span>סועדים</span>' +
-        '<button type="button" class="ss-pp-btn" data-pp="-1" aria-label="הפחתת סועד"' + (n <= 1 ? ' disabled' : '') + '>−</button>' +
-        '<output aria-live="polite">' + n + '</output>' +
-        '<button type="button" class="ss-pp-btn" data-pp="1" aria-label="הוספת סועד"' + (n >= 8 ? ' disabled' : '') + '>+</button></span>';
-    });
-  }
-  function initPeople() {
-    if (!document.querySelector('[data-people-stepper]')) return;
-    injectPeopleCss(); renderPeople();
-    document.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-pp]'); if (!b) return;
-      const p = loadProfile(); p.people = clampPeople(clampPeople(p.people) + Number(b.dataset.pp));
-      saveProfile(p); renderPeople(); apply();
-    });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPeople); else initPeople();
   window.ShelfSense = {
     KEYS, TIERS, GOALS, ACTIVITY, DEFAULT_PROFILE,
     calcMacros, loadProfile, saveProfile, loadMenu, saveMenu, loadCart, saveCart, loadOrna, saveOrna, loadOrnaA11y, saveOrnaA11y, currentMenu, currentCart,
     clampPeople, RELATIONS, loadHousehold, saveHousehold, selfMember, makeInvite, inviteLink, parseInvite,
-
+    syncFromCloud, flushCloud,
     num, money, fields, apply
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => apply());
-  } else {
+  window.addEventListener('pagehide', () => flushCloud({ keepalive: true }));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushCloud({ keepalive: true });
+  });
+
+  const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  const runInit = () => {
+    initPeople();
     apply();
+    if (page !== 'login.html' && page !== 'accessibility.html' && hasNeonSession()) {
+      setTimeout(() => { syncFromCloud(); }, 0);
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', runInit);
+  } else {
+    runInit();
   }
 })();

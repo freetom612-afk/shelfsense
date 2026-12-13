@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="he">
 <head>
-<script src="assets/auth.js"></script><script src="assets/a11y.js"></script>
+<script src="assets/neon.js"></script><script src="assets/auth.js"></script><script src="assets/a11y.js"></script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>ShelfSense — סל משותף</title>
@@ -208,7 +208,7 @@
   $('date-toggle').addEventListener('click', () => { H.dateNight.on = !H.dateNight.on; save(); renderDate(); renderCart(); });
   $('date-dish').addEventListener('change', (e) => { H.dateNight.dish = e.target.value; save(); renderDate(); renderCart(); });
   $('date-with').addEventListener('change', (e) => { H.dateNight.with = e.target.value; save(); renderDate(); renderCart(); });
-  window.addEventListener('shelfsense:change', (e) => { if (e.detail && String(e.detail.key).indexOf('shelfsense_household') !== 0) renderAll(); });
+  window.addEventListener('shelfsense:change', (e) => { if (!e.detail || String(e.detail.key).indexOf('shelfsense_household') !== 0 || e.detail.source === 'cloud') renderAll(); });
 
   function renderAll() {
     H = SS.loadHousehold();

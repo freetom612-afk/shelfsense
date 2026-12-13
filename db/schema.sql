@@ -1,0 +1,115 @@
+-- ShelfSense — Neon PostgreSQL Schema & Row-Level Security (RLS)
+-- Database: neondb (Neon Managed Better Auth + Neon Data API)
+-- Safe to run idempotently on a branch with Neon Auth & Data API enabled.
+
+CREATE OR REPLACE FUNCTION public.set_updated_at()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$;
+
+CREATE TABLE IF NOT EXISTS public.user_profiles (
+  user_id text PRIMARY KEY DEFAULT (auth.user_id()),
+  display_name text NOT NULL DEFAULT '',
+  sex text NOT NULL DEFAULT 'male' CHECK (sex IN ('male', 'female')),
+  age integer NOT NULL DEFAULT 28 CHECK (age BETWEEN 14 AND 120),
+  height_cm integer NOT NULL DEFAULT 180 CHECK (height_cm BETWEEN 120 AND 240),
+  weight_kg numeric(5,1) NOT NULL DEFAULT 78.0 CHECK (weight_kg BETWEEN 30 AND 250),
+  activity text NOT NULL DEFAULT 'moderate' CHECK (activity IN ('low', 'moderate', 'high')),
+  goal text NOT NULL DEFAULT 'cut' CHECK (goal IN ('cut', 'maintain', 'bulk')),
+  calories integer NOT NULL DEFAULT 2150,
+  protein integer NOT NULL DEFAULT 165,
+  carbs integer NOT NULL DEFAULT 190,
+  fat integer NOT NULL DEFAULT 62,
+  tier text NOT NULL DEFAULT 'balanced' CHECK (tier IN ('saver', 'balanced', 'free')),
+  restrictions jsonb NOT NULL DEFAULT '["כשר"]'::jsonb,
+  dislikes jsonb NOT NULL DEFAULT '["כוסברה","חצילים","פטריות"]'::jsonb,
+  completed boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.weekly_menus (
+  user_id text PRIMARY KEY DEFAULT (auth.user_id()),
+  overrides jsonb NOT NULL DEFAULT '{}'::jsonb,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.shopping_carts (
+  user_id text PRIMARY KEY DEFAULT (auth.user_id()),
+  store text NOT NULL DEFAULT 'רמי לוי',
+  brands jsonb NOT NULL DEFAULT '{}'::jsonb,
+  removed jsonb NOT NULL DEFAULT '[]'::jsonb,
+  extra_packs jsonb NOT NULL DEFAULT '{}'::jsonb,
+  pantry_added jsonb NOT NULL DEFAULT '[]'::jsonb,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.orna_state (
+  user_id text PRIMARY KEY DEFAULT (auth.user_id()),
+  chat_state jsonb NOT NULL DEFAULT '{}'::jsonb,
+  a11y_prefs jsonb NOT NULL DEFAULT '{}'::jsonb,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+DROP TRIGGER IF EXISTS trg_user_profiles_updated_at ON public.user_profiles;
+CREATE TRIGGER trg_user_profiles_updated_at
+  BEFORE UPDATE ON public.user_profiles
+  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+DROP TRIGGER IF EXISTS trg_weekly_menus_updated_at ON public.weekly_menus;
+CREATE TRIGGER trg_weekly_menus_updated_at
+  BEFORE UPDATE ON public.weekly_menus
+  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+DROP TRIGGER IF EXISTS trg_shopping_carts_updated_at ON public.shopping_carts;
+CREATE TRIGGER trg_shopping_carts_updated_at
+  BEFORE UPDATE ON public.shopping_carts
+  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+DROP TRIGGER IF EXISTS trg_orna_state_updated_at ON public.orna_state;
+CREATE TRIGGER trg_orna_state_updated_at
+  BEFORE UPDATE ON public.orna_state
+  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+REVOKE ALL ON public.user_profiles, public.weekly_menus, public.shopping_carts, public.orna_state FROM PUBLIC, anonymous;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.user_profiles, public.weekly_menus, public.shopping_carts, public.orna_state TO authenticated;
+
+ALTER TABLE public.user_profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.user_profiles FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS user_profiles_own ON public.user_profiles;
+CREATE POLICY user_profiles_own ON public.user_profiles
+  FOR ALL TO authenticated
+  USING (user_id = auth.user_id())
+  WITH CHECK (user_id = auth.user_id());
+
+ALTER TABLE public.weekly_menus ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.weekly_menus FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS weekly_menus_own ON public.weekly_menus;
+CREATE POLICY weekly_menus_own ON public.weekly_menus
+  FOR ALL TO authenticated
+  USING (user_id = auth.user_id())
+  WITH CHECK (user_id = auth.user_id());
+
+ALTER TABLE public.shopping_carts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.shopping_carts FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS shopping_carts_own ON public.shopping_carts;
+CREATE POLICY shopping_carts_own ON public.shopping_carts
+  FOR ALL TO authenticated
+  USING (user_id = auth.user_id())
+  WITH CHECK (user_id = auth.user_id());
+
+ALTER TABLE public.orna_state ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.orna_state FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS orna_state_own ON public.orna_state;
+CREATE POLICY orna_state_own ON public.orna_state
+  FOR ALL TO authenticated
+  USING (user_id = auth.user_id())
+  WITH CHECK (user_id = auth.user_id());
