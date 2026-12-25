@@ -15,7 +15,7 @@
 (function () {
   const KEY = 'shelfsense_a11y';
   const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
-  const IMMERSIVE = page === 'reel.html' || page === 'cook.html'; // full-screen pages: apply settings, no floating button
+  const IMMERSIVE = page === 'reel.html' || page === 'cook.html' || page === 'short.html'; // full-screen pages: apply settings, no floating button
 
   const DEFAULTS = { size: 0, contrast: false, links: false, font: false, spacing: false, motion: false };
   const SIZES = [1, 1.15, 1.3, 1.5];
