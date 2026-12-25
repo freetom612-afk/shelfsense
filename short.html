@@ -39,15 +39,16 @@
   .bg .photo { position: absolute; inset: -6%; background-size: cover; background-position: center; animation: kb 9s ease-in-out infinite alternate; transition: filter .6s, opacity .6s; }
   .bg .photo.dim { filter: blur(14px) brightness(.38) saturate(1.2); }
   .bg .shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.88), rgba(0,0,0,.1) 45%, rgba(0,0,0,.5)); }
-  .bg .blob { position: absolute; width: 90cqw; height: 90cqw; border-radius: 50%; background: var(--accent); filter: blur(12cqw); opacity: .22; top: 8%; inset-inline-start: -20%; animation: drift 7s ease-in-out infinite alternate; }
+  .bg .blob { position: absolute; width: 90cqw; height: 90cqw; border-radius: 50%; background: var(--accent); transition: background-color 1s ease; filter: blur(12cqw); opacity: .22; top: 8%; inset-inline-start: -20%; animation: drift 7s ease-in-out infinite alternate; }
   @keyframes kb { from { transform: scale(1.02); } to { transform: scale(1.14) translate(-2%, -1.5%); } }
   @keyframes drift { to { transform: translate(18cqw, 14cqw) scale(1.2); } }
 
   /* HUD */
   .hud { position: absolute; top: 0; inset-inline: 0; z-index: 20; padding: 3cqw 3.5cqw 0; }
-  .segs { display: flex; gap: 1cqw; direction: rtl; }
-  .seg { flex: 1; height: 1.1cqw; min-height: 3px; border-radius: 9px; background: rgba(255,255,255,.28); overflow: hidden; border: 0; padding: 0; cursor: pointer; }
-  .seg i { display: block; height: 100%; width: 0; background: #fff; border-radius: 9px; }
+  /* one continuous timeline for the whole video (not per-scene "story" segments) */
+  .prog { padding: 2.2cqw 0; cursor: pointer; }
+  .prog .trk { height: 1.1cqw; min-height: 3px; border-radius: 9px; background: rgba(255,255,255,.28); overflow: hidden; }
+  .prog i { display: block; height: 100%; width: 0; background: #fff; border-radius: 9px; }
   .who { display: flex; align-items: center; gap: 2.5cqw; margin-top: 3cqw; }
   .brand { display: flex; align-items: center; gap: 2cqw; background: rgba(0,0,0,.45); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.18); padding: 1.4cqw 3.4cqw 1.4cqw 3cqw; border-radius: 99px; font-weight: 700; font-size: 3.6cqw; }
   .brand .material-symbols-outlined { font-size: 5cqw; color: var(--accent); }
@@ -66,8 +67,15 @@
   .rb.snd[aria-pressed="true"] .ic { background: var(--accent); color: #05080F; }
 
   /* scene layer */
-  .layer { position: absolute; inset: 0; z-index: 10; pointer-events: none; padding: 20cqw 6cqw 20cqw 18cqw; display: flex; flex-direction: column; }
+  .layer { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
   .layer a, .layer button { pointer-events: auto; }
+  /* every scene is its own absolutely-placed sheet, so the next one fades in while the last one fades out */
+  .sc { position: absolute; inset: 20cqw 6cqw 20cqw 18cqw; display: flex; flex-direction: column; animation: scIn .5s ease-out both, scDrift 12s linear both; }
+  .sc.out { animation: scOut .5s ease-in both; pointer-events: none; }
+  .sc.out * { pointer-events: none !important; }
+  @keyframes scIn { from { opacity: 0; transform: translateY(3cqw) scale(.985); } to { opacity: 1; transform: none; } }
+  @keyframes scOut { from { opacity: 1; } to { opacity: 0; transform: translateY(-3cqw) scale(1.01); } }
+  @keyframes scDrift { from { scale: 1; } to { scale: 1.04; } }
   .tap { position: absolute; inset: 0; z-index: 15; }
   .pauseflash { position: absolute; inset: 0; z-index: 18; display: grid; place-items: center; pointer-events: none; opacity: 0; }
   .pauseflash > div { width: 22cqw; height: 22cqw; border-radius: 50%; background: rgba(0,0,0,.55); display: grid; place-items: center; }
@@ -151,7 +159,7 @@
   <div class="pauseflash" id="flash" aria-hidden="true"><div><span class="material-symbols-outlined" id="flash-ic">pause</span></div></div>
 
   <header class="hud">
-    <div class="segs" id="segs" aria-label="התקדמות הסרטון"></div>
+    <div class="prog" id="prog" role="slider" tabindex="0" aria-label="התקדמות הסרטון" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="trk"><i id="prog-i"></i></div></div>
     <div class="who">
       <div class="brand"><span class="material-symbols-outlined" aria-hidden="true">restaurant_menu</span>ShelfSense</div>
       <span class="count" id="count" dir="ltr"></span>
@@ -308,8 +316,6 @@
     $('b-cook').href = 'cook.html?dish=' + encodeURIComponent(id) + '&portions=' + (d.type === 'anchor' ? 3 : 1);
     document.title = 'ShelfSense — סרטון: ' + d.name;
     history.replaceState(null, '', '?dish=' + encodeURIComponent(id));
-    $('segs').innerHTML = cur.scenes.map((s, k) => `<button class="seg" type="button" data-k="${k}" aria-label="קפיצה לחלק ${k + 1}" style="flex:${s.dur}"><i></i></button>`).join('');
-    segEls = [...$('segs').querySelectorAll('i')];
     $('b-like').setAttribute('aria-pressed', String(isLiked(id)));
     if (dirn) { stage.classList.remove('slide-next', 'slide-prev'); void stage.offsetWidth; stage.classList.add(dirn > 0 ? 'slide-next' : 'slide-prev'); }
   }
@@ -318,7 +324,11 @@
     idx = k;
     const s = cur.scenes[k];
     const layer = $('layer');
-    layer.innerHTML = s.html();
+    // previous scene fades out on top of the new one fading in: one continuous flow, no hard cut
+    [...layer.children].forEach((o) => { o.classList.add('out'); setTimeout(() => o.remove(), 520); });
+    const sheet = document.createElement('div');
+    sheet.className = 'sc'; sheet.innerHTML = s.html();
+    layer.appendChild(sheet);
     document.documentElement.style.setProperty('--accent', ACCENT[s.key] || '#34D399');
     $('photo').classList.toggle('dim', k > 0);
     $('live').textContent = s.sr || '';
@@ -333,8 +343,9 @@
       for (let j = 0; j < cur.scenes.length; j++) { if (t < cur.scenes[j].t0 + cur.scenes[j].dur) { k = j; break; } }
       if (k !== idx) enter(k);
       const s = cur.scenes[k], lt = t - s.t0;
-      segEls.forEach((el, j) => { el.style.width = (j < k ? 100 : j === k ? lt / s.dur * 100 : 0) + '%'; });
-      if (s.update) s.update(lt, $('layer'));
+      const pct = Math.min(100, t / cur.total * 100);
+      $('prog-i').style.width = pct + '%'; $('prog').setAttribute('aria-valuenow', String(Math.round(pct)));
+      if (s.update) s.update(lt, $('layer').lastElementChild);
     }
     requestAnimationFrame(frame);
   }
@@ -350,7 +361,15 @@
   // ---------- input ----------
   $('tap').addEventListener('click', () => setPlaying(!playing, true));
   $('tap').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); setPlaying(!playing, true); } });
-  $('segs').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (b) jump(+b.dataset.k); });
+  // scrub the single timeline (RTL: the bar fills from the right)
+  $('prog').addEventListener('click', (e) => {
+    const r = $('prog').getBoundingClientRect();
+    t = Math.max(0, Math.min(cur.total - 0.01, (r.right - e.clientX) / r.width * cur.total));
+  });
+  $('prog').addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); t = Math.min(cur.total - 0.01, t + 2); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); t = Math.max(0, t - 2); }
+  });
   $('b-up').onclick = prev; $('b-down').onclick = next;
   document.addEventListener('keydown', (e) => {
     if (e.target.closest && e.target.closest('a,button') && e.key === ' ') return;
@@ -369,7 +388,11 @@
   }, { passive: true });
   let wheelLock = 0;
   stage.addEventListener('wheel', (e) => { const n = Date.now(); if (n < wheelLock || Math.abs(e.deltaY) < 20) return; wheelLock = n + 700; e.deltaY > 0 ? next() : prev(); }, { passive: true });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) setPlaying(false); });
+  let autoPaused = false;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { autoPaused = playing; if (playing) setPlaying(false); }
+    else if (autoPaused) { autoPaused = false; setPlaying(true); }
+  });
 
   // ---------- like / share ----------
   const LK = 'shelfsense_short_likes';
