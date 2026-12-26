@@ -1001,7 +1001,7 @@
         ctx.lastIntent = 'cart';
         return {
           role: 'orna',
-          text: `${who}הנה תמונת הסל השבועי שלך 🛒:\n• **סה״כ בסל הפעיל (${cart.store}):** ${SS.money(cart.total, 2)} מתוך מסגרת ${SS.money(tier.budget)} (${cart.inCart.length} מוצרים, ${cart.packs} אריזות).\n• **השוואת רשתות:** רמי לוי ${SS.money(rami, 2)} מול שופרסל ${SS.money(shuf, 2)} — **${cheaper}** חוסכת לך ${SS.money(diff, 2)}.\n• **המוצרים העיקריים:** ${top3 || 'סל ריק'}.\n• **שכבת מזווה:** ${cart.pantry.length} מוצרים עמידים (שמן זית, תבלינים, אורז וכו׳) מסומנים כ״קיים בבית״ כדי למנוע בזבוז.`,
+          text: `${who}הנה תמונת הסל השבועי שלך 🛒:\n• **סה״כ בסל הפעיל (${cart.store}):** ${SS.money(cart.total, 2)} מתוך מסגרת ${SS.money(tier.budget)} (${cart.inCart.length} מוצרים, ${D.packsText(cart.packs)}).\n• **השוואת רשתות:** רמי לוי ${SS.money(rami, 2)} מול שופרסל ${SS.money(shuf, 2)} — **${cheaper}** חוסכת לך ${SS.money(diff, 2)}.\n• **המוצרים העיקריים:** ${top3 || 'סל ריק'}.\n• **שכבת מזווה:** ${cart.pantry.length} מוצרים עמידים (שמן זית, תבלינים, אורז וכו׳) מסומנים כ״קיים בבית״ כדי למנוע בזבוז.`,
           chips: ['איך להוזיל את הסל?', 'הצג את התפריט שלי']
         };
       }

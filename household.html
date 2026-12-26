@@ -154,7 +154,7 @@
     $('cart-summary').innerHTML = `
       <div class="flex flex-wrap items-end justify-between gap-space-sm">
         <div><div class="font-label-lg text-label-lg text-on-surface-variant">סה״כ לתשלום</div><div class="font-display-lg-mobile text-display-lg-mobile md:font-display-lg md:text-display-lg font-bold text-primary leading-none">${SS.money(cart.total, 2)}</div>
-          <div class="font-label-md text-label-md text-on-surface-variant mt-1">${cart.inCart.length} מוצרים • ${cart.packs} אריזות${saved > 0 ? ' • חוסך ' + SS.money(saved, 2) + ' מול ' + other : ''}</div></div>
+          <div class="font-label-md text-label-md text-on-surface-variant mt-1">${cart.inCart.length} מוצרים • ${D.packsText(cart.packs)}${saved > 0 ? ' • חוסך ' + SS.money(saved, 2) + ' מול ' + other : ''}</div></div>
         <div class="flex gap-space-xs" role="radiogroup" aria-label="רשת שיווק">
           ${['רמי לוי', 'שופרסל'].map((s) => `<button type="button" role="radio" aria-checked="${s === store}" data-store="${s}" class="store-btn px-space-md h-11 rounded-lg font-label-lg text-label-lg ${s === store ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-on-surface hover:bg-surface-container-highest'}">${s}</button>`).join('')}
         </div>
@@ -168,7 +168,7 @@
         ${hasDate ? `<p class="font-label-md text-label-md text-on-surface-variant mt-space-xs">כולל ערב דייט (${SS.money(dateCost, 2)}) שמתחלק שווה בשווה ביניכם לבין ${esc(partner.name)}.</p>` : ''}
         <p class="font-label-md text-label-md text-on-surface-variant mt-space-xs">החלוקה היא לפי כמה מכל מוצר נצרך בארוחות של כל אחד. אריזה שלמה משותפת בין כולם.</p>
       </div>
-      <button type="button" id="export-btn" class="h-14 rounded-lg bg-primary text-on-primary font-headline-sm text-headline-sm shadow-md hover:bg-surface-tint flex items-center justify-center gap-2"><span class="material-symbols-outlined" aria-hidden="true">shopping_cart_checkout</span>ייצוא עגלה משותפת לסופר אונליין</button>
+      <button type="button" id="export-btn" class="h-14 rounded-lg bg-primary text-on-primary font-headline-sm text-headline-sm shadow-md hover:bg-surface-tint flex items-center justify-center gap-2"><span class="material-symbols-outlined" aria-hidden="true">shopping_cart_checkout</span>הכנת רשימה משותפת</button>
       <p class="font-label-md text-label-md text-on-surface-variant text-center">התשלום מתבצע באתר הרשת.</p>`;
 
     const lines = cart.inCart.slice().sort((a, b) => b.total - a.total);
@@ -187,11 +187,11 @@
   function exportCart(cart, people) {
     const overlay = document.createElement('div');
     overlay.className = 'fixed inset-0 z-[10000] bg-inverse-surface/60 backdrop-blur-sm flex items-center justify-center p-4';
-    overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', 'ייצוא העגלה המשותפת הושלם');
+    overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', 'רשימת הקניות המשותפת מוכנה');
     overlay.innerHTML = `<div class="bg-surface-container-lowest rounded-2xl max-w-md w-full p-6 text-center shadow-2xl">
-      <div class="w-16 h-16 bg-tertiary/10 text-tertiary rounded-full flex items-center justify-center mx-auto mb-4"><span class="material-symbols-outlined text-[36px]" aria-hidden="true">check</span></div>
-      <h2 class="font-headline-md text-headline-md mb-2">העגלה המשותפת של ${cart.store} מוכנה</h2>
-      <p class="font-body-md text-body-md text-on-surface-variant mb-6">הוזרקו <strong>${cart.inCart.length}</strong> מוצרים (${cart.packs} אריזות) בסך <strong>${SS.money(cart.total, 2)}</strong> עבור ${people} אנשים. כדי לסיים: מאשרים את העגלה, משלמים ומתאמים משלוח באתר ${cart.store}.</p>
+      <div class="w-16 h-16 bg-tertiary/10 text-tertiary rounded-full flex items-center justify-center mx-auto mb-4"><span class="material-symbols-outlined text-[36px]" aria-hidden="true">info</span></div>
+      <h2 class="font-headline-md text-headline-md mb-2">לא נשלח דבר לחנות ולא בוצעה הזמנה</h2>
+      <p class="font-body-md text-body-md text-on-surface-variant mb-6">הוכנה רשימה מקומית של <strong>${cart.inCart.length}</strong> מוצרים (${D.packsText(cart.packs)}) בסך משוער של <strong>${SS.money(cart.total, 2)}</strong> עבור ${people} אנשים. המחירים לדוגמה. כדי לקנות, מוסיפים את המוצרים ידנית באתר ${cart.store}.</p>
       <button type="button" class="close-modal px-5 py-2.5 bg-primary text-on-primary rounded-lg font-label-lg text-label-lg">סגור</button></div>`;
     document.body.appendChild(overlay);
     const release = A ? A.trapFocus(overlay, () => close()) : null;

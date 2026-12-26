@@ -116,10 +116,11 @@
         .nav-menu {
             display: flex;
             align-items: center;
-            gap: 32px;
+            gap: 18px;
         }
 
         .nav-link {
+            white-space: nowrap;
             font-weight: 500;
             font-size: 0.95rem;
             color: var(--neutral-slate);
@@ -462,7 +463,7 @@
         .comparison-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 32px;
+            gap: 18px;
         }
 
         .compare-box {
@@ -977,6 +978,9 @@
         }
 
         /* ===== RESPONSIVE ===== */
+        .nav-inner .logo-wrap, .nav-actions .btn { white-space: nowrap; }
+        @media (max-width: 1360px) { .logo-badge { display: none; } }
+        @media (max-width: 1200px) { .nav-menu { display: none; } }
         @media (max-width: 1024px) {
             .hero-grid, .showcase-display-card, .pantry-grid, .comparison-grid {
                 grid-template-columns: 1fr;
@@ -1032,9 +1036,8 @@
                 <a href="dashboard.html" class="nav-link">שיטת הלגו (Meal Prep)</a>
                 <a href="recipe.html" class="nav-link">איך זה נראה באפליקציה</a>
                 <a href="low-calorie-recipes.html" class="nav-link">מתכונים דלי קלוריות</a>
-                <a href="onboarding.html" class="nav-link">אונבורדינג ב-90 שניות</a>
+                <a href="onboarding.html" class="nav-link">שאלון התאמה</a>
                 <a href="cart.html" class="nav-link">סל קניות ומזווה</a>
-                <a href="#reviews" class="nav-link">המלצות</a>
             </nav>
 
             <div class="nav-actions">
@@ -1053,29 +1056,29 @@
                 <div class="hero-content">
                     <div class="hero-pill">
                         <span class="dot"></span>
-                        פלטפורמת תזונה חכמה ראשונה בישראל המחוברת ישירות לסופר
+                        פלטפורמת תזונה ותכנון ארוחות (גרסת הדגמה)
                     </div>
 
                     <h1 class="hero-title">
                         תזונה מדויקת ומאקרו.<br>
                         <span class="highlight">סל קניות אוטומטי.</span><br>
-                        בלי לזרוק גרם אחד לפח.
+                        מתוכנן לפני הקנייה.
                     </h1>
 
                     <p class="hero-subtitle">
                         ShelfSense מגדירה מראש את יעדי המאקרו והתקציב שלך, בונה תפריט שבועי מודולרי 
-                        <strong>("שיטת הלגו")</strong> ומתרגמת אותו ישירות לעגלת קניות ברשתות השיווק המובילות (רמי לוי, שופרסל, יוחננוף).
+                        <strong>("שיטת הלגו")</strong> ומתרגמת אותו לרשימת קניות מאוחדת, עם השוואת מחירי דוגמה בין רמי לוי לשופרסל.
                     </p>
 
                     <div class="hero-features-chips">
                         <div class="feature-chip lego">🧱 2 ארוחות עוגן + ארוחות מהירות</div>
                         <div class="feature-chip macro">⚖️ ±5% דיוק קלורי ומאקרו</div>
-                        <div class="feature-chip cart">🛒 ייצוא עגלה לסופר ברגע</div>
+                        <div class="feature-chip cart">🛒 רשימת קניות מאוחדת</div>
                     </div>
 
                     <div class="hero-cta-group">
                         <a href="onboarding.html" class="btn btn-primary" style="padding: 14px 30px; font-size: 1.05rem;">
-                            🚀 התחילו אונבורדינג ב-90 שניות
+                            🚀 בנו תפריט שבועי
                         </a>
                         <a href="recipe.html" class="btn btn-secondary" style="padding: 14px 24px;">
                             📱 צפו במסכי האפליקציה
@@ -1087,7 +1090,7 @@
                         <span>•</span>
                         <span>✓ השוואת רשתות לפי מחירי דוגמה</span>
                         <span>•</span>
-                        <span>✓ אפס בזבוז מזון</span>
+                        <span>✓ פחות קניות כפולות</span>
                     </div>
                 </div>
 
@@ -1110,16 +1113,16 @@
                     <div class="float-badge left">
                         <div class="float-icon" style="background: var(--tertiary-light); color: var(--tertiary);">💰</div>
                         <div class="float-text">
-                            <strong>₪385.40 לסל שבועי</strong>
-                            <span>חיסכון של ₪42.20 מול שופרסל (מחירי דוגמה)</span>
+                            <strong>₪342.10 לסל לדוגמה</strong>
+                            <span>₪21.50 פחות משופרסל (מחירי דוגמה)</span>
                         </div>
                     </div>
 
                     <div class="float-badge right">
                         <div class="float-icon" style="background: var(--primary-light); color: var(--primary);">⏱️</div>
                         <div class="float-text">
-                            <strong>1.5 שעות בישול</strong>
-                            <span>לכל השבוע מראש (Cook Once, Eat 3x)</span>
+                            <strong>כ-1.7 שעות בישול</strong>
+                            <span>בתפריט לדוגמה (Cook Once, Eat 3x)</span>
                         </div>
                     </div>
                 </div>
@@ -1132,20 +1135,20 @@
         <div class="container">
             <div class="metrics-grid">
                 <div class="metric-item">
-                    <div class="metric-num">90 שניות</div>
-                    <div class="metric-label">אונבורדינג מהיר להגדרת מאקרו ותקציב</div>
+                    <div class="metric-num">21</div>
+                    <div class="metric-label">ארוחות בתכנון השבועי</div>
                 </div>
                 <div class="metric-item">
-                    <div class="metric-num">100%</div>
-                    <div class="metric-label">הגנה מפני שבירת מתכונים ומאקרו</div>
+                    <div class="metric-num">±5%</div>
+                    <div class="metric-label">טווח קלוריות מהיעד בהחלפת מנה</div>
                 </div>
                 <div class="metric-item">
-                    <div class="metric-num">₪65-</div>
-                    <div class="metric-label">חיסכון שבועי להמחשה (נתוני דוגמה)</div>
+                    <div class="metric-num">2</div>
+                    <div class="metric-label">מנות עוגן שמבשלים מראש</div>
                 </div>
                 <div class="metric-item">
-                    <div class="metric-num">0%</div>
-                    <div class="metric-label">בזבוז מזון הודות להפרדת שכבת מזווה</div>
+                    <div class="metric-num">3</div>
+                    <div class="metric-label">רמות תקציב לבחירה</div>
                 </div>
             </div>
         </div>
@@ -1187,7 +1190,7 @@
                         </li>
                         <li>
                             <span class="bullet">✗</span>
-                            <span><strong>נתק מהסופר:</strong> צריך להעתיק ידנית כל רכיב לאתר רמי לוי או שופרסל.</span>
+                            <span><strong>רשימה ידנית:</strong> צריך לאסוף בעצמכם את המצרכים מכל מתכון.</span>
                         </li>
                     </ul>
                 </div>
@@ -1198,7 +1201,7 @@
                         <div class="compare-icon">✅</div>
                         <div>
                             <h3>המהפכה של ShelfSense</h3>
-                            <span style="font-size: 0.85rem; color: var(--tertiary);">תזונה אוטומטית מקצה לקצה</span>
+                            <span style="font-size: 0.85rem; color: var(--tertiary);">מהתפריט ועד רשימת הקניות</span>
                         </div>
                     </div>
                     <ul class="compare-list">
@@ -1228,7 +1231,7 @@
     <section class="section-padding lego-section" id="lego-method">
         <div class="container">
             <div class="section-header">
-                <span class="section-tag">בלעדי ל-ShelfSense</span>
+                <span class="section-tag">שכבת מזווה</span>
                 <h2 class="section-title">איך בנוי התפריט השבועי? שיטת הלגו</h2>
                 <p class="section-desc">
                     לא 21 מנות שונות שאי אפשר להכין. התפריט מודולרי, חוסך זמן ומבטיח שתמיד יהיה לכם אוכל מוכן ומדויק.
@@ -1244,7 +1247,7 @@
                         מנות עיקריות עשירות בחלבון שמבשלים פעם אחת בכמות גדולה (ביום ראשון ושלישי) ומספיקות ל-2–3 ימים כל אחת.
                     </p>
                     <div class="example-badge">
-                        🍗 <strong>לדוגמה:</strong> קערת עוף מקסיקני, שעועית שחורה ואורז בסמטי (הכנה של 25 דק' ל-3 מנות).
+                        🍗 <strong>לדוגמה:</strong> קערת עוף מקסיקני, שעועית שחורה ואורז בסמטי (הכנה של 45 דק' ל-3 מנות).
                     </div>
                 </div>
 
@@ -1256,7 +1259,7 @@
                         מנות קלות להרכבה יומיומית שאינן דורשות בישול מורכב. מושלם לערב קליל או צהריים מהירים שלא מתישים אתכם.
                     </p>
                     <div class="example-badge">
-                        🍳 <strong>לדוגמה:</strong> טורטייה עוף מפורק וגוואקמולי, או שקשוקת ירקות שורש ולחם מחמצת.
+                        🍳 <strong>לדוגמה:</strong> טורטייה עוף מפורק וגוואקמולי, או שקשוקה, פטה ולחם מחמצת.
                     </div>
                 </div>
 
@@ -1268,7 +1271,7 @@
                         מנה המבוססת על מוצרי מזווה יבשים ועמידים למקרה שחזרתם עייפים ואין לכם כוח. שום דבר טרי לא נרקב במקרר!
                     </p>
                     <div class="example-badge">
-                        🍜 <strong>לדוגמה:</strong> מוקפץ נודלס, טונה מעושנת, אפונה וטריאקי שומשום (8 דק' הכנה ממוצרי מזווה בלבד).
+                        🍜 <strong>לדוגמה:</strong> מוקפץ נודלס, טונה, אפונה וטריאקי (10 דק' הכנה ממוצרי מזווה בלבד).
                     </div>
                 </div>
             </div>
@@ -1282,7 +1285,7 @@
                 <span class="section-tag">חוויית משתמש אמיתית</span>
                 <h2 class="section-title">הצצה למסכי האפליקציה של ShelfSense</h2>
                 <p class="section-desc">
-                    כל מסך תוכנן ברמת דיוק עילאית לפי ה-Design System של ShelfSense: נתוני מאקרו בזמן אמת, וידאו קצר של 15 שניות, וסל קניות מפוצל.
+                    כל מסך תוכנן ברמת דיוק עילאית לפי ה-Design System של ShelfSense: נתוני מאקרו, סרטון קצר וסל קניות מפוצל.
                 </p>
             </div>
 
@@ -1292,7 +1295,7 @@
                     📊 לוח תכנון שבועי
                 </button>
                 <button class="tab-btn" onclick="switchTab('tab-onboarding', this)">
-                    ⚙️ אשף אונבורדינג ב-90 שנ׳
+                    ⚙️ שאלון התאמה
                 </button>
                 <button class="tab-btn" onclick="switchTab('tab-recipe', this)">
                     👨‍🍳 מתכון מודולרי & Reel
@@ -1316,7 +1319,7 @@
                         </p>
                         <ul class="feature-bullets">
                             <li><span class="check">✓</span> כפתור "החלף מנה (±5%)" ששומר אוטומטית על ערכי המאקרו</li>
-                            <li><span class="check">✓</span> מד זמן בישול שבועי: 1.5 שעות בלבד לכל השבוע!</li>
+                            <li><span class="check">✓</span> מד זמן בישול שבועי לפי התפריט שנבחר</li>
                             <li><span class="check">✓</span> השוואת מחירי דוגמה: רמי לוי מול שופרסל</li>
                         </ul>
                         <div>
@@ -1330,12 +1333,12 @@
             <div class="tab-content" id="tab-onboarding">
                 <div class="showcase-display-card">
                     <div class="showcase-media">
-                        <img src="assets/screen14.png" alt="90 Seconds Onboarding Engine">
+                        <img src="assets/screen14.png" alt="Onboarding Questionnaire">
                     </div>
                     <div class="showcase-info">
                         <h3>מנוע אונבורדינג אלגוריתמי (Live Engine)</h3>
                         <p>
-                            4 צעדים פשוטים שלוקחים פחות מ-90 שניות. המנוע מחשב אוטומטית BMR ו-TDEE לפי הנתונים הפיזיים שלכם, 
+                            4 צעדים פשוטים שלוקחים כמה דקות. המנוע מחשב אוטומטית BMR ו-TDEE לפי הנתונים הפיזיים שלכם, 
                             מגדיר פרופיל תקציב (חסכוני / מאוזן / חופשי) ומסנן מראש רכיבים שנואים (סינון העדפות, לא בדיקת אלרגיה).
                         </p>
                         <ul class="feature-bullets">
@@ -1357,13 +1360,13 @@
                         <img src="assets/screen.png" alt="Recipe Reel & Timer Workflow">
                     </div>
                     <div class="showcase-info">
-                        <h3>מתכונים עם Reel של 15 שניות ו-Workflow חכם</h3>
+                        <h3>מתכונים עם סרטון קצר ו-Workflow חכם</h3>
                         <p>
-                            לא סתם טקסט של מתכון. לכל מנה יש סרטון קצר של 15 שניות שממחיש את שלבי ההכנה והחלוקה לקופסאות, 
+                            לא סתם טקסט של מתכון. לכל מנה יש סרטון קצר שממחיש את שלבי ההכנה והחלוקה לקופסאות, 
                             עם מפרט מצרכים מפוצל וטיימר בישול מרוכז.
                         </p>
                         <ul class="feature-bullets">
-                            <li><span class="check">✓</span> סרטון Reel של 15 שניות להמחשת החלוקה לקופסאות</li>
+                            <li><span class="check">✓</span> סרטון קצר להמחשת שלבי ההכנה</li>
                             <li><span class="check">✓</span> מפרט כמויות מותאם למספר המנות (1 מנה, 3 מנות עוגן)</li>
                             <li><span class="check">✓</span> הוראות מדויקות לשמירה במקרר לשמירה על עסיסיות עד 4 ימים</li>
                         </ul>
@@ -1383,16 +1386,16 @@
                     <div class="showcase-info">
                         <h3>סל קניות מאוחד והפרדת שכבת מזווה</h3>
                         <p>
-                            הפתרון הגאוני לעודף מוצרים ובזבוז כסף: המערכת מפרידה בין מוצרים טריים מתכלים הנכנסים אוטומטית לעגלה, 
+                            הפתרון הגאוני לעודף מוצרים ובזבוז כסף: המערכת מפרידה בין מוצרים טריים מתכלים הנכנסים לרשימת הקניות, 
                             לבין שכבת מזווה (שמן, תבלינים, סויה) שמסומנת כ"קיים בבית" ומונעת קניות כפולות.
                         </p>
                         <ul class="feature-bullets">
                             <li><span class="check">✓</span> איחוד כמויות: 400 גרם עוף ממתכון א' + 600 גרם ממתכון ב' = 1 ק"ג בעגלה</li>
                             <li><span class="check">✓</span> החלפת מותגים חכמה בתוך הסל להוזלת מחיר (מותג פרטי מול מותג מוביל)</li>
-                            <li><span class="check">✓</span> כפתור "ייצוא עגלה לסופר אונליין" (הוספת המוצרים ישירות לעגלה ברמי לוי)</li>
+                            <li><span class="check">✓</span> כפתור "הכנת רשימת קניות" (רשימה להעתקה, בלי חיבור לאתרי הרשתות)</li>
                         </ul>
                         <div>
-                            <a href="onboarding.html" class="btn btn-primary">העבר עגלה לסופר</a>
+                            <a href="onboarding.html" class="btn btn-primary">בנו רשימת קניות</a>
                         </div>
                     </div>
                 </div>
@@ -1405,9 +1408,9 @@
         <div class="container">
             <div class="section-header">
                 <span class="section-tag">מהיר וקל</span>
-                <h2 class="section-title">איך מתחילים? 4 שלבים ב-90 שניות</h2>
+                <h2 class="section-title">איך מתחילים? ב-4 שלבים</h2>
                 <p class="section-desc">
-                    הגדרה חד-פעמית שמעבירה את המטבח שלכם לאוטומציה מלאה.
+                    הגדרה חד-פעמית שממנה נבנים התפריט ורשימת הקניות.
                 </p>
             </div>
 
@@ -1432,7 +1435,7 @@
 
                 <div class="flow-step-item">
                     <div class="step-circle">4</div>
-                    <h3>תפריט & סל לסופר</h3>
+                    <h3>תפריט ורשימת קניות</h3>
                     <p>המערכת מייצרת תפריט שבועי מודולרי ומכינה רשימת קניות משוערת. בהדגמה זו אין חיבור לחנויות ואין הזמנה בפועל.</p>
                 </div>
             </div>
@@ -1447,13 +1450,13 @@
                     <span class="section-tag">ארכיטקטורת סל חכמה</span>
                     <h2 class="section-title">למה לא תקנו שוב תבלין או שמן שכבר יש לכם בארון?</h2>
                     <p class="section-desc" style="margin-bottom: 24px;">
-                        ברוב האפליקציות, אם מתכון דורש שמן זית או רוטב סויה, הוא נכנס ישירות לעגלה. 
+                        ברוב האפליקציות, אם מתכון דורש שמן זית או רוטב סויה, הוא נכנס שוב לרשימת הקניות. 
                         ב-<strong>ShelfSense</strong> פיתחנו שכבת מזווה ייחודית:
                     </p>
                     <ul class="feature-bullets">
                         <li>
                             <span class="check">✓</span>
-                            <span><strong>סל מתכלה שבועי:</strong> בשר, עוף, ירקות, פירות, מוצרי חלב — נכנסים ישירות לעגלת הקניות.</span>
+                            <span><strong>סל מתכלה שבועי:</strong> בשר, עוף, ירקות, פירות, מוצרי חלב — נכנסים לרשימת הקניות.</span>
                         </li>
                         <li>
                             <span class="check">✓</span>
@@ -1461,16 +1464,16 @@
                         </li>
                         <li>
                             <span class="check">✓</span>
-                            <span><strong>Zero Waste (אפס פחת):</strong> קונים בדיוק מה שצריך בכמויות תואמות שבועיות.</span>
+                            <span><strong>פחות עודפים:</strong> הכמויות מחושבות לפי מתכוני השבוע ומעוגלות לאריזות מדף.</span>
                         </li>
                     </ul>
                 </div>
 
                 <div class="pantry-card-sample">
-                    <h3 style="margin-bottom: 16px; font-weight: 700; color: var(--neutral-dark);">תצוגת סל קניות מפוצל • ShelfSense</h3>
+                    <h3 style="margin-bottom: 16px; font-weight: 700; color: var(--neutral-dark);">סל קניות מפוצל • להמחשה</h3>
                     
                     <div style="font-size: 0.8rem; font-weight: 700; color: var(--tertiary); margin-bottom: 8px;">
-                        🥦 סל מתכלה שבועי (נכנס לעגלה אוטומטית)
+                        🥦 סל מתכלה שבועי (נכנס לרשימת הקניות)
                     </div>
                     <div class="pantry-row">
                         <span>חזה עוף טרי פרוס (אריזת 1 ק"ג מאוחדת)</span>
@@ -1497,74 +1500,16 @@
         </div>
     </section>
 
-    <!-- TESTIMONIALS -->
-    <section class="section-padding" id="reviews">
-        <div class="container">
-            <div class="section-header">
-                <span class="section-tag">מהמשתמשים שלנו</span>
-                <h2 class="section-title">איך ShelfSense שינתה להם את השבוע</h2>
-                <p class="section-desc">סטודנטים, הורים עובדים ומתאמנים שמנהלים תזונה מדויקת בלי מאמץ.</p>
-            </div>
-
-            <div class="testimonials-grid">
-                <div class="testimonial-box">
-                    <div class="user-rating" role="img" aria-label="דירוג 5 מתוך 5 כוכבים">★★★★★</div>
-                    <p>
-                        "שיטת הלגו פשוט הצילה אותי. בישלתי פעמיים בשבוע, הכל היה מדוד לקופסאות, 
-                        וביום חמישי כשהייתי גמור מהעבודה פשוט שלפתי את ארוחת הגיבוי. גאוני!"
-                    </p>
-                    <div class="user-profile">
-                        <div class="user-avatar">אב</div>
-                        <div class="user-info">
-                            <h3>איתי ברקוביץ'</h3>
-                            <span>מתאמן בחיטוב, תל אביב</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="testimonial-box">
-                    <div class="user-rating" role="img" aria-label="דירוג 5 מתוך 5 כוכבים">★★★★★</div>
-                    <p>
-                        "החיסכון בסופר אמיתי לגמרי. במקום לקנות בלי הכרה בשופרסל ולזרוק ירקות רקובים בסופ״ש, 
-                        העגלה של ShelfSense ברמי לוי יצאה בדיוק ₪385 לכל השבוע." <small>(המלצה ומחירים לדוגמה)</small>
-                    </p>
-                    <div class="user-profile">
-                        <div class="user-avatar">שש</div>
-                        <div class="user-info">
-                            <h3>שיר שפירא</h3>
-                            <span>הייטקיסטית ואמא לשניים, רמת גן</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="testimonial-box">
-                    <div class="user-rating" role="img" aria-label="דירוג 5 מתוך 5 כוכבים">★★★★★</div>
-                    <p>
-                        "האונבורדינג לקח לי דקה וחצי. הוא ישר בנה לי תפריט עשיר בחלבון בלי גלוטן ובלי כוסברה 
-                        והעביר את כל המוצרים ישירות לעגלה. חוסך לי לפחות 4 שעות שבועיות."
-                    </p>
-                    <div class="user-profile">
-                        <div class="user-avatar">דכ</div>
-                        <div class="user-info">
-                            <h3>דניאל כהן</h3>
-                            <span>סטודנט להנדסה, חיפה</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
     <!-- FINAL CALL TO ACTION -->
     <section class="container" id="cta">
         <div class="cta-banner">
             <h2>מוכנים להפסיק להיאבק עם התזונה והסופר?</h2>
             <p>
-                הצטרפו לאלפי ישראלים שכבר נהנים מתפריט שבועי מדויק, בישול מרוכז בשיטת הלגו, 
-                וסל קניות אוטומטי שחוסך זמן וכסף.
+                תפריט שבועי לפי היעדים שלכם, בישול מרוכז בשיטת הלגו, 
+                ורשימת קניות אחת מאוחדת.
             </p>
             <a href="onboarding.html" class="btn btn-cta">
-                🚀 התחילו עכשיו — 90 שניות ואתם מסודרים
+                🚀 התחילו עכשיו
             </a>
         </div>
     </section>
@@ -1582,10 +1527,10 @@
                     </div>
                     <p style="max-width: 340px; margin-bottom: 16px;">
                         תזונה מדויקת • סל חכם • שיטת הלגו.<br>
-                        הפלטפורמה הישראלית הראשונה שמחברת בין יעדי מאקרו, תכנון שבועי ורשתות השיווק.
+                        יעדי מאקרו, תכנון שבועי ורשימת קניות במקום אחד.
                     </p>
                     <div style="font-size: 0.8rem; color: var(--neutral-muted);">
-                        רשתות נתמכות: רמי לוי אונליין, שופרסל Online, קרפור, יוחננוף.
+                        השוואת מחירי דוגמה: רמי לוי ושופרסל. אין חיבור לאתרי הרשתות.
                     </div>
                 </div>
 
@@ -1601,12 +1546,10 @@
                 </div>
 
                 <div class="footer-col">
-                    <h3>רשתות שיווק</h3>
+                    <h3>רשתות בהשוואה</h3>
                     <ul>
-                        <li><a href="#">רמי לוי אונליין</a></li>
-                        <li><a href="#">שופרסל Online</a></li>
-                        <li><a href="#">יוחננוף</a></li>
-                        <li><a href="#">קרפור ישראל</a></li>
+                        <li>רמי לוי</li>
+                        <li>שופרסל</li>
                     </ul>
                 </div>
 
