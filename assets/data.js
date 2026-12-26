@@ -250,8 +250,15 @@
   const KCAL_TOL = 0.05, PROTEIN_TOL = 0.10;
 
   // ---------- Profile filters ----------
+  // 'כשר' here means ONE thing only: no dish that combines meat/poultry with dairy. The data has a per-dish
+  // `diet` (meat/fish/veg/vegan, consistent with the meat products in `ing`) and a `dairy` flag (consistent with
+  // the dairy products below), which is enough for that rule. It does NOT cover certification (hechsher),
+  // product-level kashrut, kitchen/utensil separation or fish-with-meat customs — never present it as "kosher-certified".
+  const DAIRY_PRODUCTS = ['cottage', 'greek-yogurt', 'feta'];
+  const hasDairy = (dish) => !!dish.dairy || dish.ing.some(([p]) => DAIRY_PRODUCTS.includes(p));
   function dietOk(dish, restrictions) {
     const r = restrictions || [];
+    if (r.includes('כשר') && dish.diet === 'meat' && hasDairy(dish)) return false;
     if (r.includes('טבעוני') && dish.diet !== 'vegan') return false;
     if (r.includes('צמחוני') && !['veg', 'vegan'].includes(dish.diet)) return false;
     if (r.includes('ללא גלוטן') && dish.gluten) return false;

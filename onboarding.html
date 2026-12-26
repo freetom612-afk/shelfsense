@@ -73,7 +73,7 @@
 </button></li>
 <li><button type="button" class="wizard-step w-full text-right flex items-center justify-center sm:justify-start gap-space-sm p-space-xs sm:p-space-sm rounded-lg transition-colors" data-step="4">
 <span class="wizard-num w-9 h-9 rounded-full flex items-center justify-center font-label-lg text-label-lg flex-shrink-0">4</span>
-<span class="hidden sm:flex flex-col min-w-0"><span class="wizard-state font-label-sm text-label-sm"></span><span class="font-label-md text-label-md text-on-surface font-semibold truncate">העדפות ואלרגיות</span></span>
+<span class="hidden sm:flex flex-col min-w-0"><span class="wizard-state font-label-sm text-label-sm"></span><span class="font-label-md text-label-md text-on-surface font-semibold truncate">העדפות והגבלות</span></span>
 </button></li>
 </ol>
 </div>
@@ -309,7 +309,7 @@
 <span class="material-symbols-outlined text-primary text-[24px]">no_meals</span>
 <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">4. העדפות, הגבלות ורכיבים שנואים</h3>
 </div>
-<span class="font-label-sm text-label-sm text-on-surface-variant">אפס מתכונים שיכילו מוצרים אלו</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">מסנן מתכונים לפי העדפה, לא בדיקת אלרגיה</span>
 </div>
 <!-- Dietary flags -->
 <div class="flex flex-wrap gap-space-sm">
@@ -323,7 +323,7 @@
 </label>
 <label class="cursor-pointer flex items-center gap-space-xs bg-surface-container-low px-space-md py-space-sm rounded-lg hover:bg-surface-container transition-colors">
 <input checked="" class="restriction-input w-4 h-4 rounded text-primary focus:ring-primary accent-primary" data-value="כשר" type="checkbox">
-<span class="font-label-md text-label-md text-on-surface font-medium">כשר (הפרדת בשר וחלב)</span>
+<span class="font-label-md text-label-md text-on-surface font-medium">הפרדת בשר וחלב (לא אישור כשרות)</span>
 </label>
 <label class="cursor-pointer flex items-center gap-space-xs bg-surface-container-low px-space-md py-space-sm rounded-lg hover:bg-surface-container transition-colors">
 <input class="restriction-input w-4 h-4 rounded text-primary focus:ring-primary accent-primary" data-value="ללא גלוטן" type="checkbox">
@@ -334,9 +334,11 @@
 <span class="font-label-md text-label-md text-on-surface font-medium">ללא לקטוז</span>
 </label>
 </div>
+<p class="font-label-sm text-label-sm text-on-surface-variant" id="restrictions-note" role="note">המסננים כאן הם סינון העדפות לפי נתוני המנות. "הפרדת בשר וחלב" מוציא רק מנות שמשלבות בשר ומוצרי חלב; אין בדיקת כשרות, הכשרים או הפרדת כלים. ההגדרות "ללא גלוטן" ו"ללא לקטוז" מבוססות על סימון המנות ולא על בדיקת מעבדה.</p>
 <!-- Hate / Blacklist Tags: tap to toggle -->
 <div class="flex flex-col gap-space-xs bg-surface-container-low p-space-sm md:p-space-md rounded-lg min-w-0">
-<span class="font-label-md text-label-md text-on-surface font-semibold">רכיבים שהמערכת לעולם לא תכלול — הקש לסימון:</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">רכיבים להימנע מהם (העדפה) — הקש לסימון:</span>
+<p class="font-label-sm text-label-sm text-on-surface-variant" id="dislike-note" role="note">זהו סינון העדפות לפי שמות רכיבים, ולא בדיקת בטיחות לאלרגיה. רשימות הרכיבים וחשיפה צולבת (כמו עקבות או ציוד משותף) לא מאומתות, ולכן אין להסתמך על המערכת אם יש לכם אלרגיה.</p>
 <div class="flex flex-wrap items-center gap-space-xs mt-space-xs" id="dislike-container">
 <div class="flex items-center gap-space-xs" id="dislike-add-row">
 <input class="bg-surface-container-lowest px-space-sm py-1 rounded-lg font-body-sm text-body-sm text-on-surface placeholder:text-outline outline-none focus:ring-2 focus:ring-primary shadow-xs" id="add-dislike-input" placeholder="הקלד רכיב (למשל: סלרי, קינמון)..." type="text">
@@ -738,7 +740,7 @@
       });
 
       // ---- 4-step wizard: physical data → goal → budget → preferences ----
-      const STEP_TITLES = ['נתונים פיזיים', 'מטרה תזונתית', 'פרופיל תקציב', 'העדפות ואלרגיות'];
+      const STEP_TITLES = ['נתונים פיזיים', 'מטרה תזונתית', 'פרופיל תקציב', 'העדפות והגבלות'];
       const panels = document.querySelectorAll('.wizard-panel');
       const backBtn = document.getElementById('wizard-back');
       const nextBtn = document.getElementById('wizard-next');
