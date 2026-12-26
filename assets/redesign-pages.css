@@ -113,3 +113,26 @@ body.v2-reel aside { bottom: 13rem; }
   body.v2-onboarding :is(#wizard-next, #wizard-finish) { flex: 1 1 0; width: auto !important; min-width: 0; padding-inline: 8px !important; }
   body.v2-onboarding :is(#wizard-back, #reset-btn) { padding-inline: 8px !important; }
 }
+
+/* enlarged text (accessibility menu) zooms viewport units too: keep the short video inside the screen */
+body.v2-short .stage {
+  width: min(calc(100vw / var(--ss-z, 1)), calc(100dvh * 9 / 16 / var(--ss-z, 1)));
+  height: min(calc(100dvh / var(--ss-z, 1)), calc(100vw * 16 / 9 / var(--ss-z, 1)));
+}
+
+/* enlarged text on phones: a smaller logo leaves room for the account button */
+@media (max-width: 480px) {
+  html:is(.ss-s2, .ss-s3) body:is(.v2-account, .v2-household) header .v2-brand { gap: 4px; }
+  html:is(.ss-s2, .ss-s3) body:is(.v2-account, .v2-household) header .v2-brand svg.v2-mark { width: 30px; height: 24px; }
+  html:is(.ss-s2, .ss-s3) body:is(.v2-account, .v2-household) header .v2-brand svg.v2-word { width: 78px; height: 12px; }
+  html.ss-s3 body:is(.v2-account, .v2-household) header .v2-brand svg.v2-word { display: none; }
+}
+
+/* recipe video: floating buttons sit above the player's controls (class set by redesign-links.js) */
+body.v2-recipe.v2-orna-away #orna-fab-wrap { bottom: var(--v2-video-clear) !important; }
+body.v2-recipe.v2-orna-away #ss-a11y-root { bottom: var(--v2-video-clear) !important; }
+
+/* short video: the logo chip scales with the video, like the rest of it */
+.v2-short .v2-chip.v2-brand { padding: 1.1cqw 3.2cqw; gap: 2.1cqw; }
+.v2-short .v2-chip.v2-brand svg.v2-mark { width: 8.5cqw; height: 6.9cqw; }
+.v2-short .v2-chip.v2-brand svg.v2-word { width: 24.5cqw; height: 3.7cqw; }

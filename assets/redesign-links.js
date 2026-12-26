@@ -79,9 +79,36 @@
     new ResizeObserver(place).observe(document.body);
   }
 
+  // recipe page: the assistant button must not sit on the video's controls
+  function clearVideo() {
+    if (!document.body.classList.contains('v2-recipe')) return;
+    const place = () => {
+      const fab = document.querySelector('#orna-fab-wrap');
+      const bar = document.querySelector('#reel-play')?.closest('.absolute');
+      if (!fab || !bar) return;
+      // the button's usual corner: bottom left
+      const w = (fab.offsetWidth || 210) + 28, top = innerHeight - (fab.offsetHeight || 52) - 28;
+      let barTop = innerHeight;
+      const hit = [...bar.querySelectorAll('button, #reel-progress')].some((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.height > 0 && r.top < barTop) barTop = r.top;
+        return r.height > 0 && r.left < w && r.bottom > top && r.top < innerHeight;
+      });
+      if (hit) document.documentElement.style.setProperty('--v2-video-clear', Math.round(innerHeight - barTop + 12) + 'px');
+      document.body.classList.toggle('v2-orna-away', hit);
+    };
+    place();
+    addEventListener('scroll', place, { passive: true });
+    addEventListener('resize', place);
+    addEventListener('load', place);
+    new ResizeObserver(place).observe(document.body);
+    new MutationObserver(place).observe(document.body, { childList: true });
+  }
+
   function run() { retarget(); brand(); chips(); current(); invites(); }
   run();
   clearBar();
+  clearVideo();
   document.addEventListener('DOMContentLoaded', run);
   new MutationObserver(run).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
 })();
