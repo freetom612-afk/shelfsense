@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head><script src="assets/auth.js"></script><script src="assets/a11y.js"></script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ShelfSense — 10 מתכונים דלי קלוריות</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/data.js"></script>
+<script src="assets/state.js"></script>
+<script src="assets/recipes.js"></script>
+<script src="assets/theme.js"></script><script src="assets/redesign-theme.js"></script>
+<script src="assets/orna.js"></script>
+<style>
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; line-height: 1; vertical-align: middle; }
+  .fill-icon { font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24; }
+  .scroll-row { scrollbar-width: none; }
+  .scroll-row::-webkit-scrollbar { display: none; }
+</style>
+<link rel="stylesheet" href="assets/redesign-pages.css">
+</head>
+<body class="v2 v2-low-calorie-recipes bg-background text-on-surface antialiased min-h-screen flex flex-col">
+
+<!-- Header -->
+<header class="sticky top-0 z-40 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant">
+  <div class="max-w-5xl mx-auto px-4 md:px-margin h-16 flex items-center justify-between gap-space-md">
+    <a class="flex items-center gap-space-xs font-headline-sm text-headline-sm font-bold text-primary" href="index-v2.html">
+      <span class="material-symbols-outlined fill-icon text-[28px]">restaurant_menu</span><span>ShelfSense</span>
+    </a>
+    <nav class="hidden md:flex items-center gap-space-md font-label-lg text-label-lg">
+      <a class="text-on-surface-variant hover:text-on-surface px-2 py-1" href="plan-v2.html">תפריט שבועי</a>
+      <a class="text-on-surface-variant hover:text-on-surface px-2 py-1" href="recipe-v2.html">מתכון עוגן</a>
+      <a aria-current="page" class="text-primary font-semibold border-b-2 border-primary px-2 pb-1" href="low-calorie-recipes-v2.html">מתכונים דלי קלוריות</a>
+      <a class="text-on-surface-variant hover:text-on-surface px-2 py-1" href="list-v2.html">סל קניות</a>
+    </nav>
+  </div>
+</header>
+
+<main class="flex-grow w-full max-w-5xl mx-auto px-4 md:px-margin py-space-md md:py-space-lg flex flex-col gap-space-lg">
+
+  <!-- Intro -->
+  <section class="flex flex-col gap-space-sm">
+    <div class="flex flex-wrap items-center gap-space-xs">
+      <span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">ספריית מתכונים</span>
+      <span class="px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm">עד 400 קק״ל למנה</span>
+    </div>
+    <h1 class="font-headline-lg text-headline-lg md:font-display-lg md:text-display-lg text-on-surface tracking-tight">10 מתכונים דלי קלוריות</h1>
+    <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">ארוחות עשירות בחלבון שמתאימות לשיטת הלגו: מבשלים פעם אחת, מחלקים לקופסאות ונשארים בטווח הקלורי. הכמויות מתעדכנות לפי מספר המנות, והמצרכים מפוצלים למתכלים (נכנסים לסל) ולמזווה (קיים בבית).</p>
+    <p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">כל המתכונים זמינים גם בתפריט השבועי, תחת "החלף מנה". שם הם מוגשים כמנה מלאה (מנה גדולה יותר או עם תוספת), כדי לעמוד ביעד הקלורי והחלבוני של הארוחה.</p>
+  </section>
+
+  <!-- Filters -->
+  <section class="flex flex-col gap-space-sm">
+    <div class="scroll-row flex gap-space-xs overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0" id="filters" role="group" aria-label="סינון מתכונים"></div>
+    <div class="flex items-center justify-between font-label-md text-label-md text-on-surface-variant">
+      <span><span id="result-count">10</span> מתכונים</span>
+      <span>ערכים תזונתיים למנה אחת</span>
+    </div>
+  </section>
+
+  <!-- Recipe list -->
+  <section class="grid grid-cols-1 md:grid-cols-2 gap-space-md items-start" id="recipe-list" style="font-variant-numeric: tabular-nums;"></section>
+
+  <p class="font-body-sm text-body-sm text-on-surface-variant">מתכונים מקוריים של ShelfSense לאב-הטיפוס. הערכים התזונתיים משוערים לפי רכיבים נפוצים בסופר הישראלי.</p>
+</main>
+
+<footer class="w-full bg-surface-container-lowest border-t border-outline-variant py-space-lg">
+  <div class="max-w-5xl mx-auto px-4 md:px-margin font-label-md text-label-md text-on-surface-variant">© 2026 ShelfSense Israel. תזונה מדויקת • סל חכם • שיטת הלגו.</div>
+</footer>
+
+<script>
+  const RECIPES = window.ShelfSenseRecipes;
+
+  const DIETS = { meat: 'בשרי', fish: 'דגים', veg: 'צמחוני', vegan: 'טבעוני' };
+  const FILTERS = [
+    { id: 'all', label: 'הכל' },
+    { id: 'meat', label: 'בשרי' },
+    { id: 'fish', label: 'דגים' },
+    { id: 'veg', label: 'צמחוני' },
+    { id: 'vegan', label: 'טבעוני' },
+    { id: 'u300', label: 'עד 300 קק״ל' },
+    { id: 'quick', label: 'עד 20 דק׳' }
+  ];
+  let activeFilter = 'all';
+  const portions = {};   // recipe id -> 1 | 2 | 4
+  const open = new Set();
+  const timers = {};     // "id:step" -> { left, handle }
+
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fmtAmount = (n) => {
+    if (!n) return '';
+    const r = Math.round(n * 100) / 100;
+    const frac = { 0.25: '¼', 0.5: '½', 0.75: '¾' }[r % 1];
+    if (frac) return (Math.floor(r) ? Math.floor(r) + ' ' : '') + frac;
+    return r >= 10 ? String(Math.round(r)) : String(r);
+  };
+  const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+
+  function matches(r) {
+    if (activeFilter === 'all') return true;
+    if (activeFilter === 'u300') return r.kcal <= 300;
+    if (activeFilter === 'quick') return r.prep <= 20;
+    return r.diet === activeFilter;
+  }
+
+  function renderFilters() {
+    document.getElementById('filters').innerHTML = FILTERS.map(f => {
+      const on = f.id === activeFilter;
+      return `<button type="button" data-filter="${f.id}" aria-pressed="${on}" class="shrink-0 px-space-md py-1.5 rounded-full font-label-lg text-label-lg border transition-colors ${on ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:border-primary'}">${f.label}</button>`;
+    }).join('');
+  }
+
+  function macroPills(r) {
+    return `<div class="flex flex-wrap gap-1 font-label-sm text-label-sm">
+      <span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-semibold">${r.kcal} קק״ל</span>
+      <span class="px-2 py-0.5 rounded-full bg-macro-protein-bg text-macro-protein">${r.protein}ג חלבון</span>
+      <span class="px-2 py-0.5 rounded-full bg-macro-carbs-bg text-macro-carbs-text">${r.carbs}ג פחמימה</span>
+      <span class="px-2 py-0.5 rounded-full bg-macro-fat-bg text-macro-fat-text border border-outline-variant">${r.fat}ג שומן</span>
+    </div>`;
+  }
+
+  function ingList(r, cat, n) {
+    return r.ing.filter(i => i[3] === cat).map(([name, amt, unit]) => `
+      <li class="flex items-center justify-between gap-space-sm py-1.5 border-b border-outline-variant last:border-0">
+        <span class="text-on-surface">${esc(name)}</span>
+        <span class="shrink-0 text-on-surface-variant">${amt ? fmtAmount(amt * n) + ' ' + unit : unit}</span>
+      </li>`).join('');
+  }
+
+  function stepList(r) {
+    return r.steps.map(([text, min], i) => {
+      const key = `${r.id}:${i}`;
+      const t = timers[key];
+      const timerBtn = min ? `<button type="button" data-timer="${key}" data-min="${min}" class="mt-space-xs inline-flex items-center gap-1 px-space-sm py-1 rounded-lg font-label-md text-label-md ${t ? 'bg-primary text-on-primary' : 'bg-primary-fixed text-on-primary-fixed'}">
+          <span class="material-symbols-outlined text-[16px]">${t ? 'stop_circle' : 'timer'}</span><span data-timer-label="${key}">${t ? mmss(t.left) + ' — עצור' : 'טיימר ' + mmss(min * 60)}</span></button>` : '';
+      return `<li class="flex gap-space-sm">
+        <span class="w-7 h-7 shrink-0 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-md text-label-md">${i + 1}</span>
+        <div class="flex-1 font-body-md text-body-md text-on-surface">${esc(text)}${timerBtn ? '<div>' + timerBtn + '</div>' : ''}</div>
+      </li>`;
+    }).join('');
+  }
+
+  // The full-meal version of each recipe that lives in the weekly menu engine (assets/data.js)
+  function menuVersion(r) {
+    const D = window.ShelfSenseData;
+    const d = D && D.DISHES[r.id];
+    if (!d) return '';
+    const slot = Object.keys(D.SLOTS).find(s => D.SLOTS[s].type === d.type &&
+      Math.abs((d.kcal - D.SLOTS[s].target.kcal) / D.SLOTS[s].target.kcal) <= D.KCAL_TOL &&
+      Math.abs((d.protein - D.SLOTS[s].target.protein) / D.SLOTS[s].target.protein) <= D.PROTEIN_TOL);
+    return `<a href="recipe-v2.html?dish=${r.id}${slot ? '&slot=' + slot : ''}" class="flex items-center gap-space-sm p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors">
+      <span class="material-symbols-outlined text-primary text-[22px] shrink-0">calendar_view_week</span>
+      <span class="flex-1 min-w-0 font-body-sm text-body-sm text-on-surface-variant">
+        <span class="block font-label-lg text-label-lg text-on-surface">בתפריט השבועי${slot ? ': ' + D.SLOTS[slot].label : ''}</span>
+        מנה מלאה ${d.kcal} קק״ל • ${d.protein}ג חלבון, עם ${esc(d.side)}. זמינה ב"החלף מנה".
+      </span>
+      <span class="material-symbols-outlined text-on-surface-variant text-[18px] shrink-0">chevron_left</span>
+    </a>`;
+  }
+
+  function card(r) {
+    const n = portions[r.id] || 2;
+    const isOpen = open.has(r.id);
+    return `<article class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm" data-recipe="${r.id}">
+      <div class="flex gap-space-md items-start">
+        <div class="w-14 h-14 shrink-0 rounded-xl bg-primary-fixed text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[30px]">${r.icon}</span></div>
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-1 font-label-sm text-label-sm text-on-surface-variant">
+            <span class="px-2 py-0.5 rounded-full bg-surface-container">${DIETS[r.diet]}</span>
+            <span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-container">ארוחת ${r.type}</span>
+            <span class="inline-flex items-center gap-0.5"><span class="material-symbols-outlined text-[14px]">schedule</span>${r.prep} דק׳</span>
+          </div>
+          <h2 class="font-headline-sm text-headline-sm text-on-surface mt-1">${esc(r.name)}</h2>
+        </div>
+      </div>
+      <p class="font-body-md text-body-md text-on-surface-variant">${esc(r.desc)}</p>
+      ${macroPills(r)}
+      ${menuVersion(r)}
+      <button type="button" data-toggle="${r.id}" aria-expanded="${isOpen}" class="mt-1 w-full h-10 rounded-lg font-label-lg text-label-lg flex items-center justify-center gap-1 transition-colors ${isOpen ? 'bg-surface-container text-on-surface' : 'bg-primary text-on-primary hover:bg-surface-tint'}">
+        <span>${isOpen ? 'סגור מתכון' : 'למתכון המלא'}</span><span class="material-symbols-outlined text-[18px]">${isOpen ? 'expand_less' : 'expand_more'}</span>
+      </button>
+      ${isOpen ? `<div class="flex flex-col gap-space-md pt-space-sm border-t border-outline-variant">
+        <div class="flex items-center justify-between gap-space-sm">
+          <span class="font-label-lg text-label-lg text-on-surface">כמות מנות</span>
+          <div class="flex p-1 rounded-lg bg-surface-container" role="radiogroup" aria-label="מספר מנות">
+            ${[1, 2, 4].map(k => `<button type="button" role="radio" aria-checked="${k === n}" data-portions="${r.id}" data-n="${k}" class="px-space-md py-1 rounded-md font-label-md text-label-md ${k === n ? 'bg-surface-container-lowest text-primary shadow-sm font-semibold' : 'text-on-surface-variant'}">${k === 1 ? 'מנה 1' : k + ' מנות'}</button>`).join('')}
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm font-body-md text-body-md">
+          <div class="rounded-xl border border-tertiary/40 bg-tertiary-fixed/40 p-space-sm">
+            <div class="flex items-center gap-1 font-label-lg text-label-lg text-on-surface mb-1"><span class="material-symbols-outlined text-tertiary text-[18px]">shopping_basket</span>מתכלים (נכנסים לסל)</div>
+            <ul>${ingList(r, 'fresh', n)}</ul>
+          </div>
+          <div class="rounded-xl border border-outline-variant bg-surface-container-low p-space-sm">
+            <div class="flex items-center gap-1 font-label-lg text-label-lg text-on-surface-variant mb-1"><span class="material-symbols-outlined text-[18px]">kitchen</span>מהמזווה (קיים בבית)</div>
+            <ul class="opacity-90">${ingList(r, 'pantry', n)}</ul>
+          </div>
+        </div>
+        <a href="cook-v2.html?dish=${r.id}&portions=${n}" class="h-12 rounded-lg bg-primary text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-md hover:bg-surface-tint transition">
+          <span class="material-symbols-outlined fill-icon">skillet</span><span>התחל לבשל (מצב בישול מודרך)</span>
+        </a>
+        <div>
+          <h3 class="font-label-lg text-label-lg text-on-surface mb-space-sm">אופן ההכנה</h3>
+          <ol class="flex flex-col gap-space-sm">${stepList(r)}</ol>
+        </div>
+      </div>` : ''}
+    </article>`;
+  }
+
+  function render() {
+    const list = RECIPES.filter(matches);
+    document.getElementById('result-count').textContent = list.length;
+    document.getElementById('recipe-list').innerHTML = list.length ? list.map(card).join('')
+      : '<p class="md:col-span-2 p-space-md rounded-xl bg-surface-container font-body-md text-body-md text-on-surface-variant">אין מתכונים שמתאימים לסינון הזה.</p>';
+  }
+
+  function toggleTimer(key, min) {
+    if (timers[key]) {
+      clearInterval(timers[key].handle);
+      delete timers[key];
+      render();
+      return;
+    }
+    const t = { left: min * 60 };
+    t.handle = setInterval(() => {
+      t.left -= 1;
+      const label = document.querySelector(`[data-timer-label="${key}"]`);
+      if (t.left <= 0) {
+        clearInterval(t.handle);
+        delete timers[key];
+        if (label) label.textContent = 'הזמן נגמר ✓';
+        return;
+      }
+      if (label) label.textContent = mmss(t.left) + ' — עצור';
+    }, 1000);
+    timers[key] = t;
+    render();
+  }
+
+  document.addEventListener('click', (e) => {
+    const f = e.target.closest('[data-filter]');
+    if (f) { activeFilter = f.dataset.filter; renderFilters(); render(); return; }
+    const tg = e.target.closest('[data-toggle]');
+    if (tg) { const id = tg.dataset.toggle; open.has(id) ? open.delete(id) : open.add(id); render(); return; }
+    const p = e.target.closest('[data-portions]');
+    if (p) { portions[p.dataset.portions] = Number(p.dataset.n); render(); return; }
+    const tm = e.target.closest('[data-timer]');
+    if (tm) { toggleTimer(tm.dataset.timer, Number(tm.dataset.min)); }
+  });
+
+  renderFilters();
+  render();
+  window.addEventListener('shelfsense:change', () => { render(); if (window.ShelfSense) window.ShelfSense.apply(); });
+</script>
+<script src="assets/redesign-links.js"></script>
+</body>
+</html>

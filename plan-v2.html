@@ -51,7 +51,7 @@
 <footer class="foot">
   <div class="wrap">
     <p>ShelfSense. אתר הדגמה, המחירים להמחשה בלבד.</p>
-    <p><a href="accessibility.html">הצהרת נגישות</a> · <a href="dashboard.html">לגרסה הקודמת</a></p>
+    <p><a href="accessibility-v2.html">הצהרת נגישות</a> · <a href="dashboard-v2.html" data-old>לתצוגה המפורטת</a></p>
   </div>
 </footer>
 
@@ -59,6 +59,7 @@
 <script src="assets/product-art.js"></script>
 <script src="assets/state.js"></script>
 <script src="assets/redesign.js"></script>
+<script src="assets/redesign-links.js"></script>
 <script src="assets/orna.js"></script>
 <script>
 (function () {
@@ -86,7 +87,7 @@
   function meal(menu, slot, kind, dayIdx) {
     if (!slot) return `<div class="meal empty"><b>${kind}</b>אין ארוחה מתוכננת</div>`;
     const id = menu[slot];
-    if (!id) return `<div class="meal empty"><b>${kind}</b>אין מנה שמתאימה להגדרות. <a href="onboarding.html">לעדכון ההעדפות</a></div>`;
+    if (!id) return `<div class="meal empty"><b>${kind}</b>אין מנה שמתאימה להגדרות. <a href="onboarding-v2.html">לעדכון ההעדפות</a></div>`;
     const d = D.DISHES[id];
     return `<article class="meal">${V.thumb(d)}
       <p class="kind">${kind}${slot === 'backup' ? ' · גיבוי מהמזווה' : ''}</p>
@@ -94,7 +95,7 @@
       <p class="facts">${d.prep} דק׳ · ${d.kcal} קל׳ · ${d.protein} ג׳ חלבון</p>
       <div class="acts">
         <button type="button" class="btn" data-swap="${slot}" data-k="swap-${slot}-${dayIdx}" aria-label="החלפת מנה: ${V.esc(d.name)}">החלפת מנה</button>
-        <a href="recipe.html?dish=${id}&slot=${slot}" aria-label="למתכון: ${V.esc(d.name)}">למתכון</a>
+        <a href="recipe-v2.html?dish=${id}&slot=${slot}" aria-label="למתכון: ${V.esc(d.name)}">למתכון</a>
       </div></article>`;
   }
 

@@ -1,0 +1,53 @@
+/* Green food-magazine skin for the redesigned copies (*-v2.html). Loaded only by them. */
+:root { --paper: #EFF8F7; --forest: #134E4A; --emerald: #0F766E; --amber: #D97706; --lime: #84C13C; --line: #CBE3DF; --ink: #0F172A; }
+
+body.v2:not(.v2-cook):not(.v2-short):not(.v2-reel) { background-color: var(--paper); }
+body.v2-cook { background-color: var(--bg); }
+
+/* masthead */
+body.v2:not(.v2-cook):not(.v2-short):not(.v2-reel) header:first-of-type { background: var(--paper) !important; border-bottom: 2px solid var(--forest) !important; box-shadow: none !important; backdrop-filter: none !important; }
+.v2-brand { display: inline-flex !important; align-items: center; gap: 8px; direction: ltr; flex-shrink: 0; }
+.v2-brand svg.v2-mark { width: 50px; height: 40px; flex-shrink: 0; }
+.v2-brand svg.v2-word { width: 134px; height: 21px; flex-shrink: 0; }
+@media (max-width: 480px) { .v2-brand svg.v2-mark { width: 40px; height: 32px; } .v2-brand svg.v2-word { width: 104px; height: 16px; } }
+
+/* headlines */
+body.v2:not(.v2-cook):not(.v2-short):not(.v2-reel):not(.v2-index) main h1 { font-size: clamp(32px, 4.4vw, 52px) !important; line-height: 1.08 !important; font-weight: 800 !important; letter-spacing: -.02em !important; color: var(--ink); overflow-wrap: anywhere; }
+body.v2:not(.v2-cook):not(.v2-short):not(.v2-reel):not(.v2-index) main h1::after { content: ''; display: block; width: 72px; height: 7px; border-radius: 4px; background: var(--amber); margin-top: 12px; }
+body.v2:not(.v2-cook):not(.v2-short):not(.v2-reel):not(.v2-index) main h2 { font-weight: 800 !important; letter-spacing: -.01em; }
+
+/* flat editorial panels and round buttons */
+body.v2 .rounded-xl { border-radius: 20px !important; }
+body.v2 .shadow-sm, body.v2 .shadow-md { box-shadow: none !important; }
+body.v2 main .rounded-xl.bg-surface-container-lowest { border: 1px solid var(--line); border-top: 4px solid var(--forest); }
+body.v2 main button.rounded-lg, body.v2 main a.rounded-lg, body.v2 header a.rounded-lg, body.v2 header button.rounded-lg { border-radius: 999px !important; }
+
+/* footer */
+body.v2 footer:not(.v2-reel footer) { border-top: 2px solid var(--forest); box-shadow: none !important; }
+
+/* pages that the originals show without the bottom tab bar */
+body.v2-onboarding #ss-tabbar, body.v2-accessibility #ss-tabbar { display: none !important; }
+body.v2-onboarding.ss-has-tabbar, body.v2-accessibility.ss-has-tabbar { padding-bottom: 0; }
+/* full-screen players have no floating buttons */
+body.v2-cook :is(#ss-a11y-root, #ss-user-btn, #ss-tabbar), body.v2-short :is(#ss-a11y-root, #ss-user-btn, #ss-tabbar), body.v2-reel :is(#ss-a11y-root, #ss-user-btn) { display: none !important; }
+body.v2-cook.ss-has-tabbar, body.v2-short.ss-has-tabbar { padding-bottom: 0; }
+
+/* floating buttons stay at the top of the page so they never cover content */
+body.v2:not(.v2-cook):not(.v2-short):not(.v2-reel) #ss-a11y-root { position: absolute !important; }
+
+/* landing page */
+body.v2-index { --bg-canvas: #EFF8F7; --border-subtle: #CBE3DF; --radius-lg: 20px; --shadow-card: none; }
+body.v2-index .navbar { background: var(--paper); border-bottom: 2px solid var(--forest); backdrop-filter: none; }
+body.v2-index .hero { background: var(--forest); color: #fff; }
+body.v2-index .hero-title { color: #fff; font-weight: 800; letter-spacing: -.02em; }
+body.v2-index .hero-title .highlight { color: var(--lime); background: none; -webkit-text-fill-color: var(--lime); }
+body.v2-index .hero-subtitle { color: #D7EEE9; }
+body.v2-index .btn { border-radius: 999px; }
+
+/* cooking mode and short videos: brand forest instead of navy */
+body.v2-cook { --bg: #0B2E2B; --accent: #84C13C; --accent-soft: rgba(132,193,60,.16); }
+body.v2-cook h1.step-title { font-size: clamp(30px, 8vw, 46px); }
+body.v2-short { --accent: #84C13C; }
+.v2-brand.v2-chip { background: #fff !important; border: 0 !important; border-radius: 999px; padding: 4px 12px; width: fit-content; }
+.v2-chip.v2-brand svg.v2-mark { width: 32px; height: 26px; } .v2-chip.v2-brand svg.v2-word { width: 92px; height: 14px; }
+.v2-reel .v2-chip.v2-brand { padding: 3px 8px; gap: 4px; } .v2-reel .v2-chip.v2-brand svg.v2-mark { width: 22px; height: 18px; } .v2-reel .v2-chip.v2-brand svg.v2-word { width: 66px; height: 10px; }
