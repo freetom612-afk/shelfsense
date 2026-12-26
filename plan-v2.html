@@ -7,6 +7,7 @@
 <script src="assets/auth.js"></script>
 <script src="assets/a11y.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 <link rel="stylesheet" href="assets/redesign.css">
 </head>
 <body>
@@ -74,7 +75,7 @@
   const today = new Date().getDay();
   const dlg = document.getElementById('swap');
   const toast = document.getElementById('toast');
-  let toastTimer;
+  let lastOpener;
 
   // Which days a slot feeds, so a swap never surprises
   function affects(slot) {
@@ -136,16 +137,20 @@
 
   document.addEventListener('click', (e) => {
     const swap = e.target.closest('[data-swap]');
-    if (swap) return openSwap(swap.dataset.swap);
+    if (swap) { lastOpener = swap.dataset.k; return openSwap(swap.dataset.swap); }
     const choose = e.target.closest('[data-choose]');
     if (choose) {
       const before = SS.loadMenu();
       SS.saveMenu(Object.assign({}, before, { [choose.dataset.slot]: choose.dataset.choose }));
+      // the notice stays until the user undoes or closes it
+      toast.innerHTML = `<span>המנה הוחלפה. רשימת הקניות עודכנה.</span><span class="toast-acts"><button type="button" class="btn" id="undo">ביטול</button><button type="button" class="btn" id="toast-x" aria-label="סגירת ההודעה">✕</button></span>`;
+      const opener = lastOpener;
+      const dismiss = () => { toast.innerHTML = ''; V.focusKey(opener); };
+      document.getElementById('undo').onclick = () => { SS.saveMenu(before); dismiss(); };
+      document.getElementById('toast-x').onclick = dismiss;
+      toast.onkeydown = (ev) => { if (ev.key === 'Escape') dismiss(); };
+      dlg.addEventListener('close', () => document.getElementById('undo').focus(), { once: true });
       dlg.close();
-      toast.innerHTML = `<span>המנה הוחלפה. רשימת הקניות עודכנה.</span><button type="button" class="btn" id="undo">ביטול</button>`;
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { toast.innerHTML = ''; }, 8000);
-      document.getElementById('undo').onclick = () => { SS.saveMenu(before); toast.innerHTML = ''; };
     }
     if (e.target === dlg) dlg.close();
   });

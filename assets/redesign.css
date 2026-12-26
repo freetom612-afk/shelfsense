@@ -220,3 +220,31 @@ body.v2-modal-open #orna-fab-wrap, body.v2-modal-open #ss-a11y-root { display: n
 
 /* the assistant button stays; its pop-up teaser covered prices and buttons */
 #orna-nudge { display: none !important; }
+
+/* Assistant and accessibility buttons live in the header, so they never float over content */
+#orna-fab-wrap, #ss-a11y-root { position: absolute !important; top: 12px !important; bottom: auto !important; right: auto !important; }
+#ss-a11y-root { left: calc(max(0px, (100% - var(--wrap)) / 2) + 20px) !important; }
+#orna-fab-wrap { left: calc(max(0px, (100% - var(--wrap)) / 2) + 80px) !important; }
+#orna-fab { width: 52px; height: 52px; padding: 0 !important; justify-content: center; }
+#orna-fab .orna-fab-text { display: none; }
+#ss-a11y-panel { bottom: auto !important; top: 60px; left: 0; right: auto; inset-inline-start: auto; }
+@media (min-width: 901px) { .top > div { padding-inline-end: 144px; } }
+@media (max-width: 900px) {
+  .top { padding-top: 64px; }
+  #ss-a11y-root { left: 16px !important; }
+  #orna-fab-wrap { left: 76px !important; }
+}
+
+.toast-acts { display: flex; gap: 8px; flex: none; }
+
+/* high contrast paints everything black: keep the budget bar, legend and current choices visible */
+html.ss-hc body .shelf.shelf span { background-color: var(--c, #000) !important; }
+html.ss-hc body .legend.legend i { background-color: var(--c, #000) !important; border: 1px solid #fff !important; }
+html.ss-hc body .shelf.shelf .left { border: 2px dashed #fff !important; }
+html.ss-hc .nav a[aria-current="page"], html.ss-hc .days-nav a.today, html.ss-hc .seg button[aria-checked="true"] { outline: 3px solid #FFEB3B; outline-offset: -3px; }
+
+/* enlarged text on a narrow screen: keep the large amount and the accessibility panel inside the page */
+@media (max-width: 900px) {
+  html.ss-s2 .ledger .fig.big strong, html.ss-s3 .ledger .fig.big strong { font-size: 40px; }
+  #ss-a11y-panel { max-width: calc((100vw - 56px) / var(--ss-z, 1)); }
+}

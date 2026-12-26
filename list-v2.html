@@ -7,6 +7,7 @@
 <script src="assets/auth.js"></script>
 <script src="assets/a11y.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 <link rel="stylesheet" href="assets/redesign.css">
 </head>
 <body class="ss-has-tabbar">
@@ -85,7 +86,7 @@
       <div class="pic" aria-hidden="true">${window.ShelfSenseArt.html(pid, 48)}</div>
       <div><h3>${name}</h3>
         <p class="qty">${packText(l)}</p>
-        <p class="sub">${V.esc(l.brand.name)}${l.need > 0 ? ` · למתכונים: ${D.fmtAmount(pid, l.need)}` : ''}</p>
+        <p class="sub">${V.esc(l.brand.name)}${l.need > 0 ? ` · למתכונים: ${V.amount(pid, l.need)}` : ''}</p>
         ${l.packs < l.neededPacks ? '<p class="warn">פחות מהכמות שהמתכונים צריכים</p>' : ''}
       </div>
       <p class="price">${SS.money(l.total, 2)}</p>
@@ -99,7 +100,7 @@
           </span>
           <label>מותג (אותו מוצר)<select data-brand="${pid}" data-k="b-${pid}">${l.alternatives.map((a) =>
             `<option value="${a.idx}"${a.idx === l.brandIdx ? ' selected' : ''}>${V.esc(a.brand.name)}, ${SS.money(a.unitPrice, 2)}</option>`).join('')}</select></label>
-          ${saving > 0 ? `<button type="button" class="btn save" data-cheap="${pid}" data-idx="${cheapest.idx}">חיסכון של ${SS.money(saving, 2)} עם ${V.esc(cheapest.brand.name)}</button>` : ''}
+          ${saving > 0 ? `<button type="button" class="btn save" data-k="c-${pid}" data-cheap="${pid}" data-idx="${cheapest.idx}">חיסכון של ${SS.money(saving, 2)} עם ${V.esc(cheapest.brand.name)}</button>` : ''}
           ${l.product.cat === 'pantry'
             ? `<button type="button" class="btn" data-pantry="${pid}" data-k="x-${pid}">הסרה מהסל</button>`
             : `<button type="button" class="btn" data-remove="${pid}" data-k="x-${pid}">יש לי בבית</button>`}
@@ -119,7 +120,7 @@
       </div>${V.shelf(st)}`;
 
     $('stores').innerHTML = ['רמי לוי', 'שופרסל'].map((s) =>
-      `<button type="button" role="radio" aria-checked="${s === c.store}" data-store="${s}" data-k="store-${s === 'רמי לוי' ? 'r' : 's'}">${s}</button>`).join('');
+      `<button type="button" role="radio" aria-checked="${s === c.store}" tabindex="${s === c.store ? 0 : -1}" data-store="${s}" data-k="store-${s === 'רמי לוי' ? 'r' : 's'}">${s}</button>`).join('');
 
     const aisles = V.AISLES.map((a, n) => {
       const lines = c.inCart.filter((l) => V.aisleOf(l) === a.key);
@@ -132,7 +133,7 @@
       (home.length ? `<details class="fold" id="home-fold"${homeOpen ? ' open' : ''}><summary>כבר בבית (${home.length})</summary><ul>${home.map((l) =>
         `<li><span>${V.esc(l.product.name)}</span><button type="button" class="btn" data-remove="${l.id}" data-k="x-${l.id}" aria-label="החזרה לסל: ${V.esc(l.product.name)}">החזרה לסל</button></li>`).join('')}</ul></details>` : '') +
       (pantry.length ? `<details class="fold" id="pantry-fold"${pantryOpen ? ' open' : ''}><summary>במזווה, לא בסל (${pantry.length})</summary><p class="note">מניחים שהמוצרים האלה כבר בבית. מוסיפים רק מה שנגמר.</p><ul>${pantry.map((l) =>
-        `<li><span>${V.esc(l.product.name)}<br><small>${l.need > 0 ? 'נדרש השבוע: ' + D.fmtAmount(l.id, l.need) : V.esc(uses(l))}</small></span><button type="button" class="btn" data-pantry="${l.id}" data-k="x-${l.id}" aria-label="הוספה לסל: ${V.esc(l.product.name)}">הוספה ב־${SS.money(l.total, 2)}</button></li>`).join('')}</ul></details>` : '');
+        `<li><span>${V.esc(l.product.name)}<br><small>${l.need > 0 ? 'נדרש השבוע: ' + V.amount(l.id, l.need) : V.esc(uses(l))}</small></span><button type="button" class="btn" data-pantry="${l.id}" data-k="x-${l.id}" aria-label="הוספה לסל: ${V.esc(l.product.name)}">הוספה ב־${SS.money(l.total, 2)}</button></li>`).join('')}</ul></details>` : '');
 
     $('aside').innerHTML = `<h2>אותו סל בשתי רשתות</h2><span class="demo">מחירי דוגמה</span>
       ${Object.entries(c.chains).map(([name, sum]) => `<div class="chain"><span>${name}${name === c.store ? ' (נבחרה)' : ''}</span><b>${SS.money(sum, 2)}</b></div>`).join('')}
@@ -178,6 +179,16 @@
       $('copy-status').textContent = '';
       V.openDialog($('export'));
     }
+  });
+  // Arrow keys move and select inside the store radio group
+  $('stores').addEventListener('keydown', (e) => {
+    const step = { ArrowLeft: 1, ArrowDown: 1, ArrowRight: -1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const all = [...$('stores').querySelectorAll('[role="radio"]')];
+    const next = all[(all.indexOf(e.target) + step + all.length) % all.length];
+    next.focus();
+    next.click();
   });
   document.addEventListener('change', (e) => {
     if (e.target.dataset.brand) setBrand(e.target.dataset.brand, Number(e.target.value));
