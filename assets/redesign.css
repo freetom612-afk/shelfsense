@@ -248,3 +248,20 @@ html.ss-hc .nav a[aria-current="page"], html.ss-hc .days-nav a.today, html.ss-hc
   html.ss-s2 .ledger .fig.big strong, html.ss-s3 .ledger .fig.big strong { font-size: 40px; }
   #ss-a11y-panel { max-width: calc((100vw - 56px) / var(--ss-z, 1)); }
 }
+
+/* Orna chat with enlarged page text: viewport units grow with zoom, so divide them back */
+html.ss-s1 #orna-panel, html.ss-s2 #orna-panel, html.ss-s3 #orna-panel {
+  max-height: calc(88dvh / var(--ss-z, 1)) !important;
+  max-width: calc((100vw - 24px) / var(--ss-z, 1)) !important;
+}
+@media (max-width: 520px) {
+  html.ss-s1 #orna-panel, html.ss-s2 #orna-panel, html.ss-s3 #orna-panel { max-width: calc(100vw / var(--ss-z, 1)) !important; }
+}
+/* Shortcut buttons wrap instead of showing a sideways scrollbar */
+#orna-quick-bar { flex-wrap: wrap; overflow-x: hidden; }
+/* Narrow screen with large text: one swipeable row, so the conversation keeps its height */
+@media (max-width: 520px) {
+  html.ss-s1 #orna-quick-bar, html.ss-s2 #orna-quick-bar, html.ss-s3 #orna-quick-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  html.ss-s1 #orna-quick-bar > *, html.ss-s2 #orna-quick-bar > *, html.ss-s3 #orna-quick-bar > * { flex-shrink: 0; }
+  html.ss-s2 #orna-panel .orna-header-sub, html.ss-s3 #orna-panel .orna-header-sub { display: none; }
+}

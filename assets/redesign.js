@@ -104,5 +104,13 @@
     if (v < 1) return BELOW_ONE[pid] || 'פחות מיחידה אחת';
     return (v % 1 === 0.5 ? `${Math.floor(v)}½` : `כ־${Math.round(v)}`) + ' יח׳';
   }
+
+  // The assistant chat links to the previous screens: point them at the new ones. Recipes stay on the old page.
+  const NEW_PAGES = { "dashboard.html": "plan-v2.html", "cart.html": "list-v2.html" };
+  const retarget = () => document.querySelectorAll("#orna-root a[href]").forEach((a) => {
+    const to = NEW_PAGES[a.getAttribute("href")];
+    if (to) a.setAttribute("href", to);
+  });
+  new MutationObserver(retarget).observe(document.documentElement, { childList: true, subtree: true });
   window.ShelfSenseV2 = { esc, weekLabel, thumb, AISLES, aisleOf, budgetState, shelf, openDialog, keepFocus, focusKey, amount };
 })();
