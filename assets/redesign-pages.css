@@ -107,3 +107,9 @@ body.v2-reel aside { bottom: 13rem; }
   body.v2-recipe header nav { flex-wrap: wrap; white-space: normal !important; min-width: 0; justify-content: center; row-gap: 0; }
   body.v2-recipe header nav a { padding-block: 4px !important; }
 }
+
+/* phones: the three bottom buttons of the questionnaire fit side by side */
+@media (max-width: 480px) {
+  body.v2-onboarding :is(#wizard-next, #wizard-finish) { flex: 1 1 0; width: auto !important; min-width: 0; padding-inline: 8px !important; }
+  body.v2-onboarding :is(#wizard-back, #reset-btn) { padding-inline: 8px !important; }
+}
