@@ -268,11 +268,41 @@
     if (r.includes('ללא לקטוז') && dish.dairy) return false;
     return true;
   }
-  function dislikeHit(dish, dislikes) {
-    const words = (dislikes || []).map(d => d.trim()).filter(Boolean);
-    const haystack = dish.tags.concat(dish.ing.map(([p]) => PRODUCTS[p].name));
-    return words.find(w => haystack.some(h => h.includes(w) || w.includes(h))) || null;
+  // Dislikes match whole ingredient names, never part of a word ("שום" is not "שומשום").
+  const FINALS = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
+  const wordStem = (w) => {
+    const x = w.replace(/׳/g, '').replace(/[ךםןףץ]/g, c => FINALS[c]).replace(/יי/g, 'י');
+    const cut = x.replace(/(ות|ימ|ה|י)$/, '');
+    return cut.length >= 2 ? cut : x;
+  };
+  // A second form covers the construct state ("גבינת" → "גבינה").
+  const wordForms = (w) => w.endsWith('ת') ? [wordStem(w), wordStem(w.slice(0, -1) + 'ה')] : [wordStem(w)];
+  const sameWord = (a, b) => wordForms(a).some(x => wordForms(b).includes(x));
+  const words = (text) => String(text).split(/[^א-ת׳]+/).filter(Boolean);
+  const startsWith = (list, part) => part.length <= list.length && part.every((w, i) => sameWord(w, list[i]));
+  const contains = (list, part) => list.some((_, i) => startsWith(list.slice(i), part));
+  const COMPOUNDS = [['שמן זית', 'זית'], ['תפוח אדמה', 'תפוח'], ['חמאת בוטנים', 'חמאה'], ['פלפל שחור', 'פלפל']];
+  // "Dairy" is a food group, not an ingredient name: it follows the dish's dairy products (plant milks are not dairy).
+  // Matched on the exact wording, so "חלבה", "חלבון" or "חלב שקדים" are not read as the group.
+  const DAIRY_TERM = /^(?:(?:מוצר|מוצרי|מאכלי)\s+)?חלב$|^(?:(?:מוצרים|מאכלים)\s+)?חלבי(?:ים)?$/;
+  function matchesDislike(term, name) {
+    const t = words(term), n = words(name);
+    if (!t.length || !n.length) return false;
+    // In these compound names one word alone means a different food (olive oil is not olives).
+    for (const [compound, alone] of COMPOUNDS) {
+      const c = words(compound), inTerm = contains(t, c), inName = contains(n, c);
+      if (!inTerm && inName && t.some(w => sameWord(w, alone))) return false;
+      if (inTerm && !inName && n.some(w => sameWord(w, alone))) return false;
+    }
+    // "עוף" matches "חזה עוף"; "שום טרי" matches "שום" (extra words after the name).
+    return contains(n, t) || startsWith(t, n);
   }
+  function dislikeHit(dish, dislikes) {
+    const terms = (dislikes || []).map(d => d.trim()).filter(Boolean);
+    const names = dish.tags.concat(dish.ing.flatMap(([p]) => PRODUCTS[p].name.split(/[,:]/)));
+    return terms.find(t => DAIRY_TERM.test(t) ? hasDairy(dish) : names.some(n => matchesDislike(t, n))) || null;
+  }
+  const packsText = (n) => n === 1 ? 'אריזה אחת' : `${n} אריזות`;
   function fitsProfile(dish, profile) {
     return dish.tiers.includes(profile.tier) && dietOk(dish, profile.restrictions) && !dislikeHit(dish, profile.dislikes);
   }
@@ -451,6 +481,6 @@
     PRODUCTS, DISHES, SLOTS, KCAL_TOL, PROTEIN_TOL,
     dietOk, dislikeHit, fitsProfile, slotCandidates, buildMenu, swapOptions,
     buildCart, buildHouseholdCart, dateNightOptions, DATE_DISHES, TIER_ORDER, clampPeople,
-    dishCost, fmtAmount, sku, defaultBrandIndex, price
+    dishCost, fmtAmount, packsText, matchesDislike, sku, defaultBrandIndex, price
   };
 })();

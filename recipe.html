@@ -41,36 +41,36 @@
 <body class="bg-background text-on-surface antialiased min-h-screen flex flex-col selection:bg-primary-fixed selection:text-on-primary-fixed">
 <!-- TOP APP BAR (Shared Components JSON Anchor) -->
 <header class="bg-surface-container-lowest/90 dark:bg-inverse-surface/90 backdrop-blur-md docked full-width top-0 sticky z-40 border-b border-outline-variant/60 dark:border-outline/40 shadow-sm dark:shadow-none">
-<div class="max-w-7xl mx-auto px-margin flex items-center justify-between w-full h-16 dir-rtl">
+<div class="max-w-7xl mx-auto px-4 lg:px-margin flex items-center justify-between w-full h-16 dir-rtl">
 <!-- Brand Logo & Main Nav -->
-<div class="flex items-center gap-space-lg">
+<div class="flex items-center gap-space-sm lg:gap-space-lg">
 <a class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed flex items-center gap-space-xs tracking-tight" href="index.html">
 <span class="material-symbols-outlined text-primary text-3xl fill-icon" data-icon="restaurant_menu">restaurant_menu</span>
 <span>ShelfSense</span>
 </a>
 <!-- Desktop Navigation Links -->
-<nav class="hidden md:flex items-center gap-space-md">
-<a class="text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-normal transition-colors px-2 py-1 font-label-lg text-label-lg" href="dashboard.html">לוח שבועי</a>
-<a aria-current="page" class="border-b-2 border-primary dark:border-primary-fixed text-primary dark:text-primary-fixed font-semibold pb-1 px-2 font-label-lg text-label-lg" href="recipe.html">מתכונים ועוגנים</a>
-<a class="text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-normal transition-colors px-2 py-1 font-label-lg text-label-lg" href="low-calorie-recipes.html">דלי קלוריות</a>
-<a class="text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-normal transition-colors px-2 py-1 font-label-lg text-label-lg" href="cart.html">סל קניות חכם</a>
-<a class="text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-normal transition-colors px-2 py-1 font-label-lg text-label-lg" href="onboarding.html">הגדרות</a>
+<nav class="hidden md:flex items-center gap-space-xs whitespace-nowrap">
+<a class="text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-normal transition-colors px-1 lg:px-2 py-1 font-label-lg text-label-lg" href="dashboard.html">לוח שבועי</a>
+<a aria-current="page" class="border-b-2 border-primary dark:border-primary-fixed text-primary dark:text-primary-fixed font-semibold pb-1 px-1 lg:px-2 font-label-lg text-label-lg" href="recipe.html">מתכונים ועוגנים</a>
+<a class="text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-normal transition-colors px-1 lg:px-2 py-1 font-label-lg text-label-lg" href="low-calorie-recipes.html">דלי קלוריות</a>
+<a class="text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-normal transition-colors px-1 lg:px-2 py-1 font-label-lg text-label-lg" href="cart.html">סל קניות חכם</a>
+<a class="text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-normal transition-colors px-1 lg:px-2 py-1 font-label-lg text-label-lg" href="onboarding.html">הגדרות</a>
 </nav>
 </div>
 <!-- Right Trailing Actions -->
 <div class="flex items-center gap-space-sm">
-<div class="relative hidden lg:block">
+<div class="relative hidden 2xl:block">
 <input class="h-10 w-64 pl-4 pr-10 rounded-lg border border-outline-variant text-body-md font-body-md bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" aria-label="חיפוש מתכון, רכיב או ערכי מאקרו" placeholder="חיפוש מתכון, רכיב, ערכי מאקרו..." type="text"/>
 <span class="material-symbols-outlined absolute right-3 top-2.5 text-outline pointer-events-none" data-icon="search">search</span>
 </div>
-<button aria-label="Notifications" class="p-2 text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 rounded-lg active:scale-[0.98]">
+<button aria-label="Notifications" class="p-2 md:hidden lg:block text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 rounded-lg active:scale-[0.98]">
 <span class="material-symbols-outlined" data-icon="notifications">notifications</span>
 </button>
 <button aria-label="Shopping Cart" class="p-2 text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 rounded-lg relative active:scale-[0.98]">
 <span class="material-symbols-outlined" data-icon="shopping_cart">shopping_cart</span>
 <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-secondary-container rounded-full"></span>
 </button>
-<button class="hidden sm:flex items-center gap-1.5 bg-primary hover:bg-primary-container text-on-primary px-space-md py-2 rounded-lg font-label-lg text-label-lg transition-transform active:scale-[0.98] shadow-sm">
+<button class="hidden sm:flex md:hidden lg:flex shrink-0 whitespace-nowrap items-center gap-1.5 bg-primary hover:bg-primary-container text-on-primary px-space-md py-2 rounded-lg font-label-lg text-label-lg transition-transform active:scale-[0.98] shadow-sm">
 <span class="material-symbols-outlined text-lg" data-icon="auto_awesome">auto_awesome</span>
 <span>בנה תפריט שבועי</span>
 </button>
@@ -230,7 +230,7 @@
 <span>שלבי הכנה ועוגן בישול מתוזמן (Workflow)</span>
 </h2>
 <p class="font-body-md text-body-md text-on-surface-variant">
-            בצעו במקביל לחיסכון מרבי בזמן המטבח – סך הכל 20-25 דקות בלבד
+            חלק מהשלבים אפשר לבצע במקביל
           </p>
 </div>
 <span class="hidden md:inline-flex items-center gap-1 font-label-md text-label-md text-primary font-semibold">
@@ -305,7 +305,7 @@
 </div>
 <div class="mt-4 pt-3 border-t border-outline-variant/40 flex items-center gap-1 text-label-sm text-tertiary font-semibold">
 <span class="material-symbols-outlined text-base fill-icon" data-icon="inventory_2">inventory_2</span>
-<span>טרי במקרר ל-4 ימים</span>
+<span>בקירור, מומלץ לאכול תוך 3–4 ימים</span>
 </div>
 </div>
 </div>
@@ -506,7 +506,7 @@ function renderRecipe() {
     const steps = d.steps && d.steps.length ? d.steps.map(([text, min], i) => [stepKinds ? stepKinds.KIND_LABEL[stepKinds.classify(text)] : 'שלב ' + (i + 1), escR(text), min || 0]) : [
       ['הכנת המצרכים', 'שוטפים, חותכים ומודדים: ' + (fresh.join(', ') || 'מוצרי המזווה') + '.', 5],
       ['בישול', escR(d.desc), Math.max(3, d.prep - 8)],
-      [d.type === 'anchor' ? 'חלוקה לקופסאות' : 'הגשה', d.type === 'anchor' ? `מחלקים ל-${portions} קופסאות ומקררים — טרי עד 4 ימים.` : 'מרכיבים בצלחת ומגישים מיד.', 3]
+      [d.type === 'anchor' ? 'חלוקה לקופסאות' : 'הגשה', d.type === 'anchor' ? `מחלקים ל-${portions} קופסאות ומקררים. מומלץ לאכול תוך 3–4 ימים.` : 'מרכיבים בצלחת ומגישים מיד.', 3]
     ];
     document.getElementById('steps-grid').className = 'grid grid-cols-1 md:grid-cols-3 gap-space-md';
     document.getElementById('steps-grid').innerHTML = steps.map(([t, body, min], i) => `
