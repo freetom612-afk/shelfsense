@@ -58,6 +58,7 @@
     'lemons':         P('לימונים', 'fresh', 'unit', 4, '4 יח׳', [B('תפזורת', 5.90), B('מארז מובחר', 7.90)], { group: 'ירקות ופירות' }),
     'herbs':          P('עשבי תיבול טריים (פטרוזיליה / שמיר)', 'fresh', 'unit', 1, 'צרור', [B('תפזורת', 3.90), B('צרור אורגני', 5.90)], { group: 'ירקות ופירות' }),
     'ginger':         P('ג׳ינג׳ר טרי', 'fresh', 'g', 100, '100 ג׳', [B('תפזורת', 3.90), B('מארז', 5.90)], { group: 'ירקות ופירות' }),
+    'garlic':         P('שום', 'fresh', 'unit', 3, '3 ראשים', [B('תפזורת', 4.90), B('מארז מובחר', 6.90)], { group: 'ירקות ופירות' }),
     // Bread
     'bread':          P('לחם מחמצת', 'fresh', 'g', 750, '750 ג׳', [B('מותג פרטי רמי לוי', 14.90, true), B('מאפיית אנג׳ל', 19.90)], { group: 'לחמים' }),
     'tortillas':      P('טורטיות מחיטה מלאה', 'fresh', 'unit', 8, '8 יח׳', [B('מותג פרטי רמי לוי', 9.90, true), B('מאפיית אנג׳ל', 11.90)], { group: 'לחמים' }),
@@ -65,7 +66,7 @@
     'olive-oil':      P('שמן זית כתית מעולה', 'pantry', 'ml', 750, '750 מ״ל', [B('מותג פרטי רמי לוי', 29.90, true), B('יד מרדכי', 39.90)]),
     'soy-sauce':      P('רוטב סויה', 'pantry', 'ml', 250, '250 מ״ל', [B('מותג פרטי רמי לוי', 8.90, true), B('קיקומן', 12.90)]),
     'teriyaki':       P('רוטב טריאקי', 'pantry', 'ml', 250, '250 מ״ל', [B('מותג פרטי רמי לוי', 9.90, true), B('קיקומן', 14.90)]),
-    'spices':         P('תבלינים: פפריקה, כמון, פלפל שחור, מלח', 'pantry', 'unit', 1, 'ערכה', [B('מותג פרטי רמי לוי', 6.90, true), B('פרג', 11.90)]),
+    'spices':         P('תבלינים: פפריקה, כמון, כורכום, אורגנו, פלפל שחור, מלח', 'pantry', 'unit', 1, 'ערכה', [B('מותג פרטי רמי לוי', 6.90, true), B('פרג', 11.90)]),
     'tahini':         P('טחינה גולמית', 'pantry', 'g', 500, '500 ג׳', [B('מותג פרטי רמי לוי', 9.90, true), B('הר ברכה', 16.90)]),
     'rice-basmati':   P('אורז בסמטי', 'pantry', 'g', 1000, '1 ק״ג', [B('מותג פרטי רמי לוי', 8.90, true), B('סוגת', 11.90)]),
     'rice-brown':     P('אורז מלא', 'pantry', 'g', 1000, '1 ק״ג', [B('מותג פרטי רמי לוי', 9.90, true), B('סוגת', 12.90)]),
@@ -84,7 +85,9 @@
     'red-lentils':    P('עדשים כתומות', 'pantry', 'g', 1000, '1 ק״ג', [B('מותג פרטי רמי לוי', 9.90, true), B('סוגת', 13.90)]),
     'chickpeas':      P('גרגירי חומוס בשימורים', 'pantry', 'g', 1200, '3 × 400 ג׳', [B('מותג פרטי רמי לוי', 11.90, true), B('פרי ניר', 15.90)]),
     'olives':         P('זיתים ירוקים מגולענים', 'pantry', 'g', 560, '560 ג׳', [B('מותג פרטי רמי לוי', 7.90, true), B('יכין', 11.90)]),
-    'sesame-oil':     P('שמן שומשום', 'pantry', 'ml', 250, '250 מ״ל', [B('מותג פרטי רמי לוי', 12.90, true), B('קיקומן', 18.90)])
+    'sesame-oil':     P('שמן שומשום', 'pantry', 'ml', 250, '250 מ״ל', [B('מותג פרטי רמי לוי', 12.90, true), B('קיקומן', 18.90)]),
+    'sesame':         P('שומשום', 'pantry', 'g', 100, '100 ג׳', [B('מותג פרטי רמי לוי', 4.90, true), B('פרג', 8.90)]),
+    'silan':          P('סילאן טבעי', 'pantry', 'g', 350, '350 ג׳', [B('מותג פרטי רמי לוי', 9.90, true), B('הר ברכה', 14.90)])
   };
 
   // ---------- Dishes ----------
@@ -103,32 +106,32 @@
   const DISHES = {
     // --- Anchor slot 1 (target 620 kcal / 52 g protein) ---
     'mex-chicken': D({ type: 'anchor', name: 'קערת עוף מקסיקני, בסמטי ושעועית שחורה', desc: 'חזה עוף מושרה בתבליני פפריקה מעושנת, כמון ושום לצד אורז בסמטי מתובל, עגבניות צלויות ושעועית עשירה.', kcal: 620, protein: 52, carbs: 64, fat: 14, prep: 45, tiers: ['saver', 'balanced', 'free'], diet: 'meat', tags: ['עוף', 'אורז', 'שעועית', 'פלפל'], icon: 'skillet', img: IMG.mex,
-      ing: [['chicken-breast', 200], ['rice-basmati', 75], ['black-beans', 80], ['tomatoes', 100], ['peppers', 75], ['onion', 40], ['olive-oil', 10], ['spices', 0]] }),
+      ing: [['chicken-breast', 200], ['rice-basmati', 75], ['black-beans', 80], ['tomatoes', 100], ['peppers', 75], ['onion', 40], ['olive-oil', 10], ['spices', 0], ['garlic', 0.25]] }),
     'turkey-shawarma': D({ type: 'anchor', name: 'שווארמה הודו ביתית ופילאף בורגול', desc: 'פרגית הודו בתיבול שווארמה, בורגול מלא עם בצל מקורמל וסלט ירקות קצוץ.', kcal: 605, protein: 54, carbs: 60, fat: 14, prep: 40, tiers: ['saver', 'balanced'], diet: 'meat', gluten: true, tags: ['הודו', 'בורגול', 'טחינה'], icon: 'kebab_dining',
       ing: [['turkey', 200], ['bulgur', 70], ['onion', 50], ['cucumbers', 100], ['tomatoes', 100], ['tahini', 15], ['spices', 0]] }),
     'teriyaki-chicken': D({ type: 'anchor', name: 'חזה עוף טריאקי ואורז מלא', desc: 'קוביות חזה עוף ברוטב טריאקי ושומשום, אורז מלא וברוקולי מאודה.', kcal: 615, protein: 53, carbs: 66, fat: 12, prep: 35, tiers: ['saver', 'balanced'], diet: 'meat', gluten: true, tags: ['עוף', 'אורז', 'ברוקולי', 'סויה'], icon: 'ramen_dining',
-      ing: [['chicken-breast', 200], ['rice-brown', 75], ['broccoli', 150], ['teriyaki', 20]] }),
+      ing: [['chicken-breast', 200], ['rice-brown', 75], ['broccoli', 150], ['teriyaki', 20], ['sesame', 3]] }),
     'thighs-sweetpot': D({ type: 'anchor', name: 'פרגיות בסילאן ובטטה צלויה', desc: 'פרגיות עוף צלויות בסילאן ולימון, קוביות בטטה צלויה וטחינה גולמית.', kcal: 640, protein: 49, carbs: 58, fat: 22, prep: 50, tiers: ['balanced', 'free'], diet: 'meat', tags: ['עוף', 'בטטה', 'טחינה'], icon: 'outdoor_grill',
-      ing: [['chicken-thighs', 220], ['sweet-potato', 200], ['tahini', 15], ['olive-oil', 10], ['spices', 0]] }),
+      ing: [['chicken-thighs', 220], ['sweet-potato', 200], ['tahini', 15], ['olive-oil', 10], ['spices', 0], ['silan', 15], ['lemons', 0.25]] }),
     'frozen-fish': D({ type: 'anchor', name: 'פילה מושט בעשבי תיבול ואורז בסמטי', desc: 'פילה מושט אפוי בשמן זית ולימון, אורז בסמטי ופלפלים קלויים.', kcal: 610, protein: 50, carbs: 66, fat: 14, prep: 35, tiers: ['balanced'], diet: 'fish', tags: ['דגים', 'מושט', 'אורז'], icon: 'set_meal',
-      ing: [['frozen-fish', 250], ['rice-basmati', 75], ['peppers', 100], ['tomatoes', 100], ['olive-oil', 10]] }),
+      ing: [['frozen-fish', 250], ['rice-basmati', 75], ['peppers', 100], ['tomatoes', 100], ['olive-oil', 10], ['herbs', 0.25], ['lemons', 0.25]] }),
     'salmon-quinoa': D({ type: 'anchor', name: 'סלמון בעשבי תיבול וקינואה אדומה', desc: 'פילה סלמון טרי בעשבי תיבול, קינואה אדומה וברוקולי צלוי.', kcal: 635, protein: 50, carbs: 52, fat: 24, prep: 35, tiers: ['free'], diet: 'fish', tags: ['דגים', 'סלמון', 'קינואה'], icon: 'set_meal',
-      ing: [['salmon', 200], ['quinoa', 70], ['broccoli', 150], ['olive-oil', 10]] }),
+      ing: [['salmon', 200], ['quinoa', 70], ['broccoli', 150], ['olive-oil', 10], ['herbs', 0.25]] }),
     'tofu-teriyaki': D({ type: 'anchor', name: 'טופו טריאקי צרוב, אורז מלא וברוקולי', desc: 'קוביות טופו קשה צרובות ברוטב טריאקי, אורז מלא וברוקולי מאודה.', kcal: 625, protein: 48, carbs: 62, fat: 20, prep: 30, tiers: ['saver', 'balanced', 'free'], diet: 'vegan', gluten: true, tags: ['טופו', 'סויה', 'אורז', 'ברוקולי'], icon: 'eco',
       ing: [['tofu', 300], ['rice-brown', 60], ['broccoli', 150], ['teriyaki', 20]] }),
     'lentil-tofu': D({ type: 'anchor', name: 'קערת עדשים וטופו צרוב', desc: 'עדשים ירוקות, טופו צרוב בסויה וירקות שורש קלויים.', kcal: 610, protein: 36, carbs: 70, fat: 18, prep: 35, tiers: ['saver', 'balanced'], diet: 'vegan', gluten: true, tags: ['טופו', 'עדשים', 'סויה'], icon: 'eco',
       ing: [['lentils', 80], ['tofu', 150], ['sweet-potato', 150], ['soy-sauce', 10]] }),
     // --- Anchor slot 2 (target 680 kcal / 48 g protein) ---
     'beef-meatballs': D({ type: 'anchor', name: 'קציצות בקר ברוטב עגבניות ופירה', desc: 'קציצות בקר טחון עם עשבי תיבול ובצל זהוב ברוטב עגבניות ופפריקה על מצע פירה.', kcal: 680, protein: 48, carbs: 58, fat: 22, prep: 55, tiers: ['balanced', 'free'], diet: 'meat', tags: ['בקר', 'תפוחי אדמה', 'עגבניות'], icon: 'skillet', img: IMG.meatballs,
-      ing: [['ground-beef', 160], ['potatoes', 250], ['crushed-tomatoes', 130], ['onion', 40], ['olive-oil', 10], ['spices', 0]] }),
+      ing: [['ground-beef', 160], ['potatoes', 250], ['crushed-tomatoes', 130], ['onion', 40], ['olive-oil', 10], ['spices', 0], ['herbs', 0.25]] }),
     'chicken-ptitim': D({ type: 'anchor', name: 'קציצות עוף ברוטב עגבניות ופתיתים', desc: 'קציצות עוף טחון עם פטרוזיליה ברוטב עגבניות ביתי, פתיתים מלאים.', kcal: 665, protein: 50, carbs: 70, fat: 16, prep: 45, tiers: ['saver', 'balanced'], diet: 'meat', gluten: true, tags: ['עוף', 'פתיתים', 'עגבניות'], icon: 'soup_kitchen',
-      ing: [['chicken-breast', 180], ['ptitim', 70], ['crushed-tomatoes', 130], ['onion', 40], ['spices', 0]] }),
+      ing: [['chicken-breast', 180], ['ptitim', 70], ['crushed-tomatoes', 130], ['onion', 40], ['spices', 0], ['herbs', 0.25]] }),
     'beef-stirfry': D({ type: 'anchor', name: 'בקר מוקפץ ואורז בסמטי', desc: 'רצועות בקר מוקפצות עם פלפלים ובצל, רוטב סויה ואורז בסמטי.', kcal: 695, protein: 47, carbs: 66, fat: 20, prep: 30, tiers: ['balanced', 'free'], diet: 'meat', gluten: true, tags: ['בקר', 'אורז', 'סויה', 'פלפל'], icon: 'ramen_dining',
       ing: [['beef-strips', 180], ['rice-basmati', 75], ['peppers', 120], ['onion', 40], ['soy-sauce', 15]] }),
     'beef-mushroom': D({ type: 'anchor', name: 'תבשיל בקר ופטריות ופירה', desc: 'נתחי בקר מבושלים לאט עם פטריות שמפיניון, פירה חלק.', kcal: 690, protein: 46, carbs: 54, fat: 26, prep: 70, tiers: ['balanced', 'free'], diet: 'meat', tags: ['בקר', 'פטריות', 'תפוחי אדמה'], icon: 'skillet',
       ing: [['beef-strips', 180], ['mushrooms', 100], ['potatoes', 250], ['onion', 40], ['olive-oil', 10]] }),
     'entrecote': D({ type: 'anchor', name: 'אנטריקוט צלוי ותפוחי אדמה אפויים', desc: 'סטייק אנטריקוט, תפוחי אדמה בעשבי תיבול וסלט עלים.', kcal: 705, protein: 51, carbs: 42, fat: 34, prep: 40, tiers: ['free'], diet: 'meat', tags: ['בקר', 'תפוחי אדמה'], icon: 'outdoor_grill',
-      ing: [['entrecote', 220], ['potatoes', 250], ['leafy', 50], ['olive-oil', 10]] }),
+      ing: [['entrecote', 220], ['potatoes', 250], ['leafy', 50], ['olive-oil', 10], ['herbs', 0.25]] }),
     'lentil-chili': D({ type: 'anchor', name: 'צ׳ילי עדשים וטופו עם אורז מלא', desc: 'עדשים ירוקות, טופו מפורר ועגבניות מרוסקות בתיבול מעושן, לצד אורז מלא.', kcal: 670, protein: 45, carbs: 80, fat: 14, prep: 45, tiers: ['saver', 'balanced', 'free'], diet: 'vegan', tags: ['עדשים', 'טופו', 'עגבניות', 'פלפל'], icon: 'eco',
       ing: [['lentils', 90], ['tofu', 150], ['crushed-tomatoes', 150], ['rice-brown', 50], ['peppers', 80], ['onion', 40], ['spices', 0]] }),
 
@@ -138,7 +141,7 @@
     'tuna-salad': D({ type: 'quick', name: 'סלט עשיר עם טונה וביצים', desc: 'מלפפון, עגבניה ועלים עם טונה במים, 2 ביצים קשות ושמן זית.', kcal: 450, protein: 34, carbs: 14, fat: 26, prep: 10, tiers: ['saver', 'balanced', 'free'], diet: 'fish', tags: ['טונה', 'דגים', 'ביצים'], icon: 'set_meal',
       ing: [['tuna', 160], ['eggs', 2], ['cucumbers', 150], ['tomatoes', 150], ['leafy', 40], ['olive-oil', 10]] }),
     'tofu-shakshuka': D({ type: 'quick', name: 'שקשוקת טופו מפורר', desc: 'טופו מפורר ברוטב עגבניות ופלפלים בתיבול כורכום, עם פרוסת מחמצת.', kcal: 430, protein: 30, carbs: 40, fat: 16, prep: 12, tiers: ['saver', 'balanced', 'free'], diet: 'vegan', gluten: true, tags: ['טופו', 'עגבניות'], icon: 'eco',
-      ing: [['tofu', 200], ['tomatoes', 200], ['peppers', 100], ['bread', 80], ['olive-oil', 5]] }),
+      ing: [['tofu', 200], ['tomatoes', 200], ['peppers', 100], ['bread', 80], ['olive-oil', 5], ['spices', 0]] }),
     // --- Quick dinner slot 2 (target 490 / 42) ---
     'chicken-tortilla': D({ type: 'quick', name: 'טורטייה עוף מפורק וגוואקמולי', desc: 'חזה עוף צלוי מפורק בטורטייה מלאה, גוואקמולי ביתי ועלי בייבי.', kcal: 490, protein: 42, carbs: 40, fat: 16, prep: 10, tiers: ['saver', 'balanced', 'free'], diet: 'meat', gluten: true, tags: ['עוף', 'אבוקדו'], icon: 'lunch_dining', img: IMG.tortilla,
       ing: [['chicken-breast', 150], ['tortillas', 2], ['avocado', 0.5], ['leafy', 40], ['tomatoes', 60]] }),
@@ -170,7 +173,7 @@
     // --- Low-calorie library (low-calorie-recipes.html) — full-meal versions sized to each slot's target ---
     // `library: true` + `side`: what was added to the light recipe so it meets the slot's ±5% kcal / ±10% protein window.
     'lemon-chicken-tray': D({ type: 'anchor', library: true, side: 'מנת עוף גדולה ו-60 ג׳ אורז בסמטי', name: 'עוף בלימון ושום, ירקות צלויים ואורז בסמטי', desc: 'חזה עוף במרינדת לימון, שום ופפריקה, צלוי בתבנית אחת עם קישואים, גזר ובצל, לצד אורז בסמטי.', kcal: 615, protein: 54, carbs: 67, fat: 13, prep: 40, tiers: ['saver', 'balanced', 'free'], diet: 'meat', tags: ['עוף', 'קישוא', 'גזר', 'לימון', 'אורז'], icon: 'set_meal',
-      ing: [['chicken-breast', 200], ['zucchini', 200], ['carrots', 100], ['onion', 50], ['lemons', 0.5], ['rice-basmati', 60], ['olive-oil', 10], ['spices', 0]] }),
+      ing: [['chicken-breast', 200], ['zucchini', 200], ['carrots', 100], ['onion', 50], ['lemons', 0.5], ['rice-basmati', 60], ['olive-oil', 10], ['spices', 0], ['garlic', 0.25]] }),
     'herb-salmon': D({ type: 'anchor', library: true, side: 'נתח סלמון גדול ותפוחי אדמה אפויים', name: 'סלמון בעשבי תיבול, שעועית ירוקה ותפוחי אדמה', desc: 'פילה סלמון עם קרום שמיר, פטרוזיליה וגרידת לימון, שעועית ירוקה ותפוחי אדמה אפויים.', kcal: 615, protein: 49, carbs: 40, fat: 27, prep: 30, tiers: ['free'], diet: 'fish', tags: ['דגים', 'סלמון', 'שעועית', 'תפוחי אדמה'], icon: 'phishing',
       ing: [['salmon', 210], ['green-beans', 200], ['potatoes', 150], ['herbs', 0.25], ['lemons', 0.5], ['spices', 0]] }),
     'turkey-meatballs': D({ type: 'anchor', library: true, side: '70 ג׳ אורז מלא', name: 'קציצות הודו ברוטב עגבניות וקישואים, אורז מלא', desc: 'קציצות הודו טחון עם קישוא מגורר ופטרוזיליה, מבושלות ברוטב עגבניות, לצד אורז מלא.', kcal: 690, protein: 46, carbs: 66, fat: 25, prep: 40, tiers: ['saver', 'balanced'], diet: 'meat', tags: ['הודו', 'קישוא', 'עגבניות', 'אורז'], icon: 'soup_kitchen',
@@ -196,7 +199,7 @@
       ing: [['chicken-breast', 185], ['quinoa', 70], ['zucchini', 150], ['tahini', 12], ['lemons', 0.25], ['olive-oil', 4], ['herbs', 0.1], ['spices', 0]],
       steps: [['מבשלים את הקינואה במים כפולים מכמותה כ-15 דקות, ומשהים מכוסה.', 15], ['חותכים את הקישואים לחצאי עיגולים וצולים במחבת חמה או בתנור עד שהם מזהיבים.', 10], ['מתבלים את חזה העוף במלח, פלפל ופפריקה וצורבים 5-6 דקות מכל צד. משהים 3 דקות וחותכים לפרוסות.', 12], ['מערבבים טחינה עם מיץ לימון ומעט מים עד לרוטב חלק, ומזלפים על הקערה.', 0], ['מחלקים לקופסאות: קינואה, קישואים ועוף, והרוטב בצד.', 0]] }),
     'stuffed-sweet-potato': D({ type: 'anchor', name: 'בטטה ממולאת בהודו מתובל ושעועית שחורה', desc: 'בטטה אפויה במילוי הודו קצוץ, פלפל ובצל מוקפצים ושעועית שחורה.', kcal: 638, protein: 54, carbs: 72, fat: 14, prep: 55, tiers: ['saver', 'balanced'], diet: 'meat', tags: ['הודו', 'בטטה', 'שעועית', 'פלפל', 'בצל'], icon: 'skillet',
-      ing: [['turkey', 200], ['sweet-potato', 250], ['black-beans', 80], ['peppers', 80], ['onion', 40], ['olive-oil', 4], ['spices', 0]],
+      ing: [['turkey', 200], ['sweet-potato', 250], ['black-beans', 80], ['peppers', 80], ['onion', 40], ['olive-oil', 4], ['spices', 0], ['garlic', 0.25]],
       steps: [['אופים בטטות שלמות בתנור חם (200 מעלות) עד שהן רכות לגמרי.', 45], ['מקפיצים בצל ופלפל קצוץ בשמן, מוסיפים את ההודו הקצוץ דק ומתבלים בפפריקה, כמון ושום.', 8], ['מוסיפים שעועית שחורה מסוננת ומחממים יחד כמה דקות.', 3], ['פותחים את הבטטות לאורכן וממלאים בתערובת. אפשר לחמם שוב לפני האכילה.', 0]] }),
     'beef-potato-skillet': D({ type: 'anchor', name: 'מחבת בקר טחון ותפוחי אדמה עם ביצה', desc: 'תפוחי אדמה זהובים עם בקר טחון, בצל ופלפל, ועל כל מנה ביצה מטוגנת.', kcal: 679, protein: 47, carbs: 59, fat: 27, prep: 40, tiers: ['balanced', 'free'], diet: 'meat', tags: ['בקר', 'תפוחי אדמה', 'ביצים', 'פלפל', 'בצל'], icon: 'skillet',
       ing: [['ground-beef', 160], ['potatoes', 280], ['onion', 50], ['peppers', 100], ['eggs', 1], ['olive-oil', 5], ['spices', 0]],
@@ -298,13 +301,16 @@
   }
 
   // Swap options for a slot, with deviations vs the slot target.
-  function swapOptions(slot, profile, currentId) {
+  // costDiff = the exact change of the cart total if this dish is picked (whole packs, brands, store, people).
+  function swapOptions(slot, profile, currentId, menu, cartState) {
     const t = SLOTS[slot].target;
+    const week = menu || buildMenu(profile, {});
+    const before = buildCart(profile, week, cartState).total;
     return slotCandidates(slot, profile)
       .filter(id => id !== currentId)
       .map(id => {
         const d = DISHES[id];
-        return { id, dish: d, kcalDiff: (d.kcal - t.kcal) / t.kcal, proteinDiff: (d.protein - t.protein) / t.protein, costDiff: dishCost(id, profile) - (currentId ? dishCost(currentId, profile) : 0) };
+        return { id, dish: d, kcalDiff: (d.kcal - t.kcal) / t.kcal, proteinDiff: (d.protein - t.protein) / t.protein, costDiff: Math.round((buildCart(profile, Object.assign({}, week, { [slot]: id }), cartState).total - before) * 100) / 100 };
       })
       .sort((a, b) => Math.abs(a.kcalDiff) - Math.abs(b.kcalDiff));
   }

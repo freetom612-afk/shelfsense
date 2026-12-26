@@ -49,8 +49,8 @@
     calories: 2150, protein: 165, carbs: 190, fat: 62,
     tier: 'balanced',
     people: 1, // how many people this account cooks for (cart amounts and budget scale with it)
-    restrictions: ['כשר'],
-    dislikes: ['כוסברה', 'חצילים', 'פטריות'],
+    restrictions: [],
+    dislikes: [],
     completed: false
   };
 

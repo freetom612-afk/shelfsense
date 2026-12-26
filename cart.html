@@ -51,7 +51,7 @@
 <div class="flex flex-wrap items-center gap-space-sm mt-1"><span class="font-label-md text-label-md text-on-surface-variant">כמה אנשים אוכלים?</span><div data-people-stepper></div><a href="household.html" class="font-label-md text-label-md text-primary underline">סל משותף עם בני בית</a></div>
 </div>
 <!-- Center: Key Numeric Indicators -->
-<div class="flex items-center gap-space-lg bg-surface-container-low px-space-lg py-space-md rounded-xl" style="font-variant-numeric: tabular-nums;">
+<div class="flex items-center gap-space-lg bg-surface-container-low px-space-lg py-space-md rounded-xl" style="font-variant-numeric: tabular-nums;" data-orna-avoid>
 <div class="flex flex-col">
 <span class="font-label-sm text-label-sm text-on-surface-variant tracking-wider">סה״כ משוער (הערכה)</span>
 <div class="flex items-baseline gap-1">
@@ -138,15 +138,15 @@
 <!-- STICKY BASKET COMPARISON CARD -->
 <div class="bg-surface-container-lowest rounded-xl shadow-md p-space-lg flex flex-col gap-space-md sticky top-24">
 <div class="flex items-center justify-between">
-<span class="font-label-sm text-label-sm text-on-surface-variant font-semibold tracking-wider uppercase">השוואת רשתות חיה לסל זה</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-semibold tracking-wider uppercase">השוואת רשתות לסל זה (מחירי דוגמה)</span>
 <span class="flex items-center gap-1 font-label-sm text-label-sm text-tertiary">
 <span class="w-2 h-2 rounded-full bg-tertiary"></span>
             הכי משתלם
           </span>
 </div>
 <!-- Supermarket Price Comparison (same cart, same SKUs, priced per chain) -->
-<div class="flex flex-col gap-space-sm pt-1" id="chain-compare" style="font-variant-numeric: tabular-nums;"></div>
-<p class="font-label-sm text-label-sm text-on-surface-variant">מחירי אב-טיפוס להמחשה. ב-MVP המחירים יישלפו מהרשתות.</p>
+<div class="flex flex-col gap-space-sm pt-1" id="chain-compare" data-orna-avoid style="font-variant-numeric: tabular-nums;"></div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">מחירי דוגמה להמחשה בלבד, לא מחירים אמיתיים מהרשתות.</p>
 <div class="w-full h-px bg-surface-container-high"></div>
 <!-- Weekly Nutrition Guarantee Box -->
 <div class="flex flex-col gap-2">
@@ -188,7 +188,7 @@
 </div>
 </div>
 <!-- FLOATING BOTTOM SUMMARY DOCK (mobile) -->
-<div class="ss-dock fixed bottom-0 inset-x-0 bg-surface/90 backdrop-blur-xl border-t border-surface-container-high py-space-sm px-4 md:px-margin z-40 md:hidden flex items-center justify-between shadow-2xl">
+<div data-orna-avoid class="ss-dock fixed bottom-0 inset-x-0 bg-surface/90 backdrop-blur-xl border-t border-surface-container-high py-space-sm px-4 md:px-margin z-40 md:hidden flex items-center justify-between shadow-2xl">
 <div class="flex flex-col">
 <span class="font-label-sm text-label-sm text-on-surface-variant">סה״כ משוער (הערכה)</span>
 <span class="font-headline-md text-headline-md text-primary font-bold" data-ss="cart-total" style="font-variant-numeric: tabular-nums;">₪0</span>
@@ -409,7 +409,7 @@
       }
     });
   </script>
-</div></main><footer class="w-full bg-surface-container-lowest py-space-lg shadow-[0_-1px_6px_rgba(0,0,0,0.02)]"><div class="w-full px-4 md:px-margin flex flex-col md:flex-row items-center justify-between gap-space-md text-on-surface-variant font-label-md text-label-md"><div class="flex items-center gap-space-sm"><span>© 2025 ShelfSense Israel. כל הזכויות שמורות.</span><span class="text-outline-variant">•</span><span>טכנולוגיית סנכרון מחירים בזמן אמת</span></div><div class="flex items-center gap-space-lg"><a class="hover:text-primary transition-colors" href="#">שקיפות נתונים ופרטיות</a><a class="hover:text-primary transition-colors" href="#">רשתות קמעונאיות נתמכות</a><a class="hover:text-primary transition-colors" href="#">תמיכה ומענה לקוחות</a></div></div></footer><script>
+</div></main><footer class="w-full bg-surface-container-lowest py-space-lg shadow-[0_-1px_6px_rgba(0,0,0,0.02)]"><div class="w-full px-4 md:px-margin flex flex-col md:flex-row items-center justify-between gap-space-md text-on-surface-variant font-label-md text-label-md"><div class="flex items-center gap-space-sm"><span>© 2025 ShelfSense Israel. כל הזכויות שמורות.</span><span class="text-outline-variant">•</span><span>המחירים באתר הם נתוני דוגמה</span></div><div class="flex items-center gap-space-lg"><a class="hover:text-primary transition-colors" href="#">שקיפות נתונים ופרטיות</a><a class="hover:text-primary transition-colors" href="#">רשתות קמעונאיות נתמכות</a><a class="hover:text-primary transition-colors" href="#">תמיכה ומענה לקוחות</a></div></div></footer><script>
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-path="dashboard"]').forEach(el => el.href = 'dashboard.html');
     document.querySelectorAll('[data-path="cart"]').forEach(el => el.href = 'cart.html');

@@ -846,7 +846,7 @@
     const currentDish = currentId ? D.DISHES[currentId] : null;
     if (currentId) ctx.lastDishId = currentId;
 
-    let options = D.swapOptions(slot, p, currentId);
+    let options = D.swapOptions(slot, p, currentId, menu, SS.loadCart());
     let sortNote = '';
     if (sortPref === 'fast') {
       options = options.slice().sort((a, b) => a.dish.prep - b.dish.prep);
@@ -882,7 +882,7 @@
             prep: o.dish.prep,
             kcalDiff: o.kcalDiff,
             proteinDiff: o.proteinDiff,
-            costDiff: Math.round(o.costDiff * 10) / 10
+            costDiff: o.costDiff
           }))
         }
       },
@@ -1561,9 +1561,9 @@
       const s = card.data;
       const pct = (x) => (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(1) + '%';
       const opts = s.options.map((o) => {
-        const costNote = o.costDiff !== undefined && Math.abs(o.costDiff) >= 0.5
-          ? ` · ${o.costDiff > 0 ? '+' : '−'}₪${Math.abs(o.costDiff).toFixed(0)}`
-          : '';
+        const costNote = o.costDiff === undefined ? ''
+          : o.costDiff === 0 ? ' · ללא שינוי בסל'
+          : ` · <span dir="ltr">${o.costDiff > 0 ? '+' : '−'}${SS.money(Math.abs(o.costDiff), 2)}</span> לסל`;
         return `
         <div class="orna-swap-row">
           <div class="orna-swap-info">
@@ -1755,6 +1755,19 @@
         body.ss-has-tabbar.ss-has-dock #orna-fab-wrap { bottom: 148px; }
         body.ss-orna-onboarding #orna-fab-wrap { bottom: 84px; }
       }
+      /* Dashboard and cart. Desktop: totals sit on the left, so the bubble moves right, above the accessibility button. Mobile: stays left, as a small round button */
+      body.ss-orna-right #orna-fab-wrap { left: auto; right: 16px; bottom: 84px; }
+      body.ss-orna-right.ss-has-tabbar #orna-fab-wrap { bottom: 136px; }
+      body.ss-orna-right.ss-has-tabbar.ss-has-dock #orna-fab-wrap { bottom: 208px; }
+      @media (max-width: 767px) {
+        body.ss-orna-right #orna-fab-wrap { left: 14px; right: auto; bottom: 16px; }
+        body.ss-orna-right.ss-has-tabbar #orna-fab-wrap { bottom: 76px; }
+        body.ss-orna-right.ss-has-tabbar.ss-has-dock #orna-fab-wrap { bottom: 148px; }
+        body.ss-orna-right .orna-fab-text { display: none; }
+        body.ss-orna-right #orna-fab { padding: 6px; }
+      }
+      /* Still over a total while scrolling: step aside until it has passed (stays reachable by keyboard) */
+      #orna-fab-wrap > .orna-covering:not(:focus-within) { opacity: 0; pointer-events: none; }
       #orna-nudge {
         background: var(--orna-surface); color: var(--orna-text); border: 1px solid var(--orna-border);
         border-radius: 14px; padding: 10px 12px; max-width: 260px;
@@ -2206,6 +2219,39 @@
     }
   }
 
+  // Never cover a price: while the closed bubble (or its tip) overlaps a ₪ amount inside [data-orna-avoid], it steps aside
+  function watchTotals() {
+    const wrap = document.getElementById('orna-fab-wrap');
+    if (!wrap) return;
+    let queued = false;
+    const amountRects = () => {
+      const rects = [];
+      const range = document.createRange();
+      document.querySelectorAll('[data-orna-avoid]').forEach((el) => {
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          if (walker.currentNode.textContent.indexOf('₪') === -1) continue;
+          range.selectNodeContents(walker.currentNode);
+          rects.push(...range.getClientRects());
+        }
+      });
+      return rects;
+    };
+    const check = () => {
+      queued = false;
+      const amounts = amountRects();
+      Array.from(wrap.children).forEach((part) => {
+        const a = part.getBoundingClientRect();
+        part.classList.toggle('orna-covering', a.width > 0 && amounts.some((b) =>
+          b.width > 0 && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top));
+      });
+    };
+    const queue = () => { if (!queued) { queued = true; setTimeout(check, 50); } };
+    ['scroll', 'resize', 'load', 'shelfsense:change'].forEach((type) => window.addEventListener(type, queue, { passive: true }));
+    if (window.ResizeObserver) { const ro = new ResizeObserver(queue); ro.observe(document.body); ro.observe(wrap); }
+    queue();
+  }
+
   function mountWidget() {
     if (typeof document === 'undefined' || !SS || !D) return;
     if (document.getElementById('orna-root')) return;
@@ -2213,6 +2259,7 @@
 
     const page = (location.pathname.split('/').pop() || '').toLowerCase();
     if (page === 'onboarding.html') document.body.classList.add('ss-orna-onboarding');
+    if (page === 'dashboard.html' || page === 'cart.html') document.body.classList.add('ss-orna-right');
 
     session = loadSession();
     if (!session.messages.length) {
@@ -2295,6 +2342,7 @@
       const next = !getA11y().wide;
       setA11y({ wide: next }, next ? 'חלון אורנה הורחב' : 'חלון אורנה חזר לרוחב רגיל');
     });
+    watchTotals();
     document.getElementById('orna-nudge-close').addEventListener('click', () => {
       session.nudgeDismissed = true;
       saveSession(session);
