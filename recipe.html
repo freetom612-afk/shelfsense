@@ -512,8 +512,8 @@ function renderRecipe() {
     document.getElementById('steps-grid').innerHTML = steps.map(([t, body, min], i) => `
       <div class="bg-surface-container-low/40 rounded-xl border border-outline-variant/60 p-space-md flex flex-col justify-between">
         <div><div class="flex items-center justify-between mb-3"><span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-label-lg">${i + 1}</span>
-        <span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-2 py-0.5 rounded">$${min ? min + ' דק׳' : 'ללא טיימר'}</span></div>
-        <h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-2">$${t}</h3>
+        <span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-2 py-0.5 rounded">${min ? min + ' דק׳' : 'ללא טיימר'}</span></div>
+        <h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-2">${t}</h3>
         <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">${body}</p></div>
       </div>`).join('');
     initStepTimers();
