@@ -281,19 +281,26 @@
   const words = (text) => String(text).split(/[^א-ת׳]+/).filter(Boolean);
   const startsWith = (list, part) => part.length <= list.length && part.every((w, i) => sameWord(w, list[i]));
   const contains = (list, part) => list.some((_, i) => startsWith(list.slice(i), part));
+  const COMPOUNDS = [['שמן זית', 'זית'], ['תפוח אדמה', 'תפוח'], ['חמאת בוטנים', 'חמאה'], ['פלפל שחור', 'פלפל']];
+  // "Dairy" is a food group, not an ingredient name: it follows the dish's dairy products (plant milks are not dairy).
+  // Matched on the exact wording, so "חלבה", "חלבון" or "חלב שקדים" are not read as the group.
+  const DAIRY_TERM = /^(?:(?:מוצר|מוצרי|מאכלי)\s+)?חלב$|^(?:(?:מוצרים|מאכלים)\s+)?חלבי(?:ים)?$/;
   function matchesDislike(term, name) {
     const t = words(term), n = words(name);
     if (!t.length || !n.length) return false;
-    // Black pepper (a spice) and bell pepper are different ingredients.
-    const spice = (l) => contains(l, ['פלפל', 'שחור']);
-    if (spice(t) !== spice(n)) return false;
+    // In these compound names one word alone means a different food (olive oil is not olives).
+    for (const [compound, alone] of COMPOUNDS) {
+      const c = words(compound), inTerm = contains(t, c), inName = contains(n, c);
+      if (!inTerm && inName && t.some(w => sameWord(w, alone))) return false;
+      if (inTerm && !inName && n.some(w => sameWord(w, alone))) return false;
+    }
     // "עוף" matches "חזה עוף"; "שום טרי" matches "שום" (extra words after the name).
     return contains(n, t) || startsWith(t, n);
   }
   function dislikeHit(dish, dislikes) {
     const terms = (dislikes || []).map(d => d.trim()).filter(Boolean);
     const names = dish.tags.concat(dish.ing.flatMap(([p]) => PRODUCTS[p].name.split(/[,:]/)));
-    return terms.find(t => names.some(n => matchesDislike(t, n))) || null;
+    return terms.find(t => DAIRY_TERM.test(t) ? hasDairy(dish) : names.some(n => matchesDislike(t, n))) || null;
   }
   const packsText = (n) => n === 1 ? 'אריזה אחת' : `${n} אריזות`;
   function fitsProfile(dish, profile) {

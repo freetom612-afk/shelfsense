@@ -63,7 +63,7 @@
 <input class="h-10 w-64 pl-4 pr-10 rounded-lg border border-outline-variant text-body-md font-body-md bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" aria-label="חיפוש מתכון, רכיב או ערכי מאקרו" placeholder="חיפוש מתכון, רכיב, ערכי מאקרו..." type="text"/>
 <span class="material-symbols-outlined absolute right-3 top-2.5 text-outline pointer-events-none" data-icon="search">search</span>
 </div>
-<button aria-label="Notifications" class="p-2 text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 rounded-lg active:scale-[0.98]">
+<button aria-label="Notifications" class="p-2 md:hidden lg:block text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 rounded-lg active:scale-[0.98]">
 <span class="material-symbols-outlined" data-icon="notifications">notifications</span>
 </button>
 <button aria-label="Shopping Cart" class="p-2 text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 rounded-lg relative active:scale-[0.98]">
@@ -305,7 +305,7 @@
 </div>
 <div class="mt-4 pt-3 border-t border-outline-variant/40 flex items-center gap-1 text-label-sm text-tertiary font-semibold">
 <span class="material-symbols-outlined text-base fill-icon" data-icon="inventory_2">inventory_2</span>
-<span>טרי במקרר ל-4 ימים</span>
+<span>בקירור, מומלץ לאכול תוך 3–4 ימים</span>
 </div>
 </div>
 </div>
@@ -506,7 +506,7 @@ function renderRecipe() {
     const steps = d.steps && d.steps.length ? d.steps.map(([text, min], i) => [stepKinds ? stepKinds.KIND_LABEL[stepKinds.classify(text)] : 'שלב ' + (i + 1), escR(text), min || 0]) : [
       ['הכנת המצרכים', 'שוטפים, חותכים ומודדים: ' + (fresh.join(', ') || 'מוצרי המזווה') + '.', 5],
       ['בישול', escR(d.desc), Math.max(3, d.prep - 8)],
-      [d.type === 'anchor' ? 'חלוקה לקופסאות' : 'הגשה', d.type === 'anchor' ? `מחלקים ל-${portions} קופסאות ומקררים — טרי עד 4 ימים.` : 'מרכיבים בצלחת ומגישים מיד.', 3]
+      [d.type === 'anchor' ? 'חלוקה לקופסאות' : 'הגשה', d.type === 'anchor' ? `מחלקים ל-${portions} קופסאות ומקררים. מומלץ לאכול תוך 3–4 ימים.` : 'מרכיבים בצלחת ומגישים מיד.', 3]
     ];
     document.getElementById('steps-grid').className = 'grid grid-cols-1 md:grid-cols-3 gap-space-md';
     document.getElementById('steps-grid').innerHTML = steps.map(([t, body, min], i) => `
