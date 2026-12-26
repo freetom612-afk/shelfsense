@@ -28,6 +28,33 @@ foreach ($page in $pages) {
     $html = $html -replace 'כל מסך תוכנן ברמת דיוק עילאית לפי ה-Design System של ShelfSense:', 'בכל מסך:'
   }
 
+  # Claims without backing (QA). Each pair is old text, new text.
+  $claims = @{
+    'index' = @(
+      @('תזונה מדויקת • סל חכם', 'תפריט שבועי • סל חכם'),
+      @('תזונה מדויקת ומאקרו.', 'תפריט לפי מאקרו.'),
+      @('±5% דיוק קלורי ומאקרו', 'בהחלפת מנה: ±5% קלוריות, ±10% חלבון'),
+      @('כפתור "החלף מנה (±5%)" ששומר אוטומטית על ערכי המאקרו', 'כפתור "החלף מנה" ששומר על ±5% קלוריות ו-±10% חלבון'),
+      @('מארז ירקות מדויק', 'מארז ירקות'),
+      # app screenshots in the mockup: copies with the word removed
+      @('assets/screen20.png', 'assets/screen20-v2.png'),
+      @('assets/screen14.png', 'assets/screen14-v2.png'),
+      @('assets/screen.png', 'assets/screen-v2.png'))
+    'low-calorie-recipes' = @(,@('תזונה מדויקת • סל חכם', 'תפריט שבועי • סל חכם'))
+    'dashboard' = @(,@('אחריות דיוק תזונתי ShelfSense', 'כללי ההחלפה ב-ShelfSense'))
+    'onboarding' = @(,@('סל קניות מדויק', 'סל קניות לפי התפריט'))
+    'recipe' = @(@('רשימת מצרכים מדויקת', 'רשימת מצרכים'), @('בדיוק כמו ברגע הבישול', 'כמו ברגע הבישול'))
+    'reel' = @(
+      @('ערכים תזונתיים מדויקים למנה אחת', 'ערכים תזונתיים למנה אחת'),
+      @('מדויק ליעד חיטוב', 'למנה אחת'),
+      @('>14.8K</span>', '>אהבתי</span>'),
+      @('>324</span>', '>תגובות</span>'))
+  }
+  foreach ($c in $claims[$page]) {
+    if (-not $html.Contains($c[0])) { throw "claim text not found in $page : $($c[0])" }
+    $html = $html.Replace($c[0], $c[1])
+  }
+
   # Brand colors for the Tailwind pages
   $html = $html.Replace('<script src="assets/theme.js"></script>', '<script src="assets/theme.js"></script><script src="assets/redesign-theme.js"></script>')
 

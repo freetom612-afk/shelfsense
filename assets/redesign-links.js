@@ -54,8 +54,34 @@
     });
   }
 
-  function run() { retarget(); brand(); chips(); current(); }
+  // the shared invite helper still builds a link to the old account page
+  function invites() {
+    const SS = window.ShelfSense;
+    if (!SS || !SS.inviteLink || SS.inviteLink.v2) return;
+    const old = SS.inviteLink;
+    SS.inviteLink = (rel) => old(rel).replace('/account.html?', '/account-v2.html?');
+    SS.inviteLink.v2 = true;
+  }
+
+  // onboarding: the assistant button stays above the bar with "back" and "continue"
+  function clearBar() {
+    if (!document.body.classList.contains('v2-onboarding')) return;
+    const bar = document.querySelector('#wizard-finish')?.closest('section');
+    if (!bar) return;
+    const place = () => {
+      const lift = Math.max(16, Math.round(innerHeight - bar.getBoundingClientRect().top) + 12);
+      document.documentElement.style.setProperty('--v2-bar-clear', lift + 'px');
+    };
+    place();
+    addEventListener('scroll', place, { passive: true });
+    addEventListener('resize', place);
+    new ResizeObserver(place).observe(bar);
+    new ResizeObserver(place).observe(document.body);
+  }
+
+  function run() { retarget(); brand(); chips(); current(); invites(); }
   run();
+  clearBar();
   document.addEventListener('DOMContentLoaded', run);
   new MutationObserver(run).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
 })();
