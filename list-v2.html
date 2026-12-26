@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShelfSense | רשימת הקניות</title>
+<script src="assets/auth.js"></script>
+<script src="assets/a11y.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/redesign.css">
+</head>
+<body class="ss-has-tabbar">
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="home-v2.html" aria-label="ShelfSense, דף הבית">
+      <svg class="mark" viewBox="600 520 420 340" aria-hidden="true"><image href="assets/screen1.png" width="1600" height="1600"/></svg>
+      <svg class="word" viewBox="245 910 1110 170" aria-hidden="true"><image href="assets/screen1.png" width="1600" height="1600"/></svg>
+    </a>
+    <nav class="nav" aria-label="ניווט ראשי">
+      <a href="home-v2.html">בית</a>
+      <a href="plan-v2.html">תכנון שבועי</a>
+      <a href="list-v2.html" aria-current="page">רשימת קניות</a>
+    </nav>
+    <span id="ss-user-slot"></span>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <div class="page-head">
+    <h1>רשימת הקניות</h1>
+    <span class="demo">מחירי דוגמה, לא מחירי רשת אמיתיים</span>
+  </div>
+  <section class="ledger" id="ledger" aria-label="תקציב וסכום משוער" data-orna-avoid></section>
+  <div class="tools">
+    <div class="seg" id="stores" role="radiogroup" aria-label="רשת"></div>
+    <div data-people-stepper></div>
+  </div>
+  <div class="cols">
+    <div id="list"></div>
+    <aside class="aside" id="aside" aria-label="השוואה וייצוא" data-orna-avoid></aside>
+  </div>
+</main>
+
+<div class="dock" id="dock" data-orna-avoid></div>
+
+<dialog id="export" aria-labelledby="export-title">
+  <div class="sheet-head">
+    <h2 id="export-title">לא נשלח דבר לחנות ולא בוצעה הזמנה</h2>
+    <form method="dialog"><button class="btn" aria-label="סגירה">✕</button></form>
+  </div>
+  <div class="sheet-body">
+    <p id="export-text"></p>
+    <p style="margin-top:16px"><button type="button" class="btn solid" id="copy">העתקת רשימת הקניות</button></p>
+    <p class="note" id="copy-status" role="status"></p>
+  </div>
+</dialog>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>ShelfSense. אתר הדגמה, המחירים להמחשה בלבד.</p>
+    <p><a href="accessibility.html">הצהרת נגישות</a> · <a href="cart.html">לגרסה הקודמת</a></p>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/product-art.js"></script>
+<script src="assets/state.js"></script>
+<script src="assets/redesign.js"></script>
+<script src="assets/orna.js"></script>
+<script>
+(function () {
+  const D = window.ShelfSenseData, SS = window.ShelfSense, V = window.ShelfSenseV2;
+  const $ = (id) => document.getElementById(id);
+  const open = new Set();           // item editors the user opened
+  let pantryOpen = false, homeOpen = true;
+
+  const packText = (l) => (l.packs === 1 ? 'אריזה אחת' : `${l.packs} אריזות`) + ` · ${l.product.packLabel}${l.packs > 1 ? ' כל אחת' : ''}`;
+  const uses = (l) => [...new Set(l.uses.map((u) => D.SLOTS[u.slot] ? D.SLOTS[u.slot].label : u.slot))].join(', ');
+
+  function item(l) {
+    const pid = l.id, name = V.esc(l.product.name);
+    const cheapest = l.alternatives.reduce((a, b) => (b.unitPrice < a.unitPrice ? b : a));
+    const saving = Math.round((l.unitPrice - cheapest.unitPrice) * l.packs * 100) / 100;
+    return `<li class="item">
+      <div class="pic" aria-hidden="true">${window.ShelfSenseArt.html(pid, 48)}</div>
+      <div><h3>${name}</h3>
+        <p class="qty">${packText(l)}</p>
+        <p class="sub">${V.esc(l.brand.name)}${l.need > 0 ? ` · למתכונים: ${D.fmtAmount(pid, l.need)}` : ''}</p>
+        ${l.packs < l.neededPacks ? '<p class="warn">פחות מהכמות שהמתכונים צריכים</p>' : ''}
+      </div>
+      <p class="price">${SS.money(l.total, 2)}</p>
+      <details data-item="${pid}"${open.has(pid) ? ' open' : ''}>
+        <summary data-k="sum-${pid}">שינוי כמות או מותג<span class="sr">: ${name}</span></summary>
+        <div class="edit">
+          <span class="stepper" role="group" aria-label="מספר אריזות: ${name}">
+            <button type="button" class="btn" data-qty="-1" data-id="${pid}" data-k="m-${pid}" aria-label="הפחתת אריזה"${l.packs <= 1 ? ' disabled' : ''}>−</button>
+            <b aria-live="polite">${l.packs}</b>
+            <button type="button" class="btn" data-qty="1" data-id="${pid}" data-k="p-${pid}" aria-label="הוספת אריזה">+</button>
+          </span>
+          <label>מותג (אותו מוצר)<select data-brand="${pid}" data-k="b-${pid}">${l.alternatives.map((a) =>
+            `<option value="${a.idx}"${a.idx === l.brandIdx ? ' selected' : ''}>${V.esc(a.brand.name)}, ${SS.money(a.unitPrice, 2)}</option>`).join('')}</select></label>
+          ${saving > 0 ? `<button type="button" class="btn save" data-cheap="${pid}" data-idx="${cheapest.idx}">חיסכון של ${SS.money(saving, 2)} עם ${V.esc(cheapest.brand.name)}</button>` : ''}
+          ${l.product.cat === 'pantry'
+            ? `<button type="button" class="btn" data-pantry="${pid}" data-k="x-${pid}">הסרה מהסל</button>`
+            : `<button type="button" class="btn" data-remove="${pid}" data-k="x-${pid}">יש לי בבית</button>`}
+          <span class="sub">${V.esc(uses(l))}${window.ShelfSenseAuth && window.ShelfSenseAuth.isDev() ? ' · ' + l.sku : ''}</span>
+        </div>
+      </details></li>`;
+  }
+
+  function render() {
+    const st = V.budgetState(), c = st.cart;
+    const over = st.left < 0;
+    $('ledger').innerHTML = `<div class="figs">
+        <div class="fig big${over ? ' over' : ''}"><span>${over ? 'חריגה מהתקציב' : 'נשאר מהתקציב'}</span><strong>${SS.money(Math.abs(st.left), 2)}</strong></div>
+        <div class="fig"><span>סה״כ משוער (הערכה)</span><strong>${SS.money(c.total, 2)}</strong></div>
+        <div class="fig"><span>תקציב שבועי</span><strong>${SS.money(st.budget)}</strong></div>
+        <div class="fig"><span>מוצרים בסל</span><strong>${c.inCart.length}</strong></div>
+      </div>${V.shelf(st)}`;
+
+    $('stores').innerHTML = ['רמי לוי', 'שופרסל'].map((s) =>
+      `<button type="button" role="radio" aria-checked="${s === c.store}" data-store="${s}" data-k="store-${s === 'רמי לוי' ? 'r' : 's'}">${s}</button>`).join('');
+
+    const aisles = V.AISLES.map((a, n) => {
+      const lines = c.inCart.filter((l) => V.aisleOf(l) === a.key);
+      if (!lines.length) return '';
+      return `<section class="aisle" aria-labelledby="aisle-${n}"><h2 id="aisle-${n}">${a.key}<small>${lines.length === 1 ? 'מוצר אחד' : lines.length + ' מוצרים'} · ${SS.money(lines.reduce((s, l) => s + l.total, 0), 2)}</small></h2><ul>${lines.map(item).join('')}</ul></section>`;
+    }).join('');
+    const home = c.fresh.filter((l) => l.removed);
+    const pantry = c.pantry.filter((l) => !l.added);
+    $('list').innerHTML = (aisles || '<p class="note" style="margin-top:36px">הסל ריק. אפשר להחזיר מוצרים מ״כבר בבית״ או לעדכן את <a href="plan-v2.html">התפריט</a>.</p>') +
+      (home.length ? `<details class="fold" id="home-fold"${homeOpen ? ' open' : ''}><summary>כבר בבית (${home.length})</summary><ul>${home.map((l) =>
+        `<li><span>${V.esc(l.product.name)}</span><button type="button" class="btn" data-remove="${l.id}" data-k="x-${l.id}" aria-label="החזרה לסל: ${V.esc(l.product.name)}">החזרה לסל</button></li>`).join('')}</ul></details>` : '') +
+      (pantry.length ? `<details class="fold" id="pantry-fold"${pantryOpen ? ' open' : ''}><summary>במזווה, לא בסל (${pantry.length})</summary><p class="note">מניחים שהמוצרים האלה כבר בבית. מוסיפים רק מה שנגמר.</p><ul>${pantry.map((l) =>
+        `<li><span>${V.esc(l.product.name)}<br><small>${l.need > 0 ? 'נדרש השבוע: ' + D.fmtAmount(l.id, l.need) : V.esc(uses(l))}</small></span><button type="button" class="btn" data-pantry="${l.id}" data-k="x-${l.id}" aria-label="הוספה לסל: ${V.esc(l.product.name)}">הוספה ב־${SS.money(l.total, 2)}</button></li>`).join('')}</ul></details>` : '');
+
+    $('aside').innerHTML = `<h2>אותו סל בשתי רשתות</h2><span class="demo">מחירי דוגמה</span>
+      ${Object.entries(c.chains).map(([name, sum]) => `<div class="chain"><span>${name}${name === c.store ? ' (נבחרה)' : ''}</span><b>${SS.money(sum, 2)}</b></div>`).join('')}
+      <button type="button" class="btn cta" data-export data-k="export-a">הכנת רשימה להעתקה</button>
+      <p class="note">גרסת הדגמה: אין חיבור לרשתות, ושום דבר לא נשלח או מוזמן.</p>`;
+    $('dock').innerHTML = `<div><strong>${SS.money(c.total, 2)}</strong><span>${over ? 'חריגה ' : 'נשאר '}${SS.money(Math.abs(st.left), 2)} · מחירי דוגמה</span></div>
+      <button type="button" class="btn cta" data-export data-k="export-d">להעתקת הרשימה</button>`;
+  }
+
+  function listText() {
+    const c = SS.currentCart();
+    return 'רשימת קניות ShelfSense (הערכה, לא הזמנה)\n' +
+      c.inCart.map((l) => `• ${l.product.name} — ${l.brand.name}, ${l.packs} × ${l.product.packLabel} (≈ ${SS.money(l.total, 2)})`).join('\n') +
+      `\nסה״כ משוער: ${SS.money(c.total, 2)} — מחירי הדגמה, לא מחירי ${c.store}.`;
+  }
+
+  const toggle = (key, pid) => {
+    const arr = SS.loadCart()[key].slice();
+    const i = arr.indexOf(pid);
+    if (i >= 0) arr.splice(i, 1); else arr.push(pid);
+    SS.saveCart({ [key]: arr });
+  };
+  const setBrand = (pid, idx) => SS.saveCart({ brands: Object.assign({}, SS.loadCart().brands, { [pid]: idx }) });
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (e.target === $('export')) return $('export').close();
+    if (!b) return;
+    const ds = b.dataset;
+    if (ds.store) SS.saveCart({ store: ds.store });
+    else if (ds.qty) {
+      const extra = Object.assign({}, SS.loadCart().extraPacks);
+      const line = SS.currentCart().inCart.find((l) => l.id === ds.id);
+      extra[ds.id] = Math.max(1, line.packs + Number(ds.qty)) - line.neededPacks;
+      SS.saveCart({ extraPacks: extra });
+    }
+    else if (ds.cheap) setBrand(ds.cheap, Number(ds.idx));
+    else if (ds.remove) toggle('removed', ds.remove);
+    else if (ds.pantry) toggle('pantryAdded', ds.pantry);
+    else if (b.hasAttribute('data-export')) {
+      const c = SS.currentCart();
+      $('export-text').textContent = `זו גרסת הדגמה שאינה מחוברת לחנות. הכנו רשימה מקומית של ${c.inCart.length} מוצרים, בסכום משוער של ${SS.money(c.total, 2)}. המחירים הם הערכות בלבד.`;
+      $('copy-status').textContent = '';
+      V.openDialog($('export'));
+    }
+  });
+  document.addEventListener('change', (e) => {
+    if (e.target.dataset.brand) setBrand(e.target.dataset.brand, Number(e.target.value));
+  });
+  // <details> state survives re-rendering
+  document.addEventListener('toggle', (e) => {
+    const t = e.target;
+    if (t.dataset && t.dataset.item) t.open ? open.add(t.dataset.item) : open.delete(t.dataset.item);
+    if (t.id === 'pantry-fold') pantryOpen = t.open;
+    if (t.id === 'home-fold') homeOpen = t.open;
+  }, true);
+  $('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(listText()); $('copy-status').textContent = 'הרשימה הועתקה.'; }
+    catch (err) { $('copy-status').textContent = 'ההעתקה לא הצליחה. אפשר לנסות שוב.'; }
+  });
+  window.addEventListener('shelfsense:change', () => V.keepFocus(render));
+  render();
+})();
+</script>
+</body>
+</html>

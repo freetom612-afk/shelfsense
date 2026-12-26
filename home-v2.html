@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShelfSense | אוכלים טוב, קונים בדיוק</title>
+<script src="assets/auth.js"></script>
+<script src="assets/a11y.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/redesign.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="home-v2.html" aria-label="ShelfSense, דף הבית">
+      <svg class="mark" viewBox="600 520 420 340" aria-hidden="true"><image href="assets/screen1.png" width="1600" height="1600"/></svg>
+      <svg class="word" viewBox="245 910 1110 170" aria-hidden="true"><image href="assets/screen1.png" width="1600" height="1600"/></svg>
+    </a>
+    <nav class="nav" aria-label="ניווט ראשי">
+      <a href="home-v2.html" aria-current="page">בית</a>
+      <a href="plan-v2.html">תכנון שבועי</a>
+      <a href="list-v2.html">רשימת קניות</a>
+    </nav>
+    <span id="ss-user-slot"></span>
+  </div>
+</header>
+
+<main id="main">
+  <section class="cover" aria-labelledby="headline">
+    <div class="wrap">
+      <div>
+        <p class="issue" id="issue"></p>
+        <h1 id="headline">אוכלים טוב. <em>קונים בדיוק.</em></h1>
+        <p class="dek">שבוע שלם של ארוחות ורשימת קניות אחת, לפי התקציב שלך.</p>
+        <a class="btn cta" id="plan-cta" href="onboarding.html">מתכננים את השבוע</a>
+      </div>
+      <div class="plates">
+        <div class="plate a"><img src="assets/img/dish-meatballs.jpg" alt="קציצות בקר ברוטב עגבניות על פירה"></div>
+        <div class="plate b"><img src="assets/img/dish-mex.jpg" alt="קערת עוף מקסיקני עם אורז ושעועית שחורה"></div>
+        <div class="plate c"><img src="assets/img/dish-shakshuka.jpg" alt="שקשוקה במחבת"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <h2 class="section-title">על השולחן השבוע</h2>
+    <div class="spread" id="spread"></div>
+
+    <h2 class="section-title">ככה זה עובד</h2>
+    <ol class="steps">
+      <li><b>מספרים לנו</b>מטרה, תקציב, כמה אוכלים ומה לא אוכלים.</li>
+      <li><b>מקבלים שבוע</b>שני בישולים גדולים, ארוחות מהירות, והחלפה של כל מנה שלא מתאימה.</li>
+      <li><b>קונים לפי רשימה</b>כמויות מסודרות לפי מחלקה, סכום משוער ומה שנשאר מהתקציב.</li>
+    </ol>
+
+    <h2 class="section-title">תקציב שבועי לסועד</h2>
+    <span class="demo">מחירי דוגמה</span>
+    <div class="budgets" id="budgets"></div>
+    <p class="note">כל המחירים באתר הם נתוני הדגמה, לא מחירים אמיתיים מהרשתות.</p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>ShelfSense. אתר הדגמה, המחירים להמחשה בלבד.</p>
+    <p><a href="accessibility.html">הצהרת נגישות</a> · <a href="index.html">לגרסה הקודמת</a></p>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/product-art.js"></script>
+<script src="assets/state.js"></script>
+<script src="assets/redesign.js"></script>
+<script>
+(function () {
+  const D = window.ShelfSenseData, SS = window.ShelfSense, V = window.ShelfSenseV2;
+  if (SS.loadProfile().completed) document.getElementById('plan-cta').href = 'plan-v2.html';
+  document.getElementById('issue').textContent = V.weekLabel();
+  const menu = SS.currentMenu();
+  document.getElementById('spread').innerHTML = ['anchor1', 'anchor2', 'quick1'].filter((s) => menu[s]).map((s) => {
+    const d = D.DISHES[menu[s]];
+    return `<article class="story">${V.thumb(d, d.name)}<h3>${V.esc(d.name)}</h3><p>${D.SLOTS[s].label} · ${d.prep} דק׳ · ${d.protein} ג׳ חלבון</p></article>`;
+  }).join('');
+  document.getElementById('budgets').innerHTML = Object.values(SS.TIERS).map((t) => `<div><span>${SS.money(t.budget)}</span>${t.label}</div>`).join('');
+})();
+</script>
+</body>
+</html>

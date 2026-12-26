@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShelfSense | התפריט השבועי</title>
+<script src="assets/auth.js"></script>
+<script src="assets/a11y.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/redesign.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="home-v2.html" aria-label="ShelfSense, דף הבית">
+      <svg class="mark" viewBox="600 520 420 340" aria-hidden="true"><image href="assets/screen1.png" width="1600" height="1600"/></svg>
+      <svg class="word" viewBox="245 910 1110 170" aria-hidden="true"><image href="assets/screen1.png" width="1600" height="1600"/></svg>
+    </a>
+    <nav class="nav" aria-label="ניווט ראשי">
+      <a href="home-v2.html">בית</a>
+      <a href="plan-v2.html" aria-current="page">תכנון שבועי</a>
+      <a href="list-v2.html">רשימת קניות</a>
+    </nav>
+    <span id="ss-user-slot"></span>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <div class="page-head">
+    <div>
+      <p id="week-label"></p>
+      <h1>השבוע שלך</h1>
+    </div>
+    <div data-people-stepper></div>
+  </div>
+  <section class="money-band" id="band" aria-label="סל ותקציב" data-orna-avoid></section>
+  <nav class="days-nav" aria-label="קפיצה ליום"><ul id="days-nav"></ul></nav>
+  <div id="days"></div>
+</main>
+
+<dialog id="swap" aria-labelledby="swap-title">
+  <div class="sheet-head">
+    <div><h2 id="swap-title"></h2><p id="swap-affects"></p></div>
+    <form method="dialog"><button class="btn" aria-label="סגירה">✕</button></form>
+  </div>
+  <div class="sheet-body"><span class="demo">מחירי דוגמה</span><div id="swap-list"></div></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>ShelfSense. אתר הדגמה, המחירים להמחשה בלבד.</p>
+    <p><a href="accessibility.html">הצהרת נגישות</a> · <a href="dashboard.html">לגרסה הקודמת</a></p>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/product-art.js"></script>
+<script src="assets/state.js"></script>
+<script src="assets/redesign.js"></script>
+<script src="assets/orna.js"></script>
+<script>
+(function () {
+  const D = window.ShelfSenseData, SS = window.ShelfSense, V = window.ShelfSenseV2;
+  const DAYS = [
+    { name: 'ראשון', short: 'א׳', lunch: 'anchor1', dinner: 'quick1' },
+    { name: 'שני', short: 'ב׳', lunch: 'anchor1', dinner: 'quick2' },
+    { name: 'שלישי', short: 'ג׳', lunch: 'anchor1', dinner: 'quick1' },
+    { name: 'רביעי', short: 'ד׳', lunch: 'anchor2', dinner: 'quick2' },
+    { name: 'חמישי', short: 'ה׳', lunch: 'anchor2', dinner: 'quick1' },
+    { name: 'שישי', short: 'ו׳', lunch: 'anchor2', dinner: 'quick2' },
+    { name: 'שבת', short: 'ש׳', lunch: null, dinner: 'backup' }
+  ];
+  const today = new Date().getDay();
+  const dlg = document.getElementById('swap');
+  const toast = document.getElementById('toast');
+  let toastTimer;
+
+  // Which days a slot feeds, so a swap never surprises
+  function affects(slot) {
+    const names = DAYS.filter((d) => slot === 'breakfast' || d.lunch === slot || d.dinner === slot).map((d) => d.name);
+    return names.length === 7 ? 'כל ימות השבוע' : names.join(', ');
+  }
+
+  function meal(menu, slot, kind, dayIdx) {
+    if (!slot) return `<div class="meal empty"><b>${kind}</b>אין ארוחה מתוכננת</div>`;
+    const id = menu[slot];
+    if (!id) return `<div class="meal empty"><b>${kind}</b>אין מנה שמתאימה להגדרות. <a href="onboarding.html">לעדכון ההעדפות</a></div>`;
+    const d = D.DISHES[id];
+    return `<article class="meal">${V.thumb(d)}
+      <p class="kind">${kind}${slot === 'backup' ? ' · גיבוי מהמזווה' : ''}</p>
+      <h3>${V.esc(d.name)}</h3>
+      <p class="facts">${d.prep} דק׳ · ${d.kcal} קל׳ · ${d.protein} ג׳ חלבון</p>
+      <div class="acts">
+        <button type="button" class="btn" data-swap="${slot}" data-k="swap-${slot}-${dayIdx}" aria-label="החלפת מנה: ${V.esc(d.name)}">החלפת מנה</button>
+        <a href="recipe.html?dish=${id}&slot=${slot}" aria-label="למתכון: ${V.esc(d.name)}">למתכון</a>
+      </div></article>`;
+  }
+
+  function render() {
+    const menu = SS.currentMenu();
+    const st = V.budgetState();
+    document.getElementById('week-label').textContent = V.weekLabel();
+    document.getElementById('band').innerHTML =
+      `<div class="row"><span>סל משוער <strong>${SS.money(st.cart.total, 2)}</strong></span>
+        <span>${st.left >= 0 ? 'נשאר' : 'חריגה'} <strong>${SS.money(Math.abs(st.left), 2)}</strong> מתוך ${SS.money(st.budget)}</span>
+        <span class="demo">מחירי דוגמה</span><a href="list-v2.html">לרשימת הקניות ←</a></div>${V.shelf(st)}`;
+    document.getElementById('days-nav').innerHTML = DAYS.map((d, i) =>
+      `<li><a href="#day-${i}" class="${i === today ? 'today' : ''}" aria-label="יום ${d.name}${i === today ? ', היום' : ''}">${d.short}</a></li>`).join('');
+    document.getElementById('days').innerHTML = DAYS.map((day, i) => {
+      const cooks = ['anchor1', 'anchor2'].filter((s) => D.SLOTS[s].cookDay === day.name && menu[s]);
+      return `<section class="day" id="day-${i}" aria-labelledby="day-h-${i}">
+        <div><h2 id="day-h-${i}">${day.name}</h2>
+          ${i === today ? '<span class="tag today">היום</span>' : ''}
+          ${cooks.map((s) => `<p class="cook"><b>יום בישול</b><br>${V.esc(D.DISHES[menu[s]].name)}, ${D.SLOTS[s].servings} מנות לסועד</p>`).join('')}
+        </div>
+        <div class="meals">${meal(menu, 'breakfast', 'בוקר', i)}${meal(menu, day.lunch, 'צהריים', i)}${meal(menu, day.dinner, 'ערב', i)}</div>
+      </section>`;
+    }).join('');
+  }
+
+  function openSwap(slot) {
+    const menu = SS.currentMenu();
+    const options = D.swapOptions(slot, SS.loadProfile(), menu[slot], menu, SS.loadCart());
+    document.getElementById('swap-title').textContent = 'החלפת ' + D.SLOTS[slot].label;
+    document.getElementById('swap-affects').textContent = 'ההחלפה משנה את: ' + affects(slot);
+    document.getElementById('swap-list').innerHTML = options.length ? options.map((o) => {
+      const c = o.costDiff;
+      return `<div class="option">${V.thumb(o.dish)}
+        <div><h3>${V.esc(o.dish.name)}</h3><p>${o.dish.prep} דק׳ · ${o.dish.kcal} קל׳ · ${o.dish.protein} ג׳ חלבון</p>
+        <p class="cost ${c > 0 ? 'up' : c < 0 ? 'down' : ''}">${c === 0 ? 'ללא שינוי בסכום הסל' : (c > 0 ? 'עוד ' : 'פחות ') + SS.money(Math.abs(c), 2) + ' בסל'}</p></div>
+        <button type="button" class="btn solid" data-choose="${o.id}" data-slot="${slot}" aria-label="בחירה: ${V.esc(o.dish.name)}">בחירה</button></div>`;
+    }).join('') : '<p class="note">אין כרגע מנה אחרת שמתאימה להגדרות ולתקציב שלך.</p>';
+    V.openDialog(dlg);
+  }
+
+  document.addEventListener('click', (e) => {
+    const swap = e.target.closest('[data-swap]');
+    if (swap) return openSwap(swap.dataset.swap);
+    const choose = e.target.closest('[data-choose]');
+    if (choose) {
+      const before = SS.loadMenu();
+      SS.saveMenu(Object.assign({}, before, { [choose.dataset.slot]: choose.dataset.choose }));
+      dlg.close();
+      toast.innerHTML = `<span>המנה הוחלפה. רשימת הקניות עודכנה.</span><button type="button" class="btn" id="undo">ביטול</button>`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.innerHTML = ''; }, 8000);
+      document.getElementById('undo').onclick = () => { SS.saveMenu(before); toast.innerHTML = ''; };
+    }
+    if (e.target === dlg) dlg.close();
+  });
+  window.addEventListener('shelfsense:change', () => V.keepFocus(render));
+  render();
+})();
+</script>
+</body>
+</html>
