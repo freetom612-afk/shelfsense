@@ -46,6 +46,8 @@ html.ss-hc svg{filter:contrast(1.2) saturate(1.2)}
 body.ss-has-tabbar #ss-a11y-root{bottom:76px}
 body.ss-has-tabbar.ss-has-dock #ss-a11y-root{bottom:148px}
 @media (min-width:768px){#ss-a11y-root{bottom:20px}}
+/* phone: the panel opens above the button, so its height must leave room for the bars under it */
+@media (max-width:767px){body.ss-has-tabbar #ss-a11y-panel{max-height:calc(100vh / var(--ss-z,1) - 152px)}body.ss-has-tabbar.ss-has-dock #ss-a11y-panel{max-height:calc(100vh / var(--ss-z,1) - 224px)}}
 #ss-a11y-btn{width:52px;height:52px;border-radius:9999px;background:#1D4ED8;color:#fff;border:3px solid #fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 22px -6px rgba(15,23,42,.5)}
 #ss-a11y-btn:hover{background:#1E40AF}
 #ss-a11y-panel{position:absolute;bottom:64px;inset-inline-start:0;width:min(320px,calc((100vw - 32px) / var(--ss-z,1)));max-height:min(calc(78vh / var(--ss-z,1)),560px);overflow:auto;background:#fff;color:#0F172A;border:1px solid #CBD5E1;border-radius:16px;box-shadow:0 20px 44px -12px rgba(15,23,42,.35);padding:14px;text-align:right}
