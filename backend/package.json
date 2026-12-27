@@ -1,6 +1,7 @@
 {
   "name": "shelfsense-backend",
   "version": "1.0.0",
+  "description": "ShelfSense API",
   "private": true,
   "scripts": {
     "start": "node server.js",
