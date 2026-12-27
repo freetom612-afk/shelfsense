@@ -865,6 +865,87 @@
    "shuf": 1.06,
    "group": "לחמים"
   },
+  "gf-bread": {
+   "name": "לחם ללא גלוטן",
+   "cat": "fresh",
+   "unit": "g",
+   "pack": 400,
+   "packLabel": "400 ג׳",
+   "brands": [
+    {
+     "name": "מותג פרטי רמי לוי",
+     "price": 19.9,
+     "privateLabel": true
+    },
+    {
+     "name": "שר",
+     "price": 26.9,
+     "privateLabel": false
+    }
+   ],
+   "shuf": 1.06,
+   "group": "לחמים"
+  },
+  "gf-pasta": {
+   "name": "פסטה ללא גלוטן",
+   "cat": "pantry",
+   "unit": "g",
+   "pack": 500,
+   "packLabel": "500 ג׳",
+   "brands": [
+    {
+     "name": "מותג פרטי רמי לוי",
+     "price": 9.9,
+     "privateLabel": true
+    },
+    {
+     "name": "ברילה ללא גלוטן",
+     "price": 14.9,
+     "privateLabel": false
+    }
+   ],
+   "shuf": 1.06
+  },
+  "tamari": {
+   "name": "רוטב טמארי ללא גלוטן (סויה)",
+   "cat": "pantry",
+   "unit": "ml",
+   "pack": 250,
+   "packLabel": "250 מ״ל",
+   "brands": [
+    {
+     "name": "מותג פרטי רמי לוי",
+     "price": 14.9,
+     "privateLabel": true
+    },
+    {
+     "name": "קיקומן טמארי",
+     "price": 19.9,
+     "privateLabel": false
+    }
+   ],
+   "shuf": 1.06
+  },
+  "soy-flakes": {
+   "name": "חלבון סויה טחון יבש",
+   "cat": "pantry",
+   "unit": "g",
+   "pack": 300,
+   "packLabel": "300 ג׳",
+   "brands": [
+    {
+     "name": "מותג פרטי רמי לוי",
+     "price": 9.9,
+     "privateLabel": true
+    },
+    {
+     "name": "תבואות",
+     "price": 13.9,
+     "privateLabel": false
+    }
+   ],
+   "shuf": 1.06
+  },
   "olive-oil": {
    "name": "שמן זית כתית מעולה",
    "cat": "pantry",
@@ -1429,6 +1510,9 @@
      "garlic",
      0.25
     ]
+   ],
+   "core": [
+    "chicken-breast"
    ]
   },
   "turkey-shawarma": {
@@ -1483,6 +1567,9 @@
      "spices",
      0
     ]
+   ],
+   "core": [
+    "turkey"
    ]
   },
   "teriyaki-chicken": {
@@ -1530,6 +1617,10 @@
      "sesame",
      3
     ]
+   ],
+   "core": [
+    "chicken-breast",
+    "teriyaki"
    ]
   },
   "thighs-sweetpot": {
@@ -1584,6 +1675,10 @@
      "lemons",
      0.25
     ]
+   ],
+   "core": [
+    "chicken-thighs",
+    "silan"
    ]
   },
   "frozen-fish": {
@@ -1637,6 +1732,9 @@
      "lemons",
      0.25
     ]
+   ],
+   "core": [
+    "frozen-fish"
    ]
   },
   "salmon-quinoa": {
@@ -1682,6 +1780,9 @@
      "herbs",
      0.25
     ]
+   ],
+   "core": [
+    "salmon"
    ]
   },
   "tofu-teriyaki": {
@@ -1726,6 +1827,10 @@
      "teriyaki",
      20
     ]
+   ],
+   "core": [
+    "tofu",
+    "teriyaki"
    ]
   },
   "lentil-tofu": {
@@ -1768,6 +1873,10 @@
      "soy-sauce",
      10
     ]
+   ],
+   "core": [
+    "lentils",
+    "tofu"
    ]
   },
   "beef-meatballs": {
@@ -1822,6 +1931,10 @@
      "herbs",
      0.25
     ]
+   ],
+   "core": [
+    "ground-beef",
+    "crushed-tomatoes"
    ]
   },
   "chicken-ptitim": {
@@ -1872,6 +1985,10 @@
      "herbs",
      0.25
     ]
+   ],
+   "core": [
+    "chicken-breast",
+    "crushed-tomatoes"
    ]
   },
   "beef-stirfry": {
@@ -1919,6 +2036,9 @@
      "soy-sauce",
      15
     ]
+   ],
+   "core": [
+    "beef-strips"
    ]
   },
   "beef-mushroom": {
@@ -1965,6 +2085,10 @@
      "olive-oil",
      10
     ]
+   ],
+   "core": [
+    "beef-strips",
+    "mushrooms"
    ]
   },
   "entrecote": {
@@ -2009,6 +2133,9 @@
      "herbs",
      0.25
     ]
+   ],
+   "core": [
+    "entrecote"
    ]
   },
   "lentil-chili": {
@@ -2065,6 +2192,11 @@
      "spices",
      0
     ]
+   ],
+   "core": [
+    "lentils",
+    "tofu",
+    "crushed-tomatoes"
    ]
   },
   "shakshuka": {
@@ -2116,6 +2248,10 @@
      "olive-oil",
      5
     ]
+   ],
+   "core": [
+    "eggs",
+    "tomatoes"
    ]
   },
   "tuna-salad": {
@@ -2167,6 +2303,10 @@
      "olive-oil",
      10
     ]
+   ],
+   "core": [
+    "tuna",
+    "eggs"
    ]
   },
   "tofu-shakshuka": {
@@ -2217,6 +2357,10 @@
      "spices",
      0
     ]
+   ],
+   "core": [
+    "tofu",
+    "tomatoes"
    ]
   },
   "chicken-tortilla": {
@@ -2263,6 +2407,10 @@
      "tomatoes",
      60
     ]
+   ],
+   "core": [
+    "chicken-breast",
+    "tortillas"
    ]
   },
   "tuna-tortilla": {
@@ -2310,6 +2458,10 @@
      "tahini",
      15
     ]
+   ],
+   "core": [
+    "tuna",
+    "tortillas"
    ]
   },
   "tofu-wrap": {
@@ -2357,6 +2509,10 @@
      "soy-sauce",
      10
     ]
+   ],
+   "core": [
+    "tofu",
+    "tortillas"
    ]
   },
   "lentil-tahini-bowl": {
@@ -2404,6 +2560,10 @@
      "tahini",
      15
     ]
+   ],
+   "core": [
+    "lentils",
+    "tofu"
    ]
   },
   "chicken-rice-bowl": {
@@ -2446,6 +2606,9 @@
      "tomatoes",
      100
     ]
+   ],
+   "core": [
+    "chicken-breast"
    ]
   },
   "oats-yogurt": {
@@ -2485,6 +2648,10 @@
      "banana",
      120
     ]
+   ],
+   "core": [
+    "oats",
+    "greek-yogurt"
    ]
   },
   "cottage-toast": {
@@ -2527,6 +2694,11 @@
      "cucumbers",
      100
     ]
+   ],
+   "core": [
+    "cottage",
+    "eggs",
+    "bread"
    ]
   },
   "oats-pb": {
@@ -2570,6 +2742,11 @@
      "banana",
      100
     ]
+   ],
+   "core": [
+    "oats",
+    "soy-milk",
+    "peanut-butter"
    ]
   },
   "eggs-potato": {
@@ -2612,6 +2789,9 @@
      "tomatoes",
      100
     ]
+   ],
+   "core": [
+    "eggs"
    ]
   },
   "noodles-tuna": {
@@ -2655,6 +2835,9 @@
      "teriyaki",
      20
     ]
+   ],
+   "core": [
+    "tuna"
    ]
   },
   "lentil-noodles": {
@@ -2697,6 +2880,9 @@
      "soy-sauce",
      15
     ]
+   ],
+   "core": [
+    "lentils"
    ]
   },
   "tuna-rice": {
@@ -2741,6 +2927,9 @@
      "crushed-tomatoes",
      100
     ]
+   ],
+   "core": [
+    "tuna"
    ]
   },
   "lemon-chicken-tray": {
@@ -2808,6 +2997,9 @@
      "garlic",
      0.25
     ]
+   ],
+   "core": [
+    "chicken-breast"
    ]
   },
   "herb-salmon": {
@@ -2860,6 +3052,9 @@
      "spices",
      0
     ]
+   ],
+   "core": [
+    "salmon"
    ]
   },
   "turkey-meatballs": {
@@ -2921,6 +3116,10 @@
      "spices",
      0
     ]
+   ],
+   "core": [
+    "ground-turkey",
+    "crushed-tomatoes"
    ]
   },
   "stuffed-peppers": {
@@ -2981,6 +3180,10 @@
      "spices",
      0
     ]
+   ],
+   "core": [
+    "ground-beef",
+    "peppers"
    ]
   },
   "lentil-pumpkin-soup": {
@@ -3043,6 +3246,11 @@
      "spices",
      0
     ]
+   ],
+   "core": [
+    "red-lentils",
+    "tofu",
+    "pumpkin"
    ]
   },
   "green-shakshuka": {
@@ -3106,6 +3314,10 @@
      "spices",
      0
     ]
+   ],
+   "core": [
+    "eggs",
+    "spinach"
    ]
   },
   "baked-tilapia": {
@@ -3168,6 +3380,9 @@
      "spices",
      0
     ]
+   ],
+   "core": [
+    "tilapia"
    ]
   },
   "tuna-chickpea-salad": {
@@ -3229,6 +3444,9 @@
      "spices",
      0
     ]
+   ],
+   "core": [
+    "tuna"
    ]
   },
   "tofu-broccoli-stirfry": {
@@ -3291,6 +3509,10 @@
      "spices",
      0
     ]
+   ],
+   "core": [
+    "tofu",
+    "broccoli"
    ]
   },
   "quinoa-egg-bowl": {
@@ -3348,6 +3570,10 @@
      "spices",
      0
     ]
+   ],
+   "core": [
+    "eggs",
+    "cottage"
    ]
   },
   "tahini-chicken-quinoa": {
@@ -3430,6 +3656,9 @@
      "מחלקים לקופסאות: קינואה, קישואים ועוף, והרוטב בצד.",
      0
     ]
+   ],
+   "core": [
+    "chicken-breast"
    ]
   },
   "stuffed-sweet-potato": {
@@ -3508,6 +3737,10 @@
      "פותחים את הבטטות לאורכן וממלאים בתערובת. אפשר לחמם שוב לפני האכילה.",
      0
     ]
+   ],
+   "core": [
+    "turkey",
+    "sweet-potato"
    ]
   },
   "beef-potato-skillet": {
@@ -3582,6 +3815,9 @@
      "מחלקים לקופסאות. בעת ההגשה מוסיפים ביצה מטוגנת או קשה.",
      0
     ]
+   ],
+   "core": [
+    "ground-beef"
    ]
   },
   "lentil-chicken-feta-salad": {
@@ -3671,6 +3907,10 @@
      "מתבלים בשמן זית, מיץ לימון ומלח, ומפזרים מעל פטה מפוררת ועוף.",
      0
     ]
+   ],
+   "core": [
+    "chicken-breast",
+    "lentils"
    ]
   },
   "salmon-bulgur": {
@@ -3736,6 +3976,9 @@
      "מרכיבים לקופסאות: בורגול, ברוקולי וסלמון. מגישים עם פלח לימון.",
      0
     ]
+   ],
+   "core": [
+    "salmon"
    ]
   },
   "feta-spinach-omelet": {
@@ -3802,6 +4045,10 @@
      "מגישים עם פרוסת לחם.",
      0
     ]
+   ],
+   "core": [
+    "eggs",
+    "spinach"
    ]
   },
   "tofu-veggie-wrap": {
@@ -3867,6 +4114,10 @@
      "ממלאים בטורטייה, גוללים ומחממים במחבת עד להזהבה.",
      2
     ]
+   ],
+   "core": [
+    "tofu",
+    "tortillas"
    ]
   },
   "chicken-veggie-wrap": {
@@ -3929,6 +4180,10 @@
      "פורסים מלפפון ועגבנייה, ממלאים את הטורטיות יחד עם העוף והרוטב וגוללים.",
      0
     ]
+   ],
+   "core": [
+    "chicken-breast",
+    "tortillas"
    ]
   },
   "tuna-avocado-toast": {
@@ -3987,6 +4242,11 @@
      "מניחים מעל טונה מסוננת ופרוסות עגבנייה ומתבלים בפלפל שחור.",
      0
     ]
+   ],
+   "core": [
+    "tuna",
+    "bread",
+    "avocado"
    ]
   },
   "oat-egg-pancakes": {
@@ -4040,6 +4300,10 @@
      "מגישים עם יוגורט חלבון.",
      0
     ]
+   ],
+   "core": [
+    "oats",
+    "eggs"
    ]
   },
   "egg-cottage-toast": {
@@ -4098,6 +4362,11 @@
      "מניחים מעל פרוסות עגבנייה וביצה קשה פרוסה, ומתבלים במלח ופלפל.",
      0
     ]
+   ],
+   "core": [
+    "eggs",
+    "cottage",
+    "bread"
    ]
   },
   "tuna-chickpea-ptitim": {
@@ -4165,6 +4434,309 @@
      "מוסיפים טונה מסוננת, חומוס וזיתים, ומערבבים עם הפתיתים.",
      3
     ]
+   ],
+   "core": [
+    "tuna"
+   ]
+  },
+  "palak-tofu": {
+   "dairy": false,
+   "gluten": false,
+   "tags": [
+    "טופו",
+    "תרד",
+    "אורז",
+    "ג׳ינג׳ר"
+   ],
+   "img": "",
+   "type": "anchor",
+   "name": "פאלאק טופו הודי עם אורז מלא",
+   "desc": "קוביות טופו צרובות ברוטב תרד, עגבניות, ג׳ינג׳ר ושום בתיבול כורכום וכמון, לצד אורז מלא.",
+   "kcal": 631,
+   "protein": 57,
+   "carbs": 57,
+   "fat": 26,
+   "prep": 35,
+   "tiers": [
+    "saver",
+    "balanced",
+    "free"
+   ],
+   "diet": "vegan",
+   "icon": "rice_bowl",
+   "ing": [
+    [
+     "tofu",
+     270
+    ],
+    [
+     "rice-brown",
+     40
+    ],
+    [
+     "spinach",
+     150
+    ],
+    [
+     "crushed-tomatoes",
+     80
+    ],
+    [
+     "onion",
+     40
+    ],
+    [
+     "ginger",
+     5
+    ],
+    [
+     "garlic",
+     0.25
+    ],
+    [
+     "spices",
+     0
+    ]
+   ],
+   "steps": [
+    [
+     "שוטפים את האורז ומבשלים במים מומלחים עד שהוא רך.",
+     30
+    ],
+    [
+     "חותכים את הטופו לקוביות, מייבשים בנייר וצורבים במחבת עד להזהבה מכל הצדדים.",
+     8
+    ],
+    [
+     "בסיר מאדים בצל, שום וג׳ינג׳ר קצוצים עם כף מים, ומוסיפים כורכום וכמון.",
+     4
+    ],
+    [
+     "מוסיפים עגבניות מרוסקות ותרד, ומבשלים עד שהתרד מצטמק. אפשר לטחון חלק מהרוטב.",
+     6
+    ],
+    [
+     "מוסיפים את הטופו לרוטב, ומחלקים לקופסאות עם האורז.",
+     0
+    ]
+   ],
+   "core": [
+    "tofu",
+    "spinach"
+   ]
+  },
+  "turkish-lentil-soup": {
+   "dairy": false,
+   "gluten": false,
+   "tags": [
+    "עדשים",
+    "תרד",
+    "גזר",
+    "לימון"
+   ],
+   "img": "",
+   "type": "quick",
+   "name": "מרק עדשים טורקי עם תרד ולימון",
+   "desc": "מרק עדשים כתומות מהיר עם גזר, בצל ותרד, בתיבול כמון ופפריקה וסחיטת לימון.",
+   "kcal": 447,
+   "protein": 29,
+   "carbs": 78,
+   "fat": 5,
+   "prep": 15,
+   "tiers": [
+    "saver",
+    "balanced",
+    "free"
+   ],
+   "diet": "vegan",
+   "icon": "soup_kitchen",
+   "ing": [
+    [
+     "red-lentils",
+     100
+    ],
+    [
+     "spinach",
+     150
+    ],
+    [
+     "carrots",
+     40
+    ],
+    [
+     "onion",
+     40
+    ],
+    [
+     "olive-oil",
+     2
+    ],
+    [
+     "lemons",
+     0.25
+    ],
+    [
+     "spices",
+     0
+    ]
+   ],
+   "steps": [
+    [
+     "מטגנים בצל וגזר קצוצים דק בשמן, ומוסיפים כמון ופפריקה.",
+     3
+    ],
+    [
+     "מוסיפים עדשים שטופות ומים (פי 3 מהעדשים), ומבשלים עד שהעדשים מתפרקות.",
+     12
+    ],
+    [
+     "מוסיפים תרד וממשיכים לבשל עד שהוא מצטמק.",
+     2
+    ],
+    [
+     "סוחטים לימון, מתקנים מלח ומגישים.",
+     0
+    ]
+   ],
+   "core": [
+    "red-lentils"
+   ]
+  },
+  "mexican-tofu-scramble": {
+   "dairy": false,
+   "gluten": false,
+   "tags": [
+    "טופו",
+    "שעועית"
+   ],
+   "img": "",
+   "type": "breakfast",
+   "name": "מקושקשת טופו מקסיקנית עם שעועית שחורה",
+   "desc": "טופו מפורר בכורכום ופפריקה עם שעועית שחורה, פלפל ועגבנייה, ופרוסות אבוקדו.",
+   "kcal": 385,
+   "protein": 30,
+   "carbs": 32,
+   "fat": 19,
+   "prep": 10,
+   "tiers": [
+    "saver",
+    "balanced",
+    "free"
+   ],
+   "diet": "vegan",
+   "icon": "egg_alt",
+   "ing": [
+    [
+     "tofu",
+     125
+    ],
+    [
+     "black-beans",
+     100
+    ],
+    [
+     "peppers",
+     75
+    ],
+    [
+     "tomatoes",
+     80
+    ],
+    [
+     "avocado",
+     0.25
+    ],
+    [
+     "spices",
+     0
+    ]
+   ],
+   "steps": [
+    [
+     "מפוררים את הטופו למחבת חמה ומתבלים בכורכום, כמון, פפריקה ומלח.",
+     4
+    ],
+    [
+     "מוסיפים פלפל ועגבנייה קצוצים ושעועית מסוננת, ומקפיצים.",
+     4
+    ],
+    [
+     "מגישים עם פרוסות אבוקדו.",
+     0
+    ]
+   ],
+   "core": [
+    "tofu",
+    "black-beans"
+   ]
+  },
+  "soy-bolognese": {
+   "dairy": false,
+   "gluten": false,
+   "tags": [
+    "סויה",
+    "עגבניות",
+    "אפונה"
+   ],
+   "img": "",
+   "type": "backup",
+   "name": "פסטה בולונז טבעונית ללא גלוטן",
+   "desc": "חלבון סויה טחון ברוטב עגבניות איטלקי עם אפונה, על פסטה ללא גלוטן. הכול מהמזווה.",
+   "kcal": 515,
+   "protein": 37,
+   "carbs": 93,
+   "fat": 3,
+   "prep": 15,
+   "tiers": [
+    "saver",
+    "balanced",
+    "free"
+   ],
+   "diet": "vegan",
+   "icon": "dinner_dining",
+   "ing": [
+    [
+     "soy-flakes",
+     48
+    ],
+    [
+     "gf-pasta",
+     65
+    ],
+    [
+     "crushed-tomatoes",
+     200
+    ],
+    [
+     "frozen-peas",
+     80
+    ],
+    [
+     "spices",
+     0
+    ]
+   ],
+   "steps": [
+    [
+     "משרים את חלבון הסויה במים רותחים (פי 2), ומסננים.",
+     5
+    ],
+    [
+     "מבשלים את הפסטה במים מומלחים לפי הוראות האריזה.",
+     10
+    ],
+    [
+     "מחממים עגבניות מרוסקות עם אורגנו ומלח, מוסיפים את הסויה והאפונה ומבשלים.",
+     8
+    ],
+    [
+     "מגישים את הרוטב על הפסטה.",
+     0
+    ]
+   ],
+   "core": [
+    "soy-flakes",
+    "crushed-tomatoes"
    ]
   }
  }
