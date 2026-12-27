@@ -1034,7 +1034,9 @@
             .cta-banner { padding: 40px 20px; }
             .cta-banner h2 { font-size: 2rem; }
         }
-        @media (min-width:768px){main .container{padding-inline:80px}}
+        @media (min-width:768px){main .container,footer .container{padding-inline:80px}}
+    /* Phone with enlarged text: room to scroll the last lines above the floating buttons */
+    @media (max-width:767px){html:is(.ss-s1,.ss-s2,.ss-s3) body.ss-has-tabbar{padding-bottom:150px}html:is(.ss-s1,.ss-s2,.ss-s3) body:not(.ss-has-tabbar){padding-bottom:90px}}
     </style>
 </head>
 <body>

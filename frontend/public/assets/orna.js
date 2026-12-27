@@ -2248,7 +2248,8 @@
     };
     const check = () => {
       queued = false;
-      const amounts = amountRects();
+      // docked inside the bottom bar: it covers nothing, so it never steps aside
+      const amounts = getComputedStyle(wrap).getPropertyValue('--orna-docked') ? [] : amountRects();
       Array.from(wrap.children).forEach((part) => {
         const a = part.getBoundingClientRect();
         part.classList.toggle('orna-covering', a.width > 0 && amounts.some((b) =>
