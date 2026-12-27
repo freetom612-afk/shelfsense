@@ -1814,7 +1814,7 @@
 
       #orna-panel {
         position: fixed; left: 20px; bottom: 20px; z-index: 9990; isolation: isolate;
-        width: 420px; max-width: calc(100vw - 24px); height: 630px; max-height: calc(100dvh - 36px);
+        width: 420px; max-width: calc(100vw - 24px); height: 630px; max-height: calc(100dvh / var(--ss-z, 1) - 36px);
         background: var(--orna-bg); color: var(--orna-text); border: 1px solid var(--orna-border); border-radius: 20px;
         box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.25);
         display: flex; flex-direction: column; overflow: hidden;
@@ -1824,7 +1824,7 @@
       @media (max-width: 767px) {
         #orna-panel {
           left: 0; right: 0; bottom: 0; width: 100%; max-width: 100%;
-          height: 88dvh; max-height: 88dvh; border-radius: 20px 20px 0 0; border-bottom: none;
+          height: calc(88dvh / var(--ss-z, 1)); max-height: calc(88dvh / var(--ss-z, 1)); border-radius: 20px 20px 0 0; border-bottom: none;
         }
       }
       @keyframes ornaPop {

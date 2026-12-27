@@ -20,6 +20,9 @@ main .lg\:col-span-8{container-type:inline-size}
   article[data-product] label,article[data-product] select{min-width:0;max-width:100%}
 }
 [data-orna-avoid]{flex-wrap:wrap}
+/* enlarged text: the title column must stay wide enough for the diners stepper, so the total card wraps below instead of being covered */
+div:has(>div>div>[data-people-stepper]){flex-wrap:wrap}
+div:has(>div>[data-people-stepper]){min-width:min(100%,180px)}
 @media (min-width:768px){main{padding-inline:80px!important}}
 /* Phone with enlarged text: the accessibility and Orna buttons sit inside the bottom bar, beside the list button, not over text */
 @media (max-width:767px){
@@ -392,7 +395,7 @@ html:is(.ss-s1,.ss-s2,.ss-s3) body.ss-orna-right.ss-has-tabbar.ss-has-dock #orna
       overlay.setAttribute('aria-modal', 'true');
       overlay.setAttribute('aria-labelledby', 'export-dlg-title');
       overlay.innerHTML = `
-        <div class="bg-surface-container-lowest rounded-2xl max-w-md w-full p-6 text-center shadow-2xl" style="font-variant-numeric: tabular-nums;">
+        <div class="bg-surface-container-lowest rounded-2xl max-w-md w-full p-6 text-center shadow-2xl overflow-y-auto" style="max-height:calc(100dvh / var(--ss-z,1) - 32px);font-variant-numeric: tabular-nums;">
           <div class="w-16 h-16 bg-secondary/10 text-secondary rounded-full flex items-center justify-center mx-auto mb-4"><span class="material-symbols-outlined text-[36px]" aria-hidden="true">info</span></div>
           <h3 id="export-dlg-title" class="font-headline-md text-headline-md text-on-surface mb-2">לא נשלח דבר לחנות ולא בוצעה הזמנה</h3>
           <p class="font-body-md text-body-md text-on-surface-variant mb-4 leading-relaxed">
