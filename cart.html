@@ -286,6 +286,17 @@
       const menu = SS.currentMenu();
       CART = D.buildCart(profile, menu, SS.loadCart());
 
+      // Swaps and omissions applied to this week's dishes
+      let box = document.getElementById('cart-changes');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'cart-changes';
+        box.className = 'mb-space-md p-space-md rounded-xl bg-tertiary-fixed text-on-surface font-body-md text-body-md';
+        box.setAttribute('role', 'note');
+        document.getElementById('fresh-list').before(box);
+      }
+      box.hidden = !CART.changes.length;
+      box.innerHTML = `<strong>התאמנו מנות להעדפות שלך</strong><ul class="mt-space-xs flex flex-col gap-1">${CART.changes.map(c => `<li>${esc(c.name)}: ${esc(c.text)}</li>`).join('')}</ul>${CART.changes.some(c => c.swaps.some(x => x.why === 'gluten')) ? '<p class="mt-space-xs font-label-md text-label-md">בתחליפים ללא גלוטן ודאו את הסימון על האריזה.</p>' : ''}`;
       // Fresh items grouped by department
       const groups = {};
       CART.fresh.forEach(l => { (groups[l.product.group] = groups[l.product.group] || []).push(l); });
@@ -318,7 +329,7 @@
 
       // Weekly macro integrity
       let protein = 0, meals = 0;
-      Object.entries(menu).forEach(([slot, id]) => { if (!id) return; protein += D.DISHES[id].protein * D.SLOTS[slot].servings; meals += D.SLOTS[slot].servings; });
+      Object.entries(menu).forEach(([slot, id]) => { if (!id) return; protein += D.dishFor(id, profile).protein * D.SLOTS[slot].servings; meals += D.SLOTS[slot].servings; });
       document.getElementById('stat-week-protein').textContent = SS.num(protein) + ' ג׳';
       document.getElementById('stat-week-meals').textContent = meals;
       document.getElementById('stat-meal-price').textContent = meals ? SS.money(CART.total / meals, 2) : '—';
@@ -329,7 +340,11 @@
     // Local-only export. NOTHING is sent to a store and no order is placed (Alpha: no store integration yet).
     // It builds a plain-text shopping list the user can copy; prices are prototype estimates, not live chain prices.
     function cartListText() {
-      const lines = CART.inCart.map(l => `• ${l.product.name} — ${l.brand.name}, ${l.packs} × ${l.product.packLabel} (≈ ${SS.money(l.total, 2)})`);
+      const lines = CART.inCart.map(l => {
+        const from = l.uses.map(u => u.replaces).filter((v, i, a) => v && a.indexOf(v) === i).map(v => D.PRODUCTS[v].name);
+        return `• ${l.product.name} — ${l.brand.name}, ${l.packs} × ${l.product.packLabel} (≈ ${SS.money(l.total, 2)})${from.length ? ' [תחליף ל' + from.join(', ') + ']' : ''}`;
+      });
+      if (CART.changes.length) lines.push('', 'התאמות במנות:', ...CART.changes.map(c => `• ${c.name}: ${c.text}`));
       return `רשימת קניות ShelfSense (הערכה, לא הזמנה)\n` + lines.join('\n') + `\nסה״כ משוער: ${SS.money(CART.total, 2)} — מחירי הדגמה, לא מחירי ${CART.store}.`;
     }
 

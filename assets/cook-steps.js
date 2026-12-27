@@ -27,7 +27,18 @@
     { title: 'הרכבה וחלוקה לקופסאות', body: 'מחלקים בצורה שווה ל-3 קופסאות זכוכית אטומות הרמטית: מצע אורז, רצועות עוף צרובות, ותערובת שעועית וירקות.', min: 0, kind: 'pack', tip: 'מניחים לתערובת להתקרר מעט לפני סגירת המכסים. שומרים במקרר ומומלץ לאכול תוך 3–4 ימים.' }
   ];
 
+  // Steps adapted to the current profile: a first "what changed" step, and grain wording when bulgur is swapped.
   function stepsFor(dishId) {
+    const D = window.ShelfSenseData, S = window.ShelfSense;
+    const d = D && S ? D.dishFor(dishId, S.loadProfile()) : null;
+    const base = baseStepsFor(dishId);
+    if (!d || !d.changes.length || !base.length) return base;
+    const bodies = D.adaptSteps(base.map((s) => [s.body, s.min]), d);
+    const note = { title: 'לפני שמתחילים', body: bodies[0][0], min: 0, kind: 'prep', tip: '' };
+    return [note].concat(base.map((s, i) => Object.assign({}, s, { body: bodies[i + 1][0], min: bodies[i + 1][1] })));
+  }
+
+  function baseStepsFor(dishId) {
     if (dishId === FLAGSHIP) return FLAGSHIP_STEPS.map((s) => Object.assign({}, s));
 
     const lib = (window.ShelfSenseRecipes || []).find((r) => r.id === dishId);
@@ -41,11 +52,12 @@
     }
 
     const D = window.ShelfSenseData;
-    const d = D && D.DISHES[dishId];
+    const S = window.ShelfSense;
+    const d = D && (S ? D.dishFor(dishId, S.loadProfile()) : D.DISHES[dishId]);
     if (!d) return [];
     if (d.steps && d.steps.length) {
       const used = {};
-      return d.steps.map(([text, min]) => {
+      return D.DISHES[dishId].steps.map(([text, min]) => {
         const kind = classify(text);
         used[kind] = (used[kind] || 0) + 1;
         return { title: KIND_LABEL[kind] + (used[kind] > 1 ? ' ' + used[kind] : ''), body: text, min: min || 0, kind, tip: '' };
