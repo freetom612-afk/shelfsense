@@ -1,13 +1,11 @@
-/* ShelfSense — Neon Managed Better Auth + Neon Data API client (window.ShelfSenseNeon).
+/* ShelfSense — Neon Managed Better Auth + ShelfSense backend client (window.ShelfSenseNeon).
  *
  * Public endpoints ONLY (no database password, no secret keys, no connection string).
- * User isolation is enforced in PostgreSQL via JWT verification and Row-Level Security (RLS).
+ * The backend verifies the Neon Auth JWT and reads/writes only that user's rows.
+ * Endpoints come from assets/config.js (different per environment).
  */
 (function () {
-  const CONFIG = {
-    authUrl: 'https://ep-damp-recipe-bhn3i4mz.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth',
-    dataApiUrl: 'https://ep-damp-recipe-bhn3i4mz.apirest.c-10.eu-central-1.aws.neon.tech/neondb/rest/v1'
-  };
+  const CONFIG = window.SHELFSENSE_CONFIG || { apiUrl: '', authUrl: '' };
 
   const SESSION_KEY = 'shelfsense_session';
   const normEmail = (e) => String(e || '').trim().toLowerCase();
@@ -241,8 +239,7 @@
         Authorization: 'Bearer ' + token,
         'Content-Type': 'application/json'
       };
-      if (options.prefer) headers.Prefer = options.prefer;
-      return fetch(CONFIG.dataApiUrl + path, {
+      return fetch(CONFIG.apiUrl + path, {
         method: options.method || 'GET',
         headers,
         body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
@@ -344,17 +341,11 @@
   async function loadAllUserData() {
     emitSync('syncing');
     try {
-      const [profiles, menus, carts, ornas] = await Promise.all([
-        rest('/user_profiles?select=*&limit=1'),
-        rest('/weekly_menus?select=*&limit=1'),
-        rest('/shopping_carts?select=*&limit=1'),
-        rest('/orna_state?select=*&limit=1')
-      ]);
-
-      const profileRow = Array.isArray(profiles) ? profiles[0] : null;
-      const menuRow = Array.isArray(menus) ? menus[0] : null;
-      const cartRow = Array.isArray(carts) ? carts[0] : null;
-      const ornaRow = Array.isArray(ornas) ? ornas[0] : null;
+      const rows = (await rest('/api/me')) || {};
+      const profileRow = rows.profile;
+      const menuRow = rows.menu;
+      const cartRow = rows.cart;
+      const ornaRow = rows.orna;
 
       const chat = ornaRow && ornaRow.chat_state && Object.keys(ornaRow.chat_state).length > 0
         ? ornaRow.chat_state
@@ -401,14 +392,13 @@
     if (!s || !s.id || s.provider !== 'neon') return null;
     emitSync('saving');
     try {
-      const rows = await rest('/user_profiles?on_conflict=user_id', {
-        method: 'POST',
-        prefer: 'resolution=merge-duplicates,return=representation',
+      const row = await rest('/api/me/profile', {
+        method: 'PUT',
         body: toProfileRow(s.id, profile),
         keepalive: !!(opts && opts.keepalive)
       });
       emitSync('synced');
-      return Array.isArray(rows) ? rows[0] : rows;
+      return row;
     } catch (err) {
       emitSync('error', err && (err.code || err.message));
       throw err;
@@ -420,14 +410,13 @@
     if (!s || !s.id || s.provider !== 'neon') return null;
     emitSync('saving');
     try {
-      const rows = await rest('/weekly_menus?on_conflict=user_id', {
-        method: 'POST',
-        prefer: 'resolution=merge-duplicates,return=representation',
+      const row = await rest('/api/me/menu', {
+        method: 'PUT',
         body: { user_id: s.id, overrides: overrides && typeof overrides === 'object' ? overrides : {} },
         keepalive: !!(opts && opts.keepalive)
       });
       emitSync('synced');
-      return Array.isArray(rows) ? rows[0] : rows;
+      return row;
     } catch (err) {
       emitSync('error', err && (err.code || err.message));
       throw err;
@@ -440,9 +429,8 @@
     const c = cart || {};
     emitSync('saving');
     try {
-      const rows = await rest('/shopping_carts?on_conflict=user_id', {
-        method: 'POST',
-        prefer: 'resolution=merge-duplicates,return=representation',
+      const row = await rest('/api/me/cart', {
+        method: 'PUT',
         body: {
           user_id: s.id,
           store: String(c.store || 'רמי לוי'),
@@ -454,7 +442,7 @@
         keepalive: !!(opts && opts.keepalive)
       });
       emitSync('synced');
-      return Array.isArray(rows) ? rows[0] : rows;
+      return row;
     } catch (err) {
       emitSync('error', err && (err.code || err.message));
       throw err;
@@ -474,9 +462,8 @@
       if (Object.keys(meta).length > 0) a11yPayload.__ss_meta = meta;
     }
     try {
-      const rows = await rest('/orna_state?on_conflict=user_id', {
-        method: 'POST',
-        prefer: 'resolution=merge-duplicates,return=representation',
+      const row = await rest('/api/me/orna', {
+        method: 'PUT',
         body: {
           user_id: s.id,
           chat_state: chatState && typeof chatState === 'object' ? chatState : {},
@@ -485,7 +472,7 @@
         keepalive: !!(opts && opts.keepalive)
       });
       emitSync('synced');
-      return Array.isArray(rows) ? rows[0] : rows;
+      return row;
     } catch (err) {
       emitSync('error', err && (err.code || err.message));
       throw err;

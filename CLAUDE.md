@@ -20,6 +20,13 @@
 - **גבולות Alpha:** אין סליקה פנימית ואין הזמנה מקצה לקצה — רק הזרקת מק"טים לעגלת הרשת (Deep Link / Webview); המשתמש משלם באתר הרשת. **ההזרקה עצמה עדיין לא ממומשת** (אין חיבור לרשתות).
 - **מאגר MVP:** 60–80 מתכונים מתויגים (תקציב, מאקרו, זמן הכנה, מיפוי למק"טים). **כרגע:** 51 מנות ב-`DISHES` (24 עוגן, 16 מהירות, 7 בוקר, 4 גיבוי) ו-65 מוצרים.
 
+## מבנה וסביבות (frontend / backend)
+- `frontend/` — האתר הסטטי ב-`frontend/public/` ושרת קטן `frontend/server.js` (בענן מייצר את `assets/config.js` ואת `assets/catalog.js` לפי הסביבה). **כל נתיבי `*.html` ו-`assets/` בהמשך הקובץ יחסיים ל-`frontend/public/`.**
+- `backend/` — API ב-Express: מאמת את אסימון Neon Auth ושומר את נתוני המשתמש ב-Postgres; `/api/catalog` מגיש מוצרים ומנות ממסד הנתונים; `/health`. בדיקות: `npm test` בתוך `backend/`.
+- מסד הנתונים: Neon, פרויקט `shelfsense` (`square-term-39420977`), ענף `main` ל-production וענף `dev` ל-dev. הסכמה ב-`backend/db/`; `npm run migrate` רץ לפני כל פריסה.
+- אחרי שינוי מוצרים או מנות ב-`data.js`: `node scripts/export-catalog.js` (מעדכן את `backend/db/catalog.json`).
+- פריסה: Railway, סביבות `production` (ענף `main`) ו-`dev` (ענף `dev`), בכל אחת שירותים `frontend` ו-`backend`. GitHub Pages כבר לא בשימוש.
+
 ## מוסכמות עבודה
 
 ### הרצה וכללים לכל דף

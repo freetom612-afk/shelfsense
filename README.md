@@ -8,6 +8,13 @@
 
 > זהו אב-טיפוס. המחירים, המוצרים והמתכונים הם נתוני דוגמה. שום דבר לא נשלח לחנות, ואין סליקה או הזמנה.
 
+## מבנה וסביבות (frontend / backend)
+- `frontend/` — האתר הסטטי ב-`frontend/public/` ושרת קטן `frontend/server.js` (בענן מייצר את `assets/config.js` ואת `assets/catalog.js` לפי הסביבה). **כל נתיבי `*.html` ו-`assets/` בהמשך הקובץ יחסיים ל-`frontend/public/`.**
+- `backend/` — API ב-Express: מאמת את אסימון Neon Auth ושומר את נתוני המשתמש ב-Postgres; `/api/catalog` מגיש מוצרים ומנות ממסד הנתונים; `/health`. בדיקות: `npm test` בתוך `backend/`.
+- מסד הנתונים: Neon, פרויקט `shelfsense` (`square-term-39420977`), ענף `main` ל-production וענף `dev` ל-dev. הסכמה ב-`backend/db/`; `npm run migrate` רץ לפני כל פריסה.
+- אחרי שינוי מוצרים או מנות ב-`data.js`: `node scripts/export-catalog.js` (מעדכן את `backend/db/catalog.json`).
+- פריסה: Railway, סביבות `production` (ענף `main`) ו-`dev` (ענף `dev`), בכל אחת שירותים `frontend` ו-`backend`. GitHub Pages כבר לא בשימוש.
+
 ## מה אפשר לעשות
 
 - **תפריט אישי:** שאלון ב-4 צעדים, יעד קלורי ומאקרו, ותפריט שבועי של 20 ארוחות מתוך מאגר של **51 מנות**.

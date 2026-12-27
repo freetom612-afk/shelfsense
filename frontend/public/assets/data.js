@@ -477,6 +477,13 @@
     return amount >= 1000 ? (amount / 1000).toLocaleString('he-IL', { maximumFractionDigits: 2 }) + ' ק״ג' : Math.round(amount) + ' ג׳';
   }
 
+  // Catalog from the database (assets/catalog.js in the cloud); the definitions above are the offline fallback.
+  const catalog = window.ShelfSenseCatalog;
+  if (catalog) {
+    Object.assign(PRODUCTS, catalog.products);
+    Object.assign(DISHES, catalog.dishes);
+  }
+
   window.ShelfSenseData = {
     PRODUCTS, DISHES, SLOTS, KCAL_TOL, PROTEIN_TOL,
     dietOk, dislikeHit, fitsProfile, slotCandidates, buildMenu, swapOptions,
