@@ -126,8 +126,8 @@
     $('date-with-row').hidden = ps.length < 2;
     $('date-with').innerHTML = ps.map((p) => `<option value="${esc(p.id)}" ${p.id === H.dateNight.with ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
     $('date-dish').innerHTML = opts.map((id) => `<option value="${id}" ${id === H.dateNight.dish ? 'selected' : ''}>${esc(D.DISHES[id].name)}</option>`).join('');
-    const d = D.DISHES[H.dateNight.dish];
-    $('date-info').textContent = d ? `מנה לשניים: ${d.kcal} קק״ל, ${d.protein}ג׳ חלבון לאדם. הדייט כולל גם את ההגבלות והרכיבים שאתם לא אוהבים.` : '';
+    const both = [SS.selfMember(), partner];
+    const d = D.dishFor(H.dateNight.dish, { restrictions: both.flatMap((m) => m.restrictions || []), dislikes: both.flatMap((m) => m.dislikes || []) });    $('date-info').textContent = d ? `מנה לשניים: ${d.kcal} קק״ל, ${d.protein}ג׳ חלבון לאדם. הדייט כולל גם את ההגבלות והרכיבים שאתם לא אוהבים.${d.changes.length ? ' התאמות: ' + d.changes.join(' · ') + '.' : ''}` : '';
   }
 
   // ---------- merged cart ----------
@@ -172,7 +172,8 @@
       <p class="font-label-md text-label-md text-on-surface-variant text-center">התשלום מתבצע באתר הרשת.</p>`;
 
     const lines = cart.inCart.slice().sort((a, b) => b.total - a.total);
-    $('cart-lines').innerHTML = lines.map((l) => {
+    const changes = cart.changes.length ? `<div class="rounded-xl bg-tertiary-fixed p-space-sm font-label-lg text-label-lg" role="note"><strong>מנות שהותאמו להעדפות</strong><ul>${cart.changes.map((c) => `<li>${esc(c.name)}: ${esc(c.text)}</li>`).join('')}</ul></div>` : '';
+    $('cart-lines').innerHTML = changes + lines.map((l) => {
       const byWho = {}; l.uses.forEach((u) => { const k = u.who || 'date'; byWho[k] = (byWho[k] || 0) + u.amount; });
       const who = Object.keys(byWho).map((k) => `${esc(names[k] || k)} ${D.fmtAmount(l.id, byWho[k])}`).join(' • ');
       return `<div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-space-sm flex items-center gap-space-sm">

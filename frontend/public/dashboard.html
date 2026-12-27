@@ -262,11 +262,12 @@
       : `<div class="w-full h-full flex items-center justify-center bg-primary/10 text-primary"><span class="material-symbols-outlined text-[44px]">${d.icon}</span></div>`;
   }
   function pills(d) {
+    const note = d.changes && d.changes.length ? `<p class="w-full font-label-sm text-label-sm text-tertiary" data-changes>הותאם: ${esc(d.changes.join(' · '))}</p>` : '';
     return `<div class="flex items-center flex-wrap gap-space-xs" style="font-variant-numeric: tabular-nums;">
       <span class="px-space-sm py-1 rounded-full bg-surface-container font-label-sm text-label-sm text-on-surface font-semibold">${d.kcal} קק"ל</span>
       <span class="px-space-sm py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold">${d.protein}ג חלבון</span>
       <span class="px-space-sm py-1 rounded-full bg-macro-carbs-bg text-macro-carbs-text font-label-sm text-label-sm">${d.carbs}ג פחמימה</span>
-      <span class="px-space-sm py-1 rounded-full bg-macro-fat-bg text-macro-fat-text border border-outline-variant font-label-sm text-label-sm">${d.fat}ג שומן</span>
+      <span class="px-space-sm py-1 rounded-full bg-macro-fat-bg text-macro-fat-text border border-outline-variant font-label-sm text-label-sm">${d.fat}ג שומן</span>${note}
     </div>`;
   }
   function actions(slot, id) {
@@ -286,7 +287,7 @@
   }
 
   function anchorCard(slot, id) {
-    const s = D.SLOTS[slot], d = D.DISHES[id];
+    const s = D.SLOTS[slot], d = D.dishFor(id, SS.loadProfile());
     return `<article class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between gap-space-md group" data-slot="${slot}">
       <div>
         <div class="relative w-full h-44 rounded-lg overflow-hidden mb-space-md bg-surface-container-high">${media(d)}
@@ -304,7 +305,7 @@
   }
 
   function quickCard(slot, id) {
-    const s = D.SLOTS[slot], d = D.DISHES[id];
+    const s = D.SLOTS[slot], d = D.dishFor(id, SS.loadProfile());
     return `<article class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-shadow flex flex-col gap-space-sm group" data-slot="${slot}">
       <div class="flex gap-space-md items-center">
         <div class="relative w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-surface-container-high">${media(d)}
@@ -320,7 +321,7 @@
   }
 
   function backupCard(slot, id) {
-    const s = D.SLOTS[slot], d = D.DISHES[id];
+    const s = D.SLOTS[slot], d = D.dishFor(id, SS.loadProfile());
     const allPantry = d.ing.every(([pid]) => D.PRODUCTS[pid].cat === 'pantry');
     return `<article class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col md:flex-row md:items-center gap-space-lg group" data-slot="${slot}">
       <div class="w-full md:w-48 h-32 rounded-lg overflow-hidden shrink-0 bg-surface-container-high">${media(d)}</div>
@@ -428,6 +429,7 @@
           <div class="w-11 h-11 rounded-lg bg-primary-fixed flex items-center justify-center text-primary shrink-0"><span class="material-symbols-outlined">${d.icon}</span></div>
           <div class="min-w-0">
             <div class="font-label-lg text-label-lg text-on-surface">${esc(d.name)}</div>
+            ${d.changes.length ? `<div class="font-label-sm text-label-sm text-tertiary">הותאם: ${esc(d.changes.join(' · '))}</div>` : ''}
             <div class="flex items-center flex-wrap gap-1 mt-1 font-label-sm text-label-sm">
               <span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface">${d.kcal} קק"ל <span dir="ltr">${pct(kcalDiff)}</span></span>
               <span class="px-2 py-0.5 rounded-full bg-macro-protein-bg text-macro-protein">${d.protein}ג חלבון <span dir="ltr">${pct(proteinDiff)}</span></span>

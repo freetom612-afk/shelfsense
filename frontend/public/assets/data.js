@@ -62,7 +62,12 @@
     // Bread
     'bread':          P('לחם מחמצת', 'fresh', 'g', 750, '750 ג׳', [B('מותג פרטי רמי לוי', 14.90, true), B('מאפיית אנג׳ל', 19.90)], { group: 'לחמים' }),
     'tortillas':      P('טורטיות מחיטה מלאה', 'fresh', 'unit', 8, '8 יח׳', [B('מותג פרטי רמי לוי', 9.90, true), B('מאפיית אנג׳ל', 11.90)], { group: 'לחמים' }),
+    // Gluten-free replacements and plant protein
+    'gf-bread':       P('לחם ללא גלוטן', 'fresh', 'g', 400, '400 ג׳', [B('מותג פרטי רמי לוי', 19.90, true), B('שר', 26.90)], { group: 'לחמים' }),
     // Pantry (assumed at home by default)
+    'gf-pasta':       P('פסטה ללא גלוטן', 'pantry', 'g', 500, '500 ג׳', [B('מותג פרטי רמי לוי', 9.90, true), B('ברילה ללא גלוטן', 14.90)]),
+    'tamari':         P('רוטב טמארי ללא גלוטן (סויה)', 'pantry', 'ml', 250, '250 מ״ל', [B('מותג פרטי רמי לוי', 14.90, true), B('קיקומן טמארי', 19.90)]),
+    'soy-flakes':     P('חלבון סויה טחון יבש', 'pantry', 'g', 300, '300 ג׳', [B('מותג פרטי רמי לוי', 9.90, true), B('תבואות', 13.90)]),
     'olive-oil':      P('שמן זית כתית מעולה', 'pantry', 'ml', 750, '750 מ״ל', [B('מותג פרטי רמי לוי', 29.90, true), B('יד מרדכי', 39.90)]),
     'soy-sauce':      P('רוטב סויה', 'pantry', 'ml', 250, '250 מ״ל', [B('מותג פרטי רמי לוי', 8.90, true), B('קיקומן', 12.90)]),
     'teriyaki':       P('רוטב טריאקי', 'pantry', 'ml', 250, '250 מ״ל', [B('מותג פרטי רמי לוי', 9.90, true), B('קיקומן', 14.90)]),
@@ -230,7 +235,21 @@
       steps: [['מבשלים את הביצים במים רותחים עד שהן קשות.', 9], ['קולים את הלחם וממרחים קוטג׳.', 0], ['מניחים מעל פרוסות עגבנייה וביצה קשה פרוסה, ומתבלים במלח ופלפל.', 0]] }),
     'tuna-chickpea-ptitim': D({ type: 'backup', name: 'פתיתים עם טונה וחומוס ברוטב עגבניות', desc: 'פתיתים ברוטב עגבניות עם טונה, גרגירי חומוס וזיתים. הכול ממוצרי מזווה.', kcal: 499, protein: 40, carbs: 71, fat: 6, prep: 15, tiers: ['saver', 'balanced', 'free'], diet: 'fish', gluten: true, tags: ['טונה', 'דגים', 'חומוס', 'פתיתים', 'זיתים'], icon: 'ramen_dining',
       ing: [['tuna', 105], ['chickpeas', 80], ['ptitim', 65], ['crushed-tomatoes', 100], ['olives', 15], ['spices', 0]],
-      steps: [['מבשלים את הפתיתים במים רותחים עם מלח לפי ההוראות, ומסננים.', 8], ['מחממים בסיר את העגבניות המרוסקות עם תבלינים.', 4], ['מוסיפים טונה מסוננת, חומוס וזיתים, ומערבבים עם הפתיתים.', 3]] })
+      steps: [['מבשלים את הפתיתים במים רותחים עם מלח לפי ההוראות, ומסננים.', 8], ['מחממים בסיר את העגבניות המרוסקות עם תבלינים.', 4], ['מוסיפים טונה מסוננת, חומוס וזיתים, ומערבבים עם הפתיתים.', 3]] }),
+
+    // --- Vegan + gluten-free. Macros are the sum of USDA FoodData Central (SR Legacy) values in NUTRITION below ---
+    'palak-tofu': D({ type: 'anchor', name: 'פאלאק טופו הודי עם אורז מלא', desc: 'קוביות טופו צרובות ברוטב תרד, עגבניות, ג׳ינג׳ר ושום בתיבול כורכום וכמון, לצד אורז מלא.', kcal: 631, protein: 57, carbs: 57, fat: 26, prep: 35, tiers: ['saver', 'balanced', 'free'], diet: 'vegan', tags: ['טופו', 'תרד', 'אורז', 'ג׳ינג׳ר'], icon: 'rice_bowl',
+      ing: [['tofu', 270], ['rice-brown', 40], ['spinach', 150], ['crushed-tomatoes', 80], ['onion', 40], ['ginger', 5], ['garlic', 0.25], ['spices', 0]],
+      steps: [['שוטפים את האורז ומבשלים במים מומלחים עד שהוא רך.', 30], ['חותכים את הטופו לקוביות, מייבשים בנייר וצורבים במחבת עד להזהבה מכל הצדדים.', 8], ['בסיר מאדים בצל, שום וג׳ינג׳ר קצוצים עם כף מים, ומוסיפים כורכום וכמון.', 4], ['מוסיפים עגבניות מרוסקות ותרד, ומבשלים עד שהתרד מצטמק. אפשר לטחון חלק מהרוטב.', 6], ['מוסיפים את הטופו לרוטב, ומחלקים לקופסאות עם האורז.', 0]] }),
+    'turkish-lentil-soup': D({ type: 'quick', name: 'מרק עדשים טורקי עם תרד ולימון', desc: 'מרק עדשים כתומות מהיר עם גזר, בצל ותרד, בתיבול כמון ופפריקה וסחיטת לימון.', kcal: 447, protein: 29, carbs: 78, fat: 5, prep: 15, tiers: ['saver', 'balanced', 'free'], diet: 'vegan', tags: ['עדשים', 'תרד', 'גזר', 'לימון'], icon: 'soup_kitchen',
+      ing: [['red-lentils', 100], ['spinach', 150], ['carrots', 40], ['onion', 40], ['olive-oil', 2], ['lemons', 0.25], ['spices', 0]],
+      steps: [['מטגנים בצל וגזר קצוצים דק בשמן, ומוסיפים כמון ופפריקה.', 3], ['מוסיפים עדשים שטופות ומים (פי 3 מהעדשים), ומבשלים עד שהעדשים מתפרקות.', 12], ['מוסיפים תרד וממשיכים לבשל עד שהוא מצטמק.', 2], ['סוחטים לימון, מתקנים מלח ומגישים.', 0]] }),
+    'mexican-tofu-scramble': D({ type: 'breakfast', name: 'מקושקשת טופו מקסיקנית עם שעועית שחורה', desc: 'טופו מפורר בכורכום ופפריקה עם שעועית שחורה, פלפל ועגבנייה, ופרוסות אבוקדו.', kcal: 385, protein: 30, carbs: 32, fat: 19, prep: 10, tiers: ['saver', 'balanced', 'free'], diet: 'vegan', tags: ['טופו', 'שעועית'], icon: 'egg_alt',
+      ing: [['tofu', 125], ['black-beans', 100], ['peppers', 75], ['tomatoes', 80], ['avocado', 0.25], ['spices', 0]],
+      steps: [['מפוררים את הטופו למחבת חמה ומתבלים בכורכום, כמון, פפריקה ומלח.', 4], ['מוסיפים פלפל ועגבנייה קצוצים ושעועית מסוננת, ומקפיצים.', 4], ['מגישים עם פרוסות אבוקדו.', 0]] }),
+    'soy-bolognese': D({ type: 'backup', name: 'פסטה בולונז טבעונית ללא גלוטן', desc: 'חלבון סויה טחון ברוטב עגבניות איטלקי עם אפונה, על פסטה ללא גלוטן. הכול מהמזווה.', kcal: 515, protein: 37, carbs: 93, fat: 3, prep: 15, tiers: ['saver', 'balanced', 'free'], diet: 'vegan', tags: ['סויה', 'עגבניות', 'אפונה'], icon: 'dinner_dining',
+      ing: [['soy-flakes', 48], ['gf-pasta', 65], ['crushed-tomatoes', 200], ['frozen-peas', 80], ['spices', 0]],
+      steps: [['משרים את חלבון הסויה במים רותחים (פי 2), ומסננים.', 5], ['מבשלים את הפסטה במים מומלחים לפי הוראות האריזה.', 10], ['מחממים עגבניות מרוסקות עם אורגנו ומלח, מוסיפים את הסויה והאפונה ומבשלים.', 8], ['מגישים את הרוטב על הפסטה.', 0]] })
   };
 
   // ---------- Weekly slots ----------
@@ -252,19 +271,100 @@
   };
   const KCAL_TOL = 0.05, PROTEIN_TOL = 0.10;
 
-  // ---------- Profile filters ----------
-  // 'כשר' here means ONE thing only: no dish that combines meat/poultry with dairy. The data has a per-dish
+  // ---------- Central ingredients ----------
+  // Per dish: the ingredients that make the dish what it is (main protein, plus the base it is named after).
+  // Disliking one of these removes the dish. Every other ingredient is swapped (SUBSTITUTES) or left out.
+  const CORE = {
+    'mex-chicken': ['chicken-breast'], 'turkey-shawarma': ['turkey'], 'teriyaki-chicken': ['chicken-breast', 'teriyaki'],
+    'thighs-sweetpot': ['chicken-thighs', 'silan'], 'frozen-fish': ['frozen-fish'], 'salmon-quinoa': ['salmon'],
+    'tofu-teriyaki': ['tofu', 'teriyaki'], 'lentil-tofu': ['lentils', 'tofu'], 'beef-meatballs': ['ground-beef', 'crushed-tomatoes'],
+    'chicken-ptitim': ['chicken-breast', 'crushed-tomatoes'], 'beef-stirfry': ['beef-strips'], 'beef-mushroom': ['beef-strips', 'mushrooms'],
+    'entrecote': ['entrecote'], 'lentil-chili': ['lentils', 'tofu', 'crushed-tomatoes'], 'shakshuka': ['eggs', 'tomatoes'],
+    'tuna-salad': ['tuna', 'eggs'], 'tofu-shakshuka': ['tofu', 'tomatoes'], 'chicken-tortilla': ['chicken-breast', 'tortillas'],
+    'tuna-tortilla': ['tuna', 'tortillas'], 'tofu-wrap': ['tofu', 'tortillas'], 'lentil-tahini-bowl': ['lentils', 'tofu'],
+    'chicken-rice-bowl': ['chicken-breast'], 'oats-yogurt': ['oats', 'greek-yogurt'], 'cottage-toast': ['cottage', 'eggs', 'bread'],
+    'oats-pb': ['oats', 'soy-milk', 'peanut-butter'], 'eggs-potato': ['eggs'], 'noodles-tuna': ['tuna'], 'lentil-noodles': ['lentils'],
+    'tuna-rice': ['tuna'], 'lemon-chicken-tray': ['chicken-breast'], 'herb-salmon': ['salmon'],
+    'turkey-meatballs': ['ground-turkey', 'crushed-tomatoes'], 'stuffed-peppers': ['ground-beef', 'peppers'],
+    'lentil-pumpkin-soup': ['red-lentils', 'tofu', 'pumpkin'], 'green-shakshuka': ['eggs', 'spinach'], 'baked-tilapia': ['tilapia'],
+    'tuna-chickpea-salad': ['tuna'], 'tofu-broccoli-stirfry': ['tofu', 'broccoli'], 'quinoa-egg-bowl': ['eggs', 'cottage'],
+    'tahini-chicken-quinoa': ['chicken-breast'], 'stuffed-sweet-potato': ['turkey', 'sweet-potato'],
+    'beef-potato-skillet': ['ground-beef'], 'lentil-chicken-feta-salad': ['chicken-breast', 'lentils'], 'salmon-bulgur': ['salmon'],
+    'feta-spinach-omelet': ['eggs', 'spinach'], 'tofu-veggie-wrap': ['tofu', 'tortillas'], 'chicken-veggie-wrap': ['chicken-breast', 'tortillas'],
+    'tuna-avocado-toast': ['tuna', 'bread', 'avocado'], 'oat-egg-pancakes': ['oats', 'eggs'], 'egg-cottage-toast': ['eggs', 'cottage', 'bread'],
+    'tuna-chickpea-ptitim': ['tuna'], 'palak-tofu': ['tofu', 'spinach'], 'turkish-lentil-soup': ['red-lentils'],
+    'mexican-tofu-scramble': ['tofu', 'black-beans'], 'soy-bolognese': ['soy-flakes', 'crushed-tomatoes']
+  };
+  Object.keys(DISHES).forEach(id => { DISHES[id].core = CORE[id] || DISHES[id].ing.map(([p]) => p); });
+
+  // ---------- Substitutions ----------
+  // Gluten: ingredient -> gluten-free replacements, first usable one wins. 'pasta' and 'couscous' are listed for
+  // future dishes; ptitim and egg noodles count as pasta. Gluten ingredients not listed here (tortillas, teriyaki,
+  // oats) have no replacement, so those dishes are dropped under the gluten-free filter.
+  const GLUTEN_PRODUCTS = ['pasta', 'ptitim', 'egg-noodles', 'bread', 'couscous', 'bulgur', 'soy-sauce', 'teriyaki', 'tortillas', 'oats'];
+  const GLUTEN_SUBSTITUTES = {
+    'pasta': ['gf-pasta'], 'ptitim': ['gf-pasta'], 'egg-noodles': ['gf-pasta'], 'bread': ['gf-bread'],
+    'couscous': ['rice-basmati', 'quinoa'], 'bulgur': ['rice-basmati', 'quinoa'], 'soy-sauce': ['tamari']
+  };
+  // Disliked secondary ingredient -> replacements. No entry (or nothing usable) = leave it out.
+  const SUBSTITUTES = {
+    'peppers': ['zucchini', 'carrots'], 'tomatoes': ['cucumbers'], 'cherry-tomatoes': ['tomatoes', 'peppers'], 'cucumbers': ['peppers', 'carrots'],
+    'broccoli': ['green-beans', 'zucchini'], 'zucchini': ['carrots', 'peppers'], 'carrots': ['zucchini'],
+    'spinach': ['leafy'], 'leafy': ['spinach'], 'green-beans': ['broccoli'], 'mushrooms': ['zucchini'], 'pumpkin': ['sweet-potato'],
+    'sweet-potato': ['potatoes', 'pumpkin'], 'potatoes': ['sweet-potato'], 'sesame-oil': ['olive-oil'], 'feta': ['cottage'], 'cottage': ['feta'],
+    'rice-basmati': ['quinoa'], 'rice-brown': ['quinoa'], 'quinoa': ['rice-brown'], 'black-beans': ['chickpeas'], 'chickpeas': ['black-beans'],
+    'egg-noodles': ['rice-noodles'], 'rice-noodles': ['egg-noodles'], 'ptitim': ['rice-basmati'], 'bulgur': ['rice-basmati', 'quinoa']
+  };
+
+  // ---------- Nutrition (USDA FoodData Central, SR Legacy) ----------
+  // [fdcId, kcal, protein, carbs, fat] per 100 g (or 100 ml). GRAMS = weight of one unit for unit-based products.
+  const GRAMS = { eggs: 50, avocado: 201, lemons: 58, garlic: 40, leek: 89, herbs: 60 };
+  const NUTRITION = {
+    'tofu': [172475, 144, 17.3, 2.78, 8.72], 'soy-flakes': [174275, 327, 51.5, 33.9, 1.22], 'gf-pasta': [168899, 357, 7.46, 79.3, 2.08],
+    'gf-bread': [174102, 309, 7.25, 49.1, 9.34], 'tamari': [174278, 60, 10.5, 5.57, 0.1], 'bread': [172675, 272, 10.8, 51.9, 2.42],
+    'soy-sauce': [174277, 53, 8.14, 4.93, 0.57], 'ptitim': [168927, 371, 13, 74.7, 1.51], 'egg-noodles': [169755, 384, 14.2, 71.3, 4.44],
+    'bulgur': [170688, 342, 12.3, 75.9, 1.33], 'rice-basmati': [169756, 365, 7.13, 80, 0.66], 'rice-brown': [169703, 367, 7.54, 76.2, 3.2],
+    'rice-noodles': [169742, 364, 5.95, 80.2, 0.56], 'quinoa': [168874, 368, 14.1, 64.2, 6.07], 'red-lentils': [174284, 358, 23.9, 63.1, 2.17],
+    'black-beans': [175188, 91, 6.03, 16.6, 0.29], 'chickpeas': [173800, 139, 7.05, 22.5, 2.77], 'crushed-tomatoes': [170501, 32, 1.64, 7.29, 0.28],
+    'frozen-peas': [170016, 77, 5.22, 13.6, 0.4], 'tomatoes': [170457, 18, 0.88, 3.89, 0.2], 'cherry-tomatoes': [170457, 18, 0.88, 3.89, 0.2],
+    'cucumbers': [168409, 15, 0.65, 3.63, 0.11], 'peppers': [170108, 26, 0.99, 6.03, 0.3], 'onion': [170000, 40, 1.1, 9.34, 0.1],
+    'leek': [169246, 61, 1.5, 14.2, 0.3], 'potatoes': [170026, 77, 2.05, 17.5, 0.09], 'sweet-potato': [168482, 86, 1.57, 20.1, 0.05],
+    'broccoli': [170379, 34, 2.82, 6.64, 0.37], 'mushrooms': [169251, 22, 3.09, 3.26, 0.34], 'leafy': [169249, 15, 1.36, 2.87, 0.15],
+    'spinach': [168462, 23, 2.86, 3.63, 0.39], 'avocado': [171705, 160, 2, 8.53, 14.7], 'banana': [173944, 89, 1.09, 22.8, 0.33],
+    'zucchini': [169291, 17, 1.21, 3.11, 0.32], 'carrots': [170393, 41, 0.93, 9.58, 0.24], 'green-beans': [169961, 31, 1.83, 6.97, 0.22],
+    'pumpkin': [168448, 26, 1, 6.5, 0.1], 'lemons': [167746, 29, 1.1, 9.32, 0.3], 'herbs': [170416, 36, 2.97, 6.33, 0.79],
+    'ginger': [169231, 80, 1.82, 17.8, 0.75], 'garlic': [169230, 149, 6.36, 33.1, 0.5], 'olive-oil': [171413, 884, 0, 0, 100],
+    'sesame-oil': [171016, 884, 0, 0, 100], 'sesame': [170150, 573, 17.7, 23.4, 49.7], 'tahini': [170189, 595, 17, 21.2, 53.8],
+    'silan': [168191, 277, 1.81, 75, 0.15], 'peanut-butter': [172470, 598, 22.2, 22.3, 51.4], 'olives': [169096, 145, 1.03, 3.84, 15.3],
+    'eggs': [171287, 143, 12.6, 0.72, 9.51], 'feta': [173420, 265, 14.2, 3.88, 21.5], 'cottage': [172182, 81, 10.4, 4.76, 2.27]
+  };
+  // [kcal, protein, carbs, fat] of an ingredient list
+  function nutritionOf(ing) {
+    return ing.reduce((sum, [pid, q]) => {
+      const n = NUTRITION[pid];
+      if (!n || !q) return sum;
+      const f = q * (GRAMS[pid] || 1) / 100;
+      return sum.map((v, i) => v + n[i + 1] * f);
+    }, [0, 0, 0, 0]);
+  }
+
+  // ---------- Profile filters ----------  // 'כשר' here means ONE thing only: no dish that combines meat/poultry with dairy. The data has a per-dish
   // `diet` (meat/fish/veg/vegan, consistent with the meat products in `ing`) and a `dairy` flag (consistent with
   // the dairy products below), which is enough for that rule. It does NOT cover certification (hechsher),
   // product-level kashrut, kitchen/utensil separation or fish-with-meat customs — never present it as "kosher-certified".
   const DAIRY_PRODUCTS = ['cottage', 'greek-yogurt', 'feta'];
   const hasDairy = (dish) => !!dish.dairy || dish.ing.some(([p]) => DAIRY_PRODUCTS.includes(p));
+  // A gluten dish stays eligible only when all of its gluten comes from ingredients that have a replacement.
+  function gfSwappable(dish) {
+    const g = dish.ing.map(([p]) => p).filter(p => GLUTEN_PRODUCTS.includes(p));
+    return g.length > 0 && g.every(p => GLUTEN_SUBSTITUTES[p]);
+  }
   function dietOk(dish, restrictions) {
     const r = restrictions || [];
     if (r.includes('כשר') && dish.diet === 'meat' && hasDairy(dish)) return false;
     if (r.includes('טבעוני') && dish.diet !== 'vegan') return false;
     if (r.includes('צמחוני') && !['veg', 'vegan'].includes(dish.diet)) return false;
-    if (r.includes('ללא גלוטן') && dish.gluten) return false;
+    if (r.includes('ללא גלוטן') && dish.gluten && !gfSwappable(dish)) return false;
     if (r.includes('ללא לקטוז') && dish.dairy) return false;
     return true;
   }
@@ -297,14 +397,102 @@
     // "עוף" matches "חזה עוף"; "שום טרי" matches "שום" (extra words after the name).
     return contains(n, t) || startsWith(t, n);
   }
-  function dislikeHit(dish, dislikes) {
-    const terms = (dislikes || []).map(d => d.trim()).filter(Boolean);
-    const names = dish.tags.concat(dish.ing.flatMap(([p]) => PRODUCTS[p].name.split(/[,:]/)));
-    return terms.find(t => DAIRY_TERM.test(t) ? hasDairy(dish) : names.some(n => matchesDislike(t, n))) || null;
+  // Category words a user may dislike that are not spelled out in the product names.
+  const GROUPS = {
+    'דגים': ['salmon', 'frozen-fish', 'tilapia', 'tuna'], 'עוף': ['chicken-breast', 'chicken-thighs'],
+    'בקר': ['ground-beef', 'beef-strips', 'entrecote'], 'סויה': ['tofu', 'soy-milk', 'soy-sauce', 'tamari', 'teriyaki', 'soy-flakes'],
+    'גבינה': ['cottage', 'feta']
+  };
+  const isGroup = (term, key) => matchesDislike(term, key);
+  // The disliked term that hits this product, or null.
+  function termFor(pid, terms) {
+    const names = PRODUCTS[pid].name.split(/[,:]/);
+    return terms.find(t => (DAIRY_TERM.test(t) && DAIRY_PRODUCTS.includes(pid))
+      || Object.keys(GROUPS).some(k => isGroup(t, k) && GROUPS[k].includes(pid))
+      || names.some(n => matchesDislike(t, n))) || null;
   }
+
+  // Adapt one dish to a profile: gluten swaps first, then disliked ingredients.
+  // Returns { blocked: term|null, ing, swaps: [{from, to, why}], omitted: [{pid, label}] }.
+  function adapt(dish, profile) {
+    const terms = ((profile && profile.dislikes) || []).map(d => d.trim()).filter(Boolean);
+    const glutenFree = ((profile && profile.restrictions) || []).includes('ללא גלוטן');
+    const res = { blocked: null, ing: [], swaps: [], omitted: [] };
+    const present = dish.ing.map(([p]) => p);
+    const usable = (p) => p && !present.includes(p) && !termFor(p, terms)
+      && !(glutenFree && GLUTEN_PRODUCTS.includes(p))
+      && !(dish.type === 'backup' && PRODUCTS[p].cat !== 'pantry');
+    // unit <-> weight conversion so a swap keeps roughly the same quantity
+    const amountIn = (from, to, q) => q * (GRAMS[from] || 1) / (GRAMS[to] || 1);
+
+    dish.ing.forEach(([pid, q]) => {
+      if (res.blocked) return;
+      let now = pid, why = null;
+      if (glutenFree && GLUTEN_PRODUCTS.includes(pid)) {
+        const options = (GLUTEN_SUBSTITUTES[pid] || []).filter(p => !present.includes(p));
+        now = options.find(p => !termFor(p, terms)) || null;
+        why = 'gluten';
+        if (!now) {
+          const term = termFor(options[0], terms);
+          // nothing to swap to: a central ingredient blocks the dish, a secondary one is left out
+          if (dish.core.includes(pid)) res.blocked = term || 'ללא גלוטן';
+          else res.omitted.push({ pid, label: PRODUCTS[pid].name });
+          return;
+        }
+      }
+      const hit = termFor(now, terms) || (now === pid ? null : termFor(pid, terms));
+      if (hit) {
+        if (dish.core.includes(pid)) { res.blocked = hit; return; }
+        // the spice kit stays; only the disliked spice is skipped
+        if (now === 'spices' && !matchesDislike(hit, 'תבלינים')) { res.ing.push([now, q]); res.omitted.push({ pid: null, label: hit }); return; }
+        const sub = (SUBSTITUTES[pid] || []).find(usable);
+        if (!sub) { res.omitted.push({ pid, label: PRODUCTS[pid].name }); return; }
+        now = sub; why = 'dislike';
+      }
+      if (now !== pid) res.swaps.push({ from: pid, to: now, why });
+      res.ing.push([now, now === pid ? q : amountIn(pid, now, q), now === pid ? undefined : pid]);
+    });
+
+    // A disliked dish tag that no ingredient explains (e.g. a cooking style) still removes the dish.
+    if (!res.blocked) {
+      res.blocked = terms.find(t => !DAIRY_TERM.test(t) && dish.tags.some(tag => matchesDislike(t, tag))
+        && !dish.ing.some(([p]) => termFor(p, [t]))) || null;
+    }
+    return res;
+  }
+  function dislikeHit(dish, dislikes) { return adapt(dish, { dislikes }).blocked; }
+
+  const swapText = (x) => `${PRODUCTS[x.to].name} במקום ${PRODUCTS[x.from].name}`;
+  const omitText = (x) => `בלי ${x.label}`;
+  // The dish as this profile will cook it: ingredients, macros, steps and the list of changes.
+  function dishFor(id, profile) {
+    const d = DISHES[id];
+    if (!d) return null;
+    const a = adapt(d, profile || {});
+    const changes = a.blocked ? [] : a.swaps.map(swapText).concat(a.omitted.map(omitText));
+    if (!changes.length) return Object.assign({}, d, { changes, swaps: [], omitted: [] });
+    const before = nutritionOf(d.ing), after = nutritionOf(a.ing);
+    const out = Object.assign({}, d, { ing: a.ing, changes, swaps: a.swaps, omitted: a.omitted });
+    ['kcal', 'protein', 'carbs', 'fat'].forEach((k, i) => { out[k] = Math.max(0, Math.round(d[k] + after[i] - before[i])); });
+    if (d.steps) out.steps = adaptSteps(d.steps, out);
+    return out;
+  }
+  const changesNote = (dish) => dish.changes && dish.changes.length ? 'התאמות למנה הזו: ' + dish.changes.join(' · ') + '.' : '';
+  // Puts the note first. Bulgur is only soaked, so its steps are rewritten when rice or quinoa replaces it.
+  function adaptSteps(steps, dish) {
+    const grain = dish.swaps.find(x => x.from === 'bulgur');
+    const name = grain && (grain.to === 'quinoa' ? 'קינואה' : 'אורז');
+    const out = steps.map(([text, min]) => {
+      if (!grain) return [text, min];
+      if (/בורגול/.test(text) && /משרים/.test(text)) return [`מבשלים את ה${name} במים מומלחים (פי 2 בערך) עד שהוא רך, ומסננים אם צריך.`, 15];
+      return [text.replace(/בורגול( מלא)?/g, name), min];
+    });
+    return [[changesNote(dish), 0]].concat(out);
+  }
+
   const packsText = (n) => n === 1 ? 'אריזה אחת' : `${n} אריזות`;
   function fitsProfile(dish, profile) {
-    return dish.tiers.includes(profile.tier) && dietOk(dish, profile.restrictions) && !dislikeHit(dish, profile.dislikes);
+    return dish.tiers.includes(profile.tier) && dietOk(dish, profile.restrictions) && !adapt(dish, profile).blocked;
   }
   function withinTolerance(dish, slot) {
     const t = SLOTS[slot].target;
@@ -339,7 +527,7 @@
     return slotCandidates(slot, profile)
       .filter(id => id !== currentId)
       .map(id => {
-        const d = DISHES[id];
+        const d = dishFor(id, profile);
         return { id, dish: d, kcalDiff: (d.kcal - t.kcal) / t.kcal, proteinDiff: (d.protein - t.protein) / t.protein, costDiff: Math.round((buildCart(profile, Object.assign({}, week, { [slot]: id }), cartState).total - before) * 100) / 100 };
       })
       .sort((a, b) => Math.abs(a.kcalDiff) - Math.abs(b.kcalDiff));
@@ -365,7 +553,7 @@
   }
   // Rough per-week cost of one dish slot (pro-rated fresh ingredients) — used for swap deltas.
   function dishCost(dishId, profile) {
-    const d = DISHES[dishId];
+    const d = dishFor(dishId, profile);
     return d.ing.reduce((sum, [pid, q]) => {
       const p = PRODUCTS[pid];
       if (p.cat !== 'fresh' || !q) return sum;
@@ -381,20 +569,23 @@
 
   // Add one dish to a need map: pid -> { amount, uses: [{slot, dishId, amount, who}] }.
   // `who` is the owner of the meal (used to split the household cart cost); `slot` is a SLOTS key or a free label.
-  function addDishNeeds(need, dishId, servings, slot, who) {
-    const d = DISHES[dishId];
+  function addDishNeeds(need, dishId, servings, slot, who, prefs, notes) {
+    const d = dishFor(dishId, prefs);
     if (!d) return;
-    d.ing.forEach(([pid, q]) => {
+    if (notes && d.changes.length && !notes.some(n => n.dishId === dishId && n.text === d.changes.join(' · '))) {
+      notes.push({ dishId, name: d.name, text: d.changes.join(' · '), swaps: d.swaps, omitted: d.omitted });
+    }
+    d.ing.forEach(([pid, q, from]) => {
       need[pid] = need[pid] || { amount: 0, uses: [] };
       const amount = q * servings;
       need[pid].amount += amount;
-      need[pid].uses.push({ slot, dishId, amount, who: who || null });
+      need[pid].uses.push({ slot, dishId, amount, who: who || null, replaces: from || null });
     });
   }
   // One weekly menu (slot -> dishId) eaten by `people` people
-  function addMenuNeeds(need, menu, people, who) {
+  function addMenuNeeds(need, menu, people, who, prefs, notes) {
     Object.entries(menu || {}).forEach(([slot, dishId]) => {
-      if (dishId && SLOTS[slot]) addDishNeeds(need, dishId, SLOTS[slot].servings * people, slot, who);
+      if (dishId && SLOTS[slot]) addDishNeeds(need, dishId, SLOTS[slot].servings * people, slot, who, prefs, notes);
     });
   }
 
@@ -438,9 +629,11 @@
 
   // Personal cart. profile.people = how many people this account cooks for (amounts scale linearly).
   function buildCart(profile, menu, cartState) {
-    const need = {};
-    addMenuNeeds(need, menu, clampPeople(profile && profile.people), null);
-    return finishCart(need, profile.tier, cartState);
+    const need = {}, notes = [];
+    addMenuNeeds(need, menu, clampPeople(profile && profile.people), null, profile, notes);
+    const cart = finishCart(need, profile.tier, cartState);
+    cart.changes = notes; // swaps and omissions per dish, for the shopping list
+    return cart;
   }
 
   // ---------- Household (several people, one cart) ----------
@@ -448,9 +641,11 @@
   // Brand defaults follow the most frugal member's budget profile. `split` = what each person owes, in proportion
   // to how much of every product their own meals use (extra meals are listed under their own id).
   function buildHouseholdCart(members, cartState, extraMeals) {
-    const need = {};
-    members.forEach(m => addMenuNeeds(need, m.menu, clampPeople(m.people), m.id));
-    (extraMeals || []).forEach(x => addDishNeeds(need, x.dishId, x.servings || 2, x.label || 'extra', x.id || 'extra'));
+    const need = {}, notes = [];
+    members.forEach(m => addMenuNeeds(need, m.menu, clampPeople(m.people), m.id, m, notes));
+    // a shared extra meal follows everyone's restrictions and dislikes
+    const shared = { restrictions: members.flatMap(m => m.restrictions || []), dislikes: members.flatMap(m => m.dislikes || []) };
+    (extraMeals || []).forEach(x => addDishNeeds(need, x.dishId, x.servings || 2, x.label || 'extra', x.id || 'extra', shared, notes));
     const idx = members.map(m => TIER_ORDER.indexOf(m.tier)).filter(i => i >= 0);
     const tier = TIER_ORDER[idx.length ? Math.min.apply(null, idx) : 1];
     const cart = finishCart(need, tier, cartState);
@@ -460,14 +655,15 @@
       l.uses.forEach(u => { const k = u.who || 'extra'; split[k] = (split[k] || 0) + l.total * (u.amount / l.need); });
     });
     Object.keys(split).forEach(k => { split[k] = Math.round(split[k] * 100) / 100; });
-    cart.split = split; cart.tier = tier;
+    cart.split = split; cart.tier = tier; cart.changes = notes;
     return cart;
   }
 
   // Special-occasion dinners for two. The household's diets and disliked ingredients are respected; the budget tier is not.
   const DATE_DISHES = ['entrecote', 'salmon-quinoa', 'beef-mushroom', 'thighs-sweetpot'];
   function dateNightOptions(members) {
-    return DATE_DISHES.filter(id => DISHES[id] && members.every(m => dietOk(DISHES[id], m.restrictions) && !dislikeHit(DISHES[id], m.dislikes)));
+    return DATE_DISHES.filter(id => DISHES[id] && members.every(m => dietOk(DISHES[id], m.restrictions)) && !adapt(DISHES[id], {
+      restrictions: members.flatMap(m => m.restrictions || []), dislikes: members.flatMap(m => m.dislikes || []) }).blocked);
   }
   // Human-readable amount in a product's unit
   function fmtAmount(pid, amount) {
@@ -488,6 +684,7 @@
     PRODUCTS, DISHES, SLOTS, KCAL_TOL, PROTEIN_TOL,
     dietOk, dislikeHit, fitsProfile, slotCandidates, buildMenu, swapOptions,
     buildCart, buildHouseholdCart, dateNightOptions, DATE_DISHES, TIER_ORDER, clampPeople,
+    dishFor, adapt, changesNote, adaptSteps, nutritionOf, NUTRITION, GLUTEN_PRODUCTS, GLUTEN_SUBSTITUTES, SUBSTITUTES,
     dishCost, fmtAmount, packsText, matchesDislike, sku, defaultBrandIndex, price
   };
 })();

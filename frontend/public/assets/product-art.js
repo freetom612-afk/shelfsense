@@ -177,6 +177,8 @@
     'frozen-peas': ['pea', '#5FA85A', 0, 'veg'],
     'black-beans': ['can', '#3B4A5A', '#F4EBDD', 'can'], 'chickpeas': ['can', '#C9A25A', '#FFFFFF', 'can'],
     'crushed-tomatoes': ['can', '#D63D33', '#FFFFFF', 'can'], 'tuna': ['can', '#2F6FB3', '#FFFFFF', 'can'],
+    'gf-bread': ['bread', '#E2B774', 0, 'bread'], 'gf-pasta': ['box', '#3E9B8A', 0, 'pantry'],
+    'tamari': ['bottle', '#3F2A22', '#2F6B3A', 'pantry'], 'soy-flakes': ['bag', '#B98E5A', '#F1D9A6', 'pantry'],
     'egg-noodles': ['box', '#E3A73A', 0, 'pantry'], 'rice-noodles': ['box', '#5B8DB8', 0, 'pantry']
   };
 

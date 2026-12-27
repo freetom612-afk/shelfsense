@@ -181,7 +181,7 @@
     $('nav').hidden = true; $('segs').hidden = true;
     return;
   }
-  const dish = D.DISHES[dishId];
+  const dish = D.dishFor(dishId, SS.loadProfile());
   const steps = Cook.stepsFor(dishId);
   const slot = D.SLOTS[params.get('slot')];
   let portions = Number(params.get('portions')) || (slot ? slot.servings : (dish.type === 'anchor' ? 3 : 1));
@@ -213,9 +213,9 @@
 
   // ---------- helpers: ingredients ----------
   function ingredientRows() {
-    return dish.ing.map(([pid, q], idx) => {
+    return dish.ing.map(([pid, q, from], idx) => {
       const p = D.PRODUCTS[pid];
-      return { id: 'i' + idx, name: p.name, pantry: p.cat === 'pantry', qty: q ? D.fmtAmount(pid, q * st.portions) : 'לפי הטעם' };
+      return { id: 'i' + idx, name: p.name + (from ? ' (במקום ' + D.PRODUCTS[from].name + ')' : ''), pantry: p.cat === 'pantry', qty: q ? D.fmtAmount(pid, q * st.portions) : 'לפי הטעם' };
     });
   }
 

@@ -416,7 +416,7 @@ if (![1, 3, 5].includes(portions)) portions = 3;
 const escR = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function servingCost(dishId, tier, store) {
-  return RD.DISHES[dishId].ing.reduce((sum, [pid, q]) => {
+  return RD.dishFor(dishId, RS.loadProfile()).ing.reduce((sum, [pid, q]) => {
     const p = RD.PRODUCTS[pid];
     if (!q) return sum;
     return sum + (q / p.pack) * RD.price(pid, RD.defaultBrandIndex(pid, tier), store);
@@ -425,8 +425,8 @@ function servingCost(dishId, tier, store) {
 
 function renderRecipe() {
   if (!RD) return;
-  const d = RD.DISHES[DISH_ID];
   const profile = RS.loadProfile();
+  const d = RD.dishFor(DISH_ID, profile);
   const typeLabel = { anchor: 'ארוחת עוגן (Batch Cooking)', quick: 'ארוחה מהירה', breakfast: 'ארוחת בוקר מהירה', backup: 'ארוחת גיבוי מהמזווה' }[d.type];
   document.title = 'ShelfSense — ' + d.name;
   const pct = (v, t) => Math.min(100, Math.round(v / t * 100));
@@ -452,6 +452,7 @@ function renderRecipe() {
         <h1 class="font-headline-lg text-headline-lg md:font-display-lg md:text-display-lg text-on-surface tracking-tight mb-1">${escR(d.name)}</h1>
         <p class="font-body-lg text-body-lg text-on-surface-variant">${escR(d.desc)}</p>
       </div>
+      ${d.changes.length ? `<div id="recipe-changes" class="p-3 rounded-lg bg-tertiary-fixed text-on-surface font-body-sm text-body-sm flex items-start gap-2" role="note"><span class="material-symbols-outlined">swap_horiz</span><span><strong>התאמנו את המנה להעדפות שלך:</strong> ${escR(d.changes.join(' · '))}. המצרכים, הכמויות, הערכים והעלות כאן מעודכנים.${d.swaps.some(x => x.why === 'gluten') ? ' ודאו שעל האריזה כתוב ״ללא גלוטן״.' : ''}</span></div>` : ''}
       <a href="cook.html?dish=${DISH_ID}${SLOT_ID ? '&slot=' + SLOT_ID : ''}&portions=${portions}" class="self-start inline-flex items-center gap-2 h-12 px-space-lg rounded-lg bg-primary text-on-primary font-label-lg text-label-lg shadow-md hover:bg-surface-tint active:scale-[0.98] transition">
         <span class="material-symbols-outlined fill-icon">skillet</span><span>התחל לבשל (מצב בישול מודרך)</span>
       </a>
@@ -479,19 +480,24 @@ function renderRecipe() {
     </div>`;
 
   // Ingredients scaled to the selected portions
-  const row = (pid, q, fresh) => {
+  const row = (pid, q, fresh, from) => {
     const p = RD.PRODUCTS[pid];
     const amount = q ? RD.fmtAmount(pid, q * portions) : 'לפי הטעם';
     return `<div class="flex items-center justify-between p-3 rounded-lg ${fresh ? 'border border-outline-variant/50' : 'bg-surface-container-low/40 border border-outline-variant/40'}">
       <div class="flex items-center gap-3">
         <span class="material-symbols-outlined ${fresh ? 'text-primary' : 'text-primary fill-icon'}">${fresh ? 'shopping_basket' : 'check_circle'}</span>
-        <span class="font-label-lg text-label-lg text-on-surface font-medium">${escR(p.name)}</span>
+        <span class="font-label-lg text-label-lg text-on-surface font-medium">${escR(p.name)}${from ? `<small class="block text-tertiary">במקום ${escR(RD.PRODUCTS[from].name)}</small>` : ''}</span>
       </div>
       <span class="font-numeric-stat text-sm font-semibold ${fresh ? 'text-primary' : 'text-on-surface'}">${amount}</span>
     </div>`;
   };
-  document.getElementById('ing-fresh').innerHTML = d.ing.filter(([pid]) => RD.PRODUCTS[pid].cat === 'fresh').map(([pid, q]) => row(pid, q, true)).join('') || '<p class="font-body-sm text-body-sm text-on-surface-variant">אין מתכלים — כל הרכיבים מהמזווה.</p>';
-  document.getElementById('ing-pantry').innerHTML = d.ing.filter(([pid]) => RD.PRODUCTS[pid].cat === 'pantry').map(([pid, q]) => row(pid, q, false)).join('') || '<p class="font-body-sm text-body-sm text-on-surface-variant">אין מוצרי מזווה במנה זו.</p>';
+  document.getElementById('ing-fresh').innerHTML = d.ing.filter(([pid]) => RD.PRODUCTS[pid].cat === 'fresh').map(([pid, q, from]) => row(pid, q, true, from)).join('') || '<p class="font-body-sm text-body-sm text-on-surface-variant">אין מתכלים — כל הרכיבים מהמזווה.</p>';
+  document.getElementById('ing-pantry').innerHTML = d.ing.filter(([pid]) => RD.PRODUCTS[pid].cat === 'pantry').map(([pid, q, from]) => row(pid, q, false, from)).join('') || '<p class="font-body-sm text-body-sm text-on-surface-variant">אין מוצרי מזווה במנה זו.</p>';
+  d.omitted.forEach((x) => {
+    const fresh = x.pid && RD.PRODUCTS[x.pid].cat === 'fresh';
+    document.getElementById(fresh ? 'ing-fresh' : 'ing-pantry').insertAdjacentHTML('beforeend',
+      `<div class="flex items-center justify-between p-3 rounded-lg border border-dashed border-outline-variant"><span class="font-label-lg text-label-lg text-on-surface-variant line-through">${escR(x.label)}</span><span class="font-label-md text-label-md text-on-surface-variant">הושמט לפי ההעדפות שלך</span></div>`);
+  });
   document.querySelectorAll('.portion-btn').forEach(b => {
     const on = Number(b.dataset.portions) === portions;
     b.setAttribute('aria-checked', on ? 'true' : 'false');
@@ -503,11 +509,12 @@ function renderRecipe() {
   if (notFlagship) {
     const fresh = d.ing.filter(([pid]) => RD.PRODUCTS[pid].cat === 'fresh').map(([pid]) => RD.PRODUCTS[pid].name);
     const stepKinds = window.ShelfSenseCook;
-    const steps = d.steps && d.steps.length ? d.steps.map(([text, min], i) => [stepKinds ? stepKinds.KIND_LABEL[stepKinds.classify(text)] : 'שלב ' + (i + 1), escR(text), min || 0]) : [
+    let steps = d.steps && d.steps.length ? d.steps.map(([text, min], i) => [stepKinds ? stepKinds.KIND_LABEL[stepKinds.classify(text)] : 'שלב ' + (i + 1), escR(text), min || 0]) : [
       ['הכנת המצרכים', 'שוטפים, חותכים ומודדים: ' + (fresh.join(', ') || 'מוצרי המזווה') + '.', 5],
       ['בישול', escR(d.desc), Math.max(3, d.prep - 8)],
       [d.type === 'anchor' ? 'חלוקה לקופסאות' : 'הגשה', d.type === 'anchor' ? `מחלקים ל-${portions} קופסאות ומקררים. מומלץ לאכול תוך 3–4 ימים.` : 'מרכיבים בצלחת ומגישים מיד.', 3]
     ];
+    if (d.changes.length && !(d.steps && d.steps.length)) steps = [['התאמות', escR(RD.changesNote(d)), 0]].concat(steps);
     document.getElementById('steps-grid').className = 'grid grid-cols-1 md:grid-cols-3 gap-space-md';
     document.getElementById('steps-grid').innerHTML = steps.map(([t, body, min], i) => `
       <div class="bg-surface-container-low/40 rounded-xl border border-outline-variant/60 p-space-md flex flex-col justify-between">
