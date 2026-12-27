@@ -48,3 +48,18 @@ test('CORS is granted only to the configured frontend', () => withServer(async (
   const other = await fetch(base + '/api/me', { method: 'OPTIONS', headers: { Origin: 'https://evil.example' } });
   assert.strictEqual(other.headers.get('access-control-allow-origin'), null);
 }));
+
+test('household routes need a valid token', () => withServer(async (base, calls) => {
+  assert.strictEqual((await fetch(base + '/api/household/members')).status, 401);
+  assert.strictEqual((await fetch(base + '/api/household/invites', { method: 'POST' })).status, 401);
+  assert.strictEqual(calls.length, 0);
+}));
+
+test('household members and disconnect are scoped to the signed-in user', () => withServer(async (base, calls) => {
+  const auth = { Authorization: 'Bearer good' };
+  assert.strictEqual((await fetch(base + '/api/household/members?user_id=someone-else', { headers: auth })).status, 200);
+  assert.deepStrictEqual(calls[0].params, ['user-1']);
+  const res = await fetch(base + '/api/household/members/link-9', { method: 'DELETE', headers: auth });
+  assert.strictEqual(res.status, 204);
+  assert.deepStrictEqual(calls[1].params, ['link-9', 'user-1']);
+}));

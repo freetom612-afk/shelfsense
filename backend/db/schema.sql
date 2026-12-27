@@ -113,3 +113,28 @@ CREATE POLICY orna_state_own ON public.orna_state
   FOR ALL TO authenticated
   USING (user_id = auth.user_id())
   WITH CHECK (user_id = auth.user_id());
+
+-- Household connections. Only the backend reads and writes these tables: the browser roles
+-- get no privileges and there is no RLS policy, so the Neon Data API cannot reach them.
+CREATE TABLE IF NOT EXISTS public.household_invites (
+  token text PRIMARY KEY,
+  inviter_id text NOT NULL,
+  rel text NOT NULL CHECK (rel IN ('partner', 'roommate', 'family')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  used_at timestamptz
+);
+
+CREATE TABLE IF NOT EXISTS public.household_links (
+  id text PRIMARY KEY,
+  user_a text NOT NULL,
+  user_b text NOT NULL,
+  rel text NOT NULL CHECK (rel IN ('partner', 'roommate', 'family')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (user_a, user_b),
+  CHECK (user_a <> user_b)
+);
+CREATE INDEX IF NOT EXISTS household_links_user_b ON public.household_links (user_b);
+
+REVOKE ALL ON public.household_invites, public.household_links FROM PUBLIC, anonymous, authenticated;
+ALTER TABLE public.household_invites ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.household_links ENABLE ROW LEVEL SECURITY;

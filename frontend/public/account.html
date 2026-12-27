@@ -62,7 +62,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-xs" role="radiogroup" aria-label="עם מי משתפים" id="rel-group"></div>
       </fieldset>
       <div id="share-code-box" class="flex flex-col gap-space-sm" hidden>
-        <p class="font-body-md text-body-md text-on-surface-variant">שלחו את הקוד לאדם הזה. הקוד כולל את התפריט השבועי, יעד הקלוריות וההגבלות שלכם, בלי סיסמה ובלי מייל. אחרי שיצטרף, הוא יקבל קוד חוזר. הדביקו אותו בחלק "יש לי קוד" כדי שהחיבור יהיה משני הצדדים.</p>
+        <p class="font-body-md text-body-md text-on-surface-variant">שלחו את הקוד לאדם הזה. אחרי האישור שלו תראו אחד את השני: שם, יעדים תזונתיים, הגבלות ותפריט שבועי. בלי סיסמה ובלי מייל.</p>
         <label for="my-code" class="sr-only">הקוד שלי</label>
         <textarea id="my-code" readonly rows="3" class="w-full rounded-lg border border-outline bg-surface-container-low p-2 code-box"></textarea>
         <div class="flex flex-wrap gap-space-sm">
@@ -70,7 +70,7 @@
           <button type="button" id="copy-link" class="h-11 px-space-md rounded-lg border border-outline font-label-lg text-label-lg hover:border-primary flex items-center gap-1"><span class="material-symbols-outlined" aria-hidden="true">link</span>העתקת קישור</button>
           <button type="button" id="share-code" class="h-11 px-space-md rounded-lg bg-primary text-on-primary font-label-lg text-label-lg hover:bg-surface-tint flex items-center gap-1" hidden><span class="material-symbols-outlined" aria-hidden="true">ios_share</span>שיתוף</button>
         </div>
-        <p class="font-label-md text-label-md text-on-surface-variant">אם התפריט שלכם ישתנה, שלחו קוד חדש.</p>
+        <p class="font-label-md text-label-md text-on-surface-variant">כל קוד מתאים לאדם אחד ותקף ל-7 ימים. שינויים בתפריט מתעדכנים אצל המחוברים בטעינת הדף.</p>
       </div>
     </div>
 
@@ -79,13 +79,13 @@
       <h3 class="font-headline-sm text-headline-sm">יש לי קוד</h3>
       <form id="join-form" class="flex flex-col sm:flex-row gap-space-sm" novalidate>
         <label for="join-input" class="sr-only">קוד שיתוף שקיבלתי</label>
-        <input id="join-input" type="text" class="flex-1 h-12 rounded-lg border border-outline bg-white px-3 code-box" placeholder="SS1.…" autocomplete="off" spellcheck="false"/>
+        <input id="join-input" type="text" class="flex-1 h-12 rounded-lg border border-outline bg-white px-3 code-box" placeholder="SS2.…" autocomplete="off" spellcheck="false"/>
         <button type="submit" class="h-12 px-space-lg rounded-lg bg-primary text-on-primary font-label-lg text-label-lg hover:bg-surface-tint">בדיקת הקוד</button>
       </form>
       <div id="join-confirm" class="hidden rounded-xl border-2 border-primary bg-primary-fixed/50 p-space-md flex flex-col gap-space-sm" aria-live="polite"></div>
     </div>
 
-    <!-- C. after joining: reply code + date night offer -->
+    <!-- C. after joining: confirmation + date night offer -->
     <div id="join-result" class="hidden rounded-xl border border-tertiary/50 bg-tertiary-fixed/50 p-space-md flex flex-col gap-space-sm" aria-live="polite"></div>
   </section>
 
@@ -105,8 +105,8 @@
   const MAX_OTHERS = 5;
   let H = SS.loadHousehold();
   let shareRel = '';
+  let myCode = '';
   let pending = null;
-  const save = () => SS.saveHousehold(H);
 
   function flash(msg, kind) {
     const el = $('status');
@@ -133,7 +133,17 @@
         <span class="material-symbols-outlined fill-icon text-primary" aria-hidden="true">${REL[k].icon}</span>${REL[k].label}</button>`;
     }).join('');
     $('share-code-box').hidden = !shareRel;
-    if (shareRel) $('my-code').value = SS.makeInvite(shareRel);
+    $('my-code').value = myCode;
+    ['copy-code', 'copy-link', 'share-code'].forEach((id) => { $(id).disabled = !myCode; });
+  }
+  async function chooseRel(rel) {
+    shareRel = rel; myCode = ''; renderShare();
+    document.querySelector(`.rel-btn[data-rel="${rel}"]`).focus();
+    const r = await SS.makeInvite(rel);
+    if (shareRel !== rel) return;
+    if (!r.ok) { flash(r.error, 'error'); return; }
+    myCode = r.code; renderShare();
+    const b = document.querySelector(`.rel-btn[data-rel="${rel}"]`); if (b) b.focus();
   }
   async function copyText(text, okMsg) {
     try { await navigator.clipboard.writeText(text); flash(okMsg); }
@@ -154,7 +164,7 @@
           <div class="flex flex-wrap items-center gap-space-xs"><span class="font-headline-sm text-headline-sm">${esc(m.name)}</span>
             <span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm inline-flex items-center gap-1"><span class="material-symbols-outlined text-[14px] fill-icon" aria-hidden="true">${r.icon}</span>${r.label}</span></div>
           <div class="font-body-md text-body-md text-on-surface-variant">${tier.label} • ${SS.num(m.calories)} קק״ל • ${SS.num(m.protein)}ג׳ חלבון${m.people > 1 ? ' • מבשל/ת ל-' + m.people : ''}</div>
-          ${when ? `<div class="font-label-md text-label-md text-on-surface-variant">הנתונים מ-${when}</div>` : ''}
+          ${when ? `<div class="font-label-md text-label-md text-on-surface-variant">${m.linked ? 'מחוברים מ-' + when + ' • מתעדכן אוטומטית' : 'העתק ישן מ-' + when + '. כדי שיתעדכן, התחברו מחדש בקוד חדש.'}</div>` : ''}
         </div>
         <button type="button" class="h-10 px-3 rounded-lg border border-outline font-label-md text-label-md hover:border-error hover:text-error" data-rm="${esc(m.id)}" aria-label="ניתוק החיבור עם ${esc(m.name)}">ניתוק</button>
       </li>`;
@@ -168,45 +178,36 @@
     const box = $('join-confirm');
     box.classList.remove('hidden');
     if (!r.ok) { pending = null; box.innerHTML = `<p class="font-label-lg text-label-lg text-error">${esc(r.error)}</p>`; return; }
-    pending = r.member;
+    pending = r.invite;
     const m = pending, rel = REL[m.rel];
-    box.innerHTML = `<h4 class="font-headline-sm text-headline-sm">${esc(m.name)} משתף/ת איתך את התפריט (${rel.label})</h4>
-      <p class="font-body-md text-body-md">${SS.TIERS[m.tier].label} • ${SS.num(m.calories)} קק״ל ביום • ${Object.keys(m.menu).length} ארוחות בתפריט השבועי. החיבור משפיע רק על הסל המשותף שלכם.</p>
+    box.innerHTML = `<h4 class="font-headline-sm text-headline-sm">${esc(m.name)} רוצה להתחבר אליכם (${rel.label})</h4>
+      <p class="font-body-md text-body-md">אחרי האישור תראו אחד את השני: שם, יעדים תזונתיים, הגבלות ותפריט שבועי. כל אחד יכול לנתק בכל רגע.</p>
       <div class="flex gap-space-sm"><button type="button" id="join-yes" class="h-12 px-space-lg rounded-lg bg-primary text-on-primary font-label-lg text-label-lg">אישור וחיבור</button><button type="button" id="join-no" class="h-12 px-space-lg rounded-lg border border-outline font-label-lg text-label-lg">ביטול</button></div>`;
     $('join-yes').addEventListener('click', approve);
     $('join-no').addEventListener('click', () => { pending = null; box.classList.add('hidden'); });
     $('join-yes').focus();
   }
 
-  function approve() {
-    const m = pending; if (!m) return;
-    H = SS.loadHousehold();
-    const i = H.members.findIndex((x) => x.id === m.id || x.name === m.name);
-    if (i >= 0) H.members[i] = m;
-    else if (H.members.length >= MAX_OTHERS) { flash('אפשר לחבר עד ' + MAX_OTHERS + ' אנשים.', 'error'); return; }
-    else H.members.push(m);
-    save(); pending = null;
+  async function approve() {
+    const invite = pending; if (!invite) return;
+    pending = null; $('join-yes').disabled = true;
+    const r = await SS.acceptInvite(invite.token);
+    if (!r.ok) { showConfirm(r); return; }
     $('join-confirm').classList.add('hidden'); $('join-input').value = '';
     renderMembers();
-    showResult(m);
+    showResult(r.member);
     history.replaceState(null, '', location.pathname);
   }
 
   function showResult(m) {
     const box = $('join-result'), rel = REL[m.rel];
     box.classList.remove('hidden');
-    const reply = SS.makeInvite(m.rel);
     box.innerHTML = `<h4 class="font-headline-sm text-headline-sm flex items-center gap-2"><span class="material-symbols-outlined fill-icon text-tertiary" aria-hidden="true">check_circle</span>התחברתם ל${esc(m.name)} (${rel.label})</h4>
-      <p class="font-body-md text-body-md">כדי שגם ${esc(m.name)} יראה אתכם, שלחו לו/ה את הקוד שלכם:</p>
-      <label for="reply-code" class="sr-only">קוד חוזר</label>
-      <textarea id="reply-code" readonly rows="3" class="w-full rounded-lg border border-outline bg-white p-2 code-box"></textarea>
-      <div class="flex flex-wrap gap-space-sm"><button type="button" id="reply-copy" class="h-11 px-space-md rounded-lg border border-outline font-label-lg text-label-lg hover:border-primary">העתקת הקוד החוזר</button></div>
+      <p class="font-body-md text-body-md">${esc(m.name)} כבר רואה גם אתכם. אין צורך לשלוח קוד בחזרה.</p>
       ${m.rel === 'partner' ? `<div class="rounded-xl bg-surface-container-lowest border border-secondary/40 p-space-md flex flex-col gap-space-sm">
           <h5 class="font-headline-sm text-headline-sm flex items-center gap-2"><span class="material-symbols-outlined fill-icon text-secondary" aria-hidden="true">wine_bar</span>רוצים ערב דייט?</h5>
           <p class="font-body-md text-body-md text-on-surface-variant">אפשר להוסיף לסל המשותף ארוחה מיוחדת לשניים, בנוסף לתפריט השבועי של כל אחד.</p>
           <div class="flex flex-wrap gap-space-sm"><button type="button" id="date-yes" class="h-11 px-space-lg rounded-lg bg-primary text-on-primary font-label-lg text-label-lg">כן, לבחירת מנה</button><button type="button" id="date-no" class="h-11 px-space-lg rounded-lg border border-outline font-label-lg text-label-lg">אולי אחר כך</button></div></div>` : ''}`;
-    $('reply-code').value = reply;
-    $('reply-copy').addEventListener('click', () => { navigator.clipboard.writeText(reply).then(() => flash('הקוד הועתק. שלחו אותו אל ' + m.name + '.'), () => { $('reply-code').select(); flash('הטקסט מסומן, אפשר להעתיק ידנית.', 'error'); }); });
     if (m.rel === 'partner') {
       $('date-yes').addEventListener('click', async () => {
         const h = SS.loadHousehold(); const opts = D.dateNightOptions([SS.selfMember(), m]);
@@ -220,21 +221,28 @@
 
   // ---------- events ----------
   document.addEventListener('click', (e) => {
-    const r = e.target.closest('.rel-btn'); if (r) { shareRel = r.dataset.rel; renderShare(); const b = document.querySelector(`.rel-btn[data-rel="${shareRel}"]`); if (b) b.focus(); return; }
+    const r = e.target.closest('.rel-btn'); if (r) { chooseRel(r.dataset.rel); return; }
     const rm = e.target.closest('[data-rm]');
-    if (rm) { H = SS.loadHousehold(); const gone = H.members.find((x) => x.id === rm.dataset.rm); H.members = H.members.filter((x) => x.id !== rm.dataset.rm); if (H.dateNight.with === rm.dataset.rm) H.dateNight = { on: false, dish: '', with: '' }; save(); renderMembers(); flash('החיבור עם ' + (gone ? gone.name : 'האדם') + ' נותק.'); }
+    if (rm) {
+      rm.disabled = true;
+      SS.removeMember(rm.dataset.rm).then((res) => {
+        renderMembers();
+        if (res.ok) flash('החיבור עם ' + (res.name || 'האדם') + ' נותק.');
+        else flash('לא ניתן לנתק כרגע. נסו שוב בעוד רגע.', 'error');
+      });
+    }
   });
-  $('join-form').addEventListener('submit', (e) => { e.preventDefault(); showConfirm(SS.parseInvite($('join-input').value)); });
-  $('copy-code').addEventListener('click', () => copyText($('my-code').value, 'הקוד הועתק. שלחו אותו לאדם שבחרתם.'));
-  $('copy-link').addEventListener('click', () => copyText(SS.inviteLink(shareRel), 'הקישור הועתק. מי שיפתח אותו יראה בקשת חיבור.'));
+  $('join-form').addEventListener('submit', async (e) => { e.preventDefault(); showConfirm(await SS.parseInvite($('join-input').value)); });
+  $('copy-code').addEventListener('click', () => copyText(myCode, 'הקוד הועתק. שלחו אותו לאדם שבחרתם.'));
+  $('copy-link').addEventListener('click', () => copyText(SS.inviteLink(myCode), 'הקישור הועתק. מי שיפתח אותו יראה בקשת חיבור.'));
   if (navigator.share) {
     $('share-code').hidden = false;
-    $('share-code').addEventListener('click', () => { navigator.share({ title: 'ShelfSense', text: 'מתחברים ב-ShelfSense לסל קניות משותף', url: SS.inviteLink(shareRel) }).catch(() => {}); });
+    $('share-code').addEventListener('click', () => { navigator.share({ title: 'ShelfSense', text: 'מתחברים ב-ShelfSense לסל קניות משותף', url: SS.inviteLink(myCode) }).catch(() => {}); });
   }
 
   // opened from an invite link: show the confirmation straight away
   const j = new URLSearchParams(location.search).get('join');
-  if (j) { $('join-input').value = j; showConfirm(SS.parseInvite(j)); }
+  if (j) { $('join-input').value = j; SS.parseInvite(j).then(showConfirm); }
 
   window.addEventListener('shelfsense:change', () => { renderProfile(); renderShare(); renderMembers(); });
   renderProfile(); renderShare(); renderMembers();

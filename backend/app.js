@@ -1,5 +1,6 @@
 // ShelfSense API. All user data is scoped to the user id taken from a verified Neon Auth token.
 const express = require('express');
+const { householdRouter } = require('./household');
 
 const TABLES = {
   profile: {
@@ -25,7 +26,7 @@ function createApp({ db, verifyToken, allowedOrigins }) {
     if (origin && allowedOrigins.includes(origin)) {
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
-      res.setHeader('Access-Control-Allow-Methods', 'GET, PUT, OPTIONS');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, PUT, POST, DELETE, OPTIONS');
       res.setHeader('Access-Control-Max-Age', '600');
     }
     if (req.method === 'OPTIONS') return res.sendStatus(204);
@@ -51,8 +52,7 @@ function createApp({ db, verifyToken, allowedOrigins }) {
     res.json({ products: byId(products), dishes: byId(dishes) });
   });
 
-  const me = express.Router();
-  me.use(async (req, res, next) => {
+  const requireUser = async (req, res, next) => {
     const match = /^Bearer (.+)$/.exec(req.headers.authorization || '');
     if (!match) return res.status(401).json({ message: 'AUTH_REQUIRED' });
     try {
@@ -61,7 +61,10 @@ function createApp({ db, verifyToken, allowedOrigins }) {
       return res.status(401).json({ message: 'AUTH_REQUIRED' });
     }
     next();
-  });
+  };
+
+  const me = express.Router();
+  me.use(requireUser);
 
   me.get('/', async (req, res) => {
     const out = {};
@@ -90,6 +93,7 @@ function createApp({ db, verifyToken, allowedOrigins }) {
   });
 
   app.use('/api/me', me);
+  app.use('/api/household', requireUser, householdRouter(db));
   app.use((req, res) => res.status(404).json({ message: 'NOT_FOUND' }));
   app.use((err, req, res, next) => {
     // 22xxx / 23xxx: the database rejected the values (type or CHECK constraint)

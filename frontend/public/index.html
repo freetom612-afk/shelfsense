@@ -291,6 +291,8 @@
         /* Hero Showcase Mockup */
         .hero-mockup-wrapper {
             position: relative;
+            display: flex;
+            flex-direction: column;
         }
 
         .mockup-card-main {
@@ -348,8 +350,11 @@
         }
 
         .float-badge.left {
-            top: -20px;
-            left: -20px;
+            /* its own row above the preview, so it never covers the title bar */
+            position: relative;
+            order: -1;
+            align-self: flex-end;
+            margin-bottom: 12px;
             animation-delay: 0s;
         }
 
@@ -979,6 +984,16 @@
 
         /* ===== RESPONSIVE ===== */
         .nav-inner .logo-wrap, .nav-actions .btn { white-space: nowrap; }
+        /* Text size (CSS zoom) does not change media queries, so the header follows its real width. */
+        .nav-inner { container-type: inline-size; flex-wrap: wrap; height: auto; min-height: 76px; column-gap: 12px; }
+        .nav-inner .logo-badge, .nav-inner:has(#ss-user-slot) .cta-more { display: none; } /* no room for the tagline beside five links */
+        @container (max-width: 1100px) {
+            .nav-menu { order: 3; width: 100%; flex-wrap: wrap; justify-content: center; row-gap: 4px; padding-bottom: 10px; }
+            .logo-badge { display: none; }
+        }
+        @container (max-width: 340px) {
+            .logo-wrap, .nav-actions { margin-block: 6px; }
+        }
         @media (max-width: 1360px) { .logo-badge { display: none; } }
         @media (max-width: 480px) { .cta-more { display: none; } }
         @media (max-width: 1200px) { .nav-menu { display: none; } }
@@ -997,7 +1012,7 @@
         @media (max-width: 768px) {
             .nav-menu { display: none; }
             .container { padding: 0 16px; }
-            .nav-inner { height: 64px; gap: 8px; }
+            .nav-inner { min-height: 64px; gap: 8px; }
             .logo-badge, .nav-actions .btn-secondary { display: none; }
             .nav-actions .btn-primary { padding: 8px 12px; font-size: 0.8rem; white-space: nowrap; }
             .logo-wrap { font-size: 1.2rem; gap: 8px; }
@@ -1005,7 +1020,6 @@
             .hero-cta-group { flex-direction: column; align-items: stretch; }
             .hero-cta-group .btn { width: 100%; }
             .hero-guarantee { flex-wrap: wrap; gap: 6px 10px; }
-            .float-badge.left { left: 8px; top: -16px; }
             .float-badge.right { right: 8px; bottom: -16px; }
             .section-padding { padding: 56px 0; }
             .section-title { font-size: 1.7rem; }
@@ -1020,6 +1034,7 @@
             .cta-banner { padding: 40px 20px; }
             .cta-banner h2 { font-size: 2rem; }
         }
+        @media (min-width:768px){main .container{padding-inline:80px}}
     </style>
 </head>
 <body>

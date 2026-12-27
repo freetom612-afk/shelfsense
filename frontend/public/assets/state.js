@@ -3,7 +3,7 @@
  *   shelfsense_profile   — onboarding result (body data, goal, macros, budget tier, people, restrictions, dislikes)
  *   shelfsense_menu      — dashboard dish swaps per slot { anchor1: dishId, anchor2: dishId }
  *   shelfsense_cart      — cart choices { store, brands: {productId: brandIdx}, removed, extraPacks, pantryAdded }
- *   shelfsense_household — household (couple / roommates): linked members (invite-code snapshots), date night, shared cart choices
+ *   shelfsense_household — household (couple / roommates): linked members (from the backend), date night, shared cart choices
  * Menu and cart contents are computed from assets/data.js (load it before this file).
  * Every page loads this file and marks elements with data-ss="<field>" to be filled in.
  */
@@ -118,39 +118,98 @@
       fat: p.fat, restrictions: p.restrictions || [], dislikes: p.dislikes || [], people: clampPeople(p.people), menu: currentMenu() };
   }
 
-  // Invite code = 'SS1.' + base64url(JSON snapshot of a person's profile summary + weekly menu). No password, no email, no server.
-  const b64u = {
-    enc(str) { let s = ''; new TextEncoder().encode(str).forEach((b) => { s += String.fromCharCode(b); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },
-    dec(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return new TextDecoder().decode(Uint8Array.from(atob(s), (c) => c.charCodeAt(0))); }
+  // ---------- connections between accounts (stored by the backend, so both sides see them) ----------
+  // The code holds only a random single-use token; no personal data travels inside it.
+  const api = (path, opts) => window.ShelfSenseNeon.rest('/api/household' + path, opts);
+  const INVITE_ERRORS = {
+    INVITE_NOT_FOUND: 'הקוד לא תקף: הוא כבר נוצל, פג תוקפו או הועתק חלקית. בקשו קוד חדש.',
+    OWN_INVITE: 'זה הקוד שלכם. שלחו אותו לאדם שרוצים להתחבר אליו.',
+    HOUSEHOLD_FULL: 'אפשר לחבר עד 5 אנשים.'
   };
-  // rel = how YOU relate to the person who will receive the code (partner / roommate / family)
-  function makeInvite(rel) {
-    const m = selfMember();
-    return 'SS1.' + b64u.enc(JSON.stringify({ v: 1, q: RELATIONS[rel] ? rel : 'family', n: m.name, t: m.tier, k: m.calories, p: m.protein, c: m.carbs, f: m.fat, r: m.restrictions, d: m.dislikes, x: m.people, m: m.menu }));
+  const inviteError = (err) => ({ ok: false, error: INVITE_ERRORS[err && err.message] || 'לא ניתן להגיע לשרת כרגע. נסו שוב בעוד רגע.' });
+  const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001F<>]/g, '').trim().slice(0, n);
+  // so the other side sees the current name, targets and menu as soon as the accounts are linked
+  async function pushMine() {
+    ['profile', 'menu', 'orna'].forEach((k) => scheduleCloudSave(k, false));
+    await flushCloud();
   }
-  function inviteLink(rel) { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'account.html?join=' + encodeURIComponent(makeInvite(rel)); }
-  /** Validate and sanitise an invite code (or a link containing one). Returns { ok, member } or { ok:false, error }. */
-  function parseInvite(input) {
-    const D = window.ShelfSenseData;
+
+  // rel = how YOU relate to the person who will receive the code (partner / roommate / family)
+  async function makeInvite(rel) {
+    try {
+      await pushMine();
+      const r = await api('/invites', { method: 'POST', body: { rel: RELATIONS[rel] ? rel : 'family' } });
+      return { ok: true, code: 'SS2.' + r.token };
+    } catch (err) { return inviteError(err); }
+  }
+  function inviteLink(code) { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'account.html?join=' + encodeURIComponent(code); }
+  /** Check a code (or a link containing one). Returns { ok, invite: { token, name, rel } } or { ok:false, error }. */
+  async function parseInvite(input) {
     let code = String(input || '').trim();
     const m = code.match(/[?&]join=([^&\s#]+)/); if (m) code = decodeURIComponent(m[1]);
-    if (!code.startsWith('SS1.')) return { ok: false, error: 'הקוד לא תקין. הוא צריך להתחיל ב-SS1.' };
-    let o;
-    try { o = JSON.parse(b64u.dec(code.slice(4))); } catch (e) { return { ok: false, error: 'לא ניתן לקרוא את הקוד. כדאי להעתיק אותו שוב במלואו.' }; }
-    if (!o || o.v !== 1 || typeof o.m !== 'object' || !o.m) return { ok: false, error: 'גרסת הקוד לא נתמכת.' };
-    const menu = {};
-    Object.keys(o.m).forEach((slot) => { if (D && D.SLOTS[slot] && D.DISHES[o.m[slot]]) menu[slot] = o.m[slot]; });
-    if (!Object.keys(menu).length) return { ok: false, error: 'בקוד אין תפריט שבועי תקין.' };
-    const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001F<>]/g, '').trim().slice(0, n);
-    const num1 = (v, lo, hi) => { v = Number(v); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : lo; };
+    if (code.startsWith('SS1.')) return { ok: false, error: 'זה קוד מהגרסה הישנה. בקשו מהשולח קוד חדש.' };
+    const t = code.match(/^SS2\.([A-Za-z0-9_-]{10,64})$/);
+    if (!t) return { ok: false, error: 'הקוד לא תקין. הוא צריך להתחיל ב-SS2.' };
+    try {
+      const r = await api('/invites/' + t[1]);
+      return { ok: true, invite: { token: t[1], name: str(r.name, 30) || 'חבר/ה', rel: RELATIONS[r.rel] ? r.rel : 'family' } };
+    } catch (err) { return inviteError(err); }
+  }
+  async function acceptInvite(token) {
+    try {
+      await pushMine();
+      const r = await api('/invites/' + token + '/accept', { method: 'POST', body: {} });
+      await refreshLinks();
+      const member = loadHousehold().members.find((x) => x.id === r.id);
+      return member ? { ok: true, member } : inviteError();
+    } catch (err) { return inviteError(err); }
+  }
+
+  function toMember(row) {
+    const D = window.ShelfSenseData;
+    const num1 = (v, lo, hi, def) => { const x = Number(v); return v != null && Number.isFinite(x) ? Math.max(lo, Math.min(hi, Math.round(x))) : def; };
     const arr = (v) => (Array.isArray(v) ? v.slice(0, 20).map((x) => str(x, 30)).filter(Boolean) : []);
+    const overrides = {};
+    Object.keys(row.overrides || {}).forEach((slot) => { const id = row.overrides[slot]; if (!D || (D.SLOTS[slot] && D.DISHES[id])) overrides[slot] = id; });
     const member = {
-      rel: RELATIONS[o.q] ? o.q : 'family', name: str(o.n, 30) || 'חבר/ה', tier: TIERS[o.t] ? o.t : 'balanced', calories: num1(o.k, 1000, 6000), protein: num1(o.p, 0, 500), carbs: num1(o.c, 0, 900), fat: num1(o.f, 0, 400),
-      restrictions: arr(o.r), dislikes: arr(o.d), people: clampPeople(o.x), menu, addedAt: Date.now()
+      id: str(row.id, 64), linked: true, rel: RELATIONS[row.rel] ? row.rel : 'family', name: str(row.display_name, 30) || 'חבר/ה',
+      tier: TIERS[row.tier] ? row.tier : 'balanced', calories: num1(row.calories, 800, 8000, 2150), protein: num1(row.protein, 0, 500, 165),
+      carbs: num1(row.carbs, 0, 1200, 190), fat: num1(row.fat, 0, 400, 62), restrictions: arr(row.restrictions), dislikes: arr(row.dislikes),
+      people: clampPeople(row.people), addedAt: Date.parse(row.created_at) || Date.now()
     };
-    let h = 5381; const sig = member.name + JSON.stringify(menu); for (let i = 0; i < sig.length; i++) h = ((h << 5) + h + sig.charCodeAt(i)) >>> 0;
-    member.id = 'm_' + h.toString(16);
-    return { ok: true, member };
+    member.menu = D ? D.buildMenu(member, overrides) : overrides;
+    return member;
+  }
+
+  /** Replace the linked members with what the server holds now. Returns false when the server can't be reached. */
+  async function refreshLinks() {
+    if (!hasNeonSession()) return false;
+    const owner = KEYS.household;
+    let rows;
+    try { rows = (await api('/members')).members; } catch (e) { return false; }
+    if (!Array.isArray(rows) || owner !== KEYS.household) return false;
+    const h = loadHousehold();
+    const linked = rows.map(toMember);
+    // an old one-way snapshot of someone who is now linked would count them twice
+    const old = h.members.filter((m) => !m.linked && !linked.some((l) => l.name === m.name));
+    const members = linked.concat(old);
+    if (JSON.stringify(members) !== JSON.stringify(h.members)) {
+      write(owner, Object.assign(h, { members }));
+      notify(owner, 'cloud');
+    }
+    return true;
+  }
+  async function removeMember(id) {
+    const gone = loadHousehold().members.find((x) => x.id === id);
+    if (gone && gone.linked) {
+      try { await api('/members/' + encodeURIComponent(id), { method: 'DELETE' }); }
+      catch (e) { return { ok: false }; }
+    }
+    const next = loadHousehold();
+    next.members = next.members.filter((x) => x.id !== id);
+    if (next.dateNight.with === id) next.dateNight = { on: false, dish: '', with: '' };
+    saveHousehold(next);
+    return { ok: true, name: gone ? gone.name : '' };
   }
 
   const loadOrna = () => read(KEYS.orna) || null;
@@ -188,7 +247,9 @@
     else if (kind === 'menu') job = N.upsertMenu(loadMenu(), opts);
     else if (kind === 'cart') job = N.upsertCart(loadCart(), opts);
     else if (kind === 'orna') {
-      const meta = { people: clampPeople(loadProfile().people), household: loadHousehold() };
+      const h = loadHousehold();
+      // linked members live in their own server table; never copy another account's data into this one
+      const meta = { people: clampPeople(loadProfile().people), household: Object.assign({}, h, { members: h.members.filter((m) => !m.linked) }) };
       job = N.upsertOrna(loadOrna(), loadOrnaA11y(), opts, meta);
     }
     else return Promise.resolve(null);
@@ -263,10 +324,13 @@
           notify(KEYS.ornaA11y, 'cloud');
         }
         if (data.household) {
-          write(KEYS.household, normalizeHousehold(data.household));
+          const next = normalizeHousehold(data.household);
+          next.members = loadHousehold().members.filter((m) => m.linked).concat(next.members.filter((m) => !m.linked));
+          write(KEYS.household, next);
           notify(KEYS.household, 'cloud');
         }
       }
+      await refreshLinks();
       apply();
       return { ok: true, data };
     } catch (err) {
@@ -430,7 +494,7 @@
   window.ShelfSense = {
     KEYS, TIERS, GOALS, ACTIVITY, DEFAULT_PROFILE,
     calcMacros, loadProfile, saveProfile, loadMenu, saveMenu, loadCart, saveCart, loadOrna, saveOrna, loadOrnaA11y, saveOrnaA11y, currentMenu, currentCart,
-    clampPeople, RELATIONS, loadHousehold, saveHousehold, selfMember, makeInvite, inviteLink, parseInvite,
+    clampPeople, RELATIONS, loadHousehold, saveHousehold, selfMember, makeInvite, inviteLink, parseInvite, acceptInvite, refreshLinks, removeMember,
     syncFromCloud, flushCloud,
     num, money, fields, apply
   };

@@ -1767,6 +1767,11 @@
         body.ss-orna-right #orna-fab { padding: 6px; }
       }
       /* Still over a total while scrolling: step aside until it has passed (stays reachable by keyboard) */
+      /* Cart and dashboard, and enlarged text anywhere: only the round button, so it does not cover headings */
+      body.ss-orna-right #orna-nudge, body.ss-orna-right .orna-fab-text,
+      html.ss-s1 #orna-nudge, html.ss-s2 #orna-nudge, html.ss-s3 #orna-nudge,
+      html.ss-s2 .orna-fab-text, html.ss-s3 .orna-fab-text { display: none; }
+      body.ss-orna-right #orna-fab { padding: 6px; }
       #orna-fab-wrap > .orna-covering:not(:focus-within) { opacity: 0; pointer-events: none; }
       #orna-nudge {
         background: var(--orna-surface); color: var(--orna-text); border: 1px solid var(--orna-border);
@@ -2219,7 +2224,7 @@
     }
   }
 
-  // Never cover a price: while the closed bubble (or its tip) overlaps a ₪ amount inside [data-orna-avoid], it steps aside
+  // Never cover a price or a heading: while the closed bubble (or its tip) overlaps one, it steps aside
   function watchTotals() {
     const wrap = document.getElementById('orna-fab-wrap');
     if (!wrap) return;
@@ -2234,6 +2239,10 @@
           range.selectNodeContents(walker.currentNode);
           rects.push(...range.getClientRects());
         }
+      });
+      document.querySelectorAll('main h1, main h2, main h3').forEach((el) => {
+        range.selectNodeContents(el);
+        rects.push(...range.getClientRects());
       });
       return rects;
     };
