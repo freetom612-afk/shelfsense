@@ -1,6 +1,8 @@
 {
   "name": "shelfsense-frontend",
-  "version": "1.0.0",  "description": "ShelfSense web app",
+  "version": "1.0.0",
+  "description": "ShelfSense web app",
+  "private": true,
   "scripts": { "start": "node server.js" },
   "engines": { "node": ">=22" }
 }
