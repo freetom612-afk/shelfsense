@@ -1,7 +1,6 @@
 {
   "name": "shelfsense-backend",
-  "version": "1.0.0",
-  "private": true,
+  "version": "1.0.0",  "description": "ShelfSense API",
   "scripts": {
     "start": "node server.js",
     "migrate": "node scripts/migrate.js",
