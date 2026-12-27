@@ -571,7 +571,7 @@
     const act = SS.ACTIVITY[p.activity] || SS.ACTIVITY.moderate;
     const slots = Object.keys(D.SLOTS).map((slot) => {
       const id = menu[slot];
-      const dish = id ? D.DISHES[id] : null;
+      const dish = id ? D.dishFor(id, p) : null;
       return {
         slot,
         label: D.SLOTS[slot].label,
@@ -600,7 +600,7 @@
   }
 
   function buildDishDetailPayload(dishId, slot) {
-    const d = D.DISHES[dishId];
+    const d = D.dishFor(dishId, SS.loadProfile());
     if (!d) return null;
     const fresh = [];
     const pantry = [];
@@ -616,7 +616,7 @@
       slot: slot || null,
       slotLabel: slot && D.SLOTS[slot] ? D.SLOTS[slot].label : null,
       name: d.name,
-      desc: d.desc,
+      desc: d.changes.length ? d.desc + ' (הותאם: ' + d.changes.join(' · ') + ')' : d.desc,
       kcal: d.kcal,
       protein: d.protein,
       carbs: d.carbs,
@@ -1255,7 +1255,7 @@
       const notes = [];
       if (rd.clearRestrictions) notes.push('הסרתי הגבלות תזונה');
       else if (rd.addRestrictions.length) notes.push(`העדפות: ${rd.addRestrictions.join(', ')}`);
-      if (rd.dislikes.length) notes.push(`הסרתי מהתפריט: ${rd.dislikes.join(', ')}`);
+      if (rd.dislikes.length) notes.push(`סימנתי שלא אוהבים: ${rd.dislikes.join(', ')}. מנות שבהן זה רכיב מרכזי יוצאות, ובשאר הוא מוחלף או מושמט`);
       if (notes.length) acks.push(`עודכן — ${notes.join(' | ')}.`);
       touched = true;
     }
@@ -1329,7 +1329,7 @@
     overrides[slot] = dishId;
     SS.saveMenu(overrides);
     SS.apply();
-    const dish = D.DISHES[dishId];
+    const dish = D.dishFor(dishId, SS.loadProfile());
     return {
       role: 'orna',
       text: `בוצע! החלפתי את **${D.SLOTS[slot].label}** ל-**${dish.name}** (${dish.kcal} קק״ל, ${dish.protein}ג׳ חלבון) ✅\nהדשבורד וסל הקניות כבר עודכנו בהתאם.`,

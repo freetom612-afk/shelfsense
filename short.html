@@ -215,7 +215,7 @@
 
   // ---------- build the timeline for one dish (always <= MAX seconds) ----------
   function buildScenes(id) {
-    const d = D.DISHES[id];
+    const d = window.ShelfSense ? D.dishFor(id, window.ShelfSense.loadProfile()) : D.DISHES[id];
     const serv = d.type === 'anchor' ? 3 : 1;
     const all = d.ing.map(([pid, q]) => ({ pid, q, p: D.PRODUCTS[pid] })).filter((x) => x.p);
     const fresh = all.filter((x) => x.p.cat === 'fresh');
