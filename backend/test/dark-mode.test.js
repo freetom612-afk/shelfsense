@@ -253,3 +253,12 @@ test('schema.sql adds theme_pref column idempotently with CHECK constraint', () 
   assert.ok(sql.includes("theme_pref text NOT NULL DEFAULT 'light' CHECK (theme_pref IN ('light', 'dark', 'system'))"));
   assert.ok(sql.includes('ADD COLUMN IF NOT EXISTS theme_pref'));
 });
+
+test('auth.js defines dark fallback styles for index.html and recipe.html keeps inverse-on-surface on video overlays', () => {
+  const authJs = read('frontend/public/assets/auth.js');
+  assert.ok(authJs.includes('html.dark #ss-user-btn{background:rgb(var(--ss-surface-container-lowest,19 28 46))'));
+  assert.ok(authJs.includes('html.dark #ss-user-menu{background:rgb(var(--ss-surface-container-lowest,19 28 46))'));
+  const recipeHtml = read('frontend/public/recipe.html');
+  assert.ok(!recipeHtml.includes('bg-inverse-surface/80 backdrop-blur-md text-surface'));
+  assert.ok(recipeHtml.includes('bg-inverse-surface/80 backdrop-blur-md text-inverse-on-surface'));
+});
