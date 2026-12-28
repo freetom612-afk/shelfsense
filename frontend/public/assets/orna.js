@@ -1,7 +1,8 @@
-/* ShelfSense — Orna v2 (אורנה), the in-app personal nutritionist agent.
- * Runs 100% locally in the browser (no server / no API key required).
- * - Strict topic guardrail: blocks off-topic subjects, small-talk drift, prompt injection, and clinical medical advice.
- * - Smooth, interactive Hebrew conversation: short-term context memory, dish/cart/nutrition Q&A,
+/* ShelfSense — Orna v3 (אורנה), the in-app personal AI nutritionist agent.
+ * Powered by ShelfSense backend (/api/orna/chat -> Gemini Interactions API) when available,
+ * with automatic graceful fallback to the local browser rule engine (no key / offline).
+ * - 4-layer strict topic guardrail: blocks off-topic subjects, small-talk drift, prompt injection, and clinical medical advice.
+ * - Smooth, interactive Hebrew conversation: live context memory, dish/cart/nutrition/progress Q&A,
  *   inline interactive cards (activity, metrics, preferences, dish detail, live swaps), undo stack, and voice support.
  * - Dedicated Accessibility Center scoped to everything related to Orna (text scale, high contrast, dark mode,
  *   readable spacing, reduced motion, large touch targets, strong focus rings, TTS auto-read & speed, wide panel).
@@ -1690,6 +1691,8 @@
       #orna-root[data-a11y-theme="dark"] .orna-chip { background: #1E293B; color: #5EEAD4; border-color: #14B8A6; }
       #orna-root[data-a11y-theme="dark"] .orna-chip:hover { background: #134E4A; color: #FFFFFF; }
       #orna-root[data-a11y-theme="dark"] .orna-block-badge { background: #78350F; color: #FEF3C7; }
+      #orna-root[data-a11y-theme="dark"] .orna-mode-pill[data-mode="ai"] { background: #042F2E; color: #CCFBF1; border-color: #5EEAD4; }
+      #orna-root[data-a11y-theme="dark"] .orna-mode-pill[data-mode="local"] { background: rgba(15, 23, 42, 0.55); color: #E2E8F0; border-color: #94A3B8; }
 
       /* ---- High Contrast Theme (WCAG AAA) ---- */
       #orna-root[data-a11y-theme="high-contrast"] {
@@ -1742,6 +1745,11 @@
       #orna-root[data-a11y-theme="high-contrast"] .orna-card-foot,
       #orna-root[data-a11y-theme="high-contrast"] .orna-block-badge {
         background: #000000; color: #FFFFFF; border: 1.5px solid #FACC15;
+      }
+      #orna-root[data-a11y-theme="high-contrast"] .orna-mode-pill,
+      #orna-root[data-a11y-theme="high-contrast"] .orna-mode-pill[data-mode="ai"],
+      #orna-root[data-a11y-theme="high-contrast"] .orna-mode-pill[data-mode="local"] {
+        background: #000000; color: #FACC15; border: 2px solid #FACC15;
       }
 
       /* ---- Readable Spacing ---- */
@@ -1894,6 +1902,9 @@
       .orna-header-avatar { width: 38px; height: 38px; border-radius: 9999px; overflow: hidden; flex-shrink: 0; border: 2px solid #99F6E4; }
       .orna-header-name { font-size: min(calc(15px * var(--orna-scale)), 19px); font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
       .orna-role-pill { font-size: min(calc(10px * var(--orna-scale)), 12.5px); font-weight: 600; background: #D97706; color: #FFFFFF; padding: 2px 7px; border-radius: 9999px; white-space: nowrap; }
+      .orna-mode-pill { font-size: min(calc(10px * var(--orna-scale)), 12px); font-weight: 600; padding: 2px 7px; border-radius: 9999px; white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; border: 1px solid transparent; }
+      .orna-mode-pill[data-mode="ai"] { background: #042F2E; color: #CCFBF1; border-color: #5EEAD4; }
+      .orna-mode-pill[data-mode="local"] { background: rgba(15, 23, 42, 0.34); color: #F8FAFC; border-color: rgba(255,255,255,0.28); }
       .orna-header-sub { font-size: min(calc(11px * var(--orna-scale)), 13.5px); color: #CCFBF1; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .orna-header-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; margin-inline-start: auto; }
       .orna-icon-btn {
@@ -2163,6 +2174,8 @@
   let session = null;
   let rootEl = null;
   let a11yOpen = false;
+  let aiStatus = { checked: false, enabled: false, model: '' };
+  let isBusy = false;
   let activeRecognition = null;
 
   function announceSR(msg) {
@@ -2361,6 +2374,7 @@
               <div class="orna-header-name">
                 <span>אורנה</span>
                 <span class="orna-role-pill">תזונאית ShelfSense</span>
+                <span class="orna-mode-pill" id="orna-mode-pill" data-mode="local" title="אורנה פועלת במנוע מקומי בדפדפן">מצב מקומי</span>
               </div>
               <div class="orna-header-sub">תזונה, פעילות ובניית תפריט אישי</div>
             </div>
@@ -2386,7 +2400,7 @@
         <div class="orna-feed" id="orna-feed" aria-live="polite"></div>
         <div class="orna-quick-bar" id="orna-quick-bar" aria-label="פעולות מהירות"></div>
         <form class="orna-composer" id="orna-form" autocomplete="off">
-          <input type="text" id="orna-input" placeholder="דבר/י איתי על פעילות, ארוחות או העדפות..." aria-label="הודעה לאורנה" maxlength="320" />
+          <input type="text" id="orna-input" placeholder="דבר/י איתי על פעילות, ארוחות או העדפות..." aria-label="הודעה לאורנה" maxlength="500" />
           ${hasMic ? '<button type="button" id="orna-mic" title="הכתבה קולית בעברית" aria-label="הכתבה קולית בעברית"><span class="material-symbols-outlined" style="font-size:19px;">mic</span></button>' : ''}
           <button type="submit" id="orna-send" aria-label="שלח הודעה">
             <span class="material-symbols-outlined" style="font-size:20px;transform:scaleX(-1);">send</span>
@@ -2672,6 +2686,7 @@
     });
 
     renderAll();
+    probeAiStatus();
   }
 
   function readMetricsCard(card) {
@@ -2836,26 +2851,378 @@
     }
   }
 
-  function handleUserInput(text) {
+  function hasCloudBackend() {
+    try {
+      const neon = window.ShelfSenseNeon;
+      return Boolean(neon && neon.CONFIG && neon.CONFIG.apiUrl && typeof neon.readSession === 'function' && neon.readSession());
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function setAiModeBadge(mode) {
+    const pill = document.getElementById('orna-mode-pill');
+    if (!pill) return;
+    if (mode === 'ai') {
+      pill.dataset.mode = 'ai';
+      pill.textContent = '✨ AI חי';
+      pill.title = aiStatus.model ? `מופעל ע״י ${aiStatus.model}` : 'מופעל ע״י Gemini AI דרך שרת ShelfSense';
+    } else {
+      pill.dataset.mode = 'local';
+      pill.textContent = 'מצב מקומי';
+      pill.title = 'אורנה פועלת במנוע הכללים המקומי בדפדפן';
+    }
+  }
+
+  async function probeAiStatus() {
+    if (!hasCloudBackend()) {
+      aiStatus = { checked: true, enabled: false, model: '' };
+      setAiModeBadge('local');
+      return;
+    }
+    try {
+      const st = await window.ShelfSenseNeon.rest('/api/orna/status');
+      if (st && st.enabled) {
+        aiStatus = { checked: true, enabled: true, model: String(st.model || '') };
+        setAiModeBadge('ai');
+      } else {
+        aiStatus = { checked: true, enabled: false, model: String((st && st.model) || '') };
+        setAiModeBadge('local');
+      }
+    } catch (e) {
+      aiStatus = { checked: true, enabled: false, model: '' };
+      setAiModeBadge('local');
+    }
+  }
+
+  function buildLiveContext(sess) {
+    const p = SS.loadProfile();
+    const menu = SS.currentMenu();
+    const cartState = SS.loadCart();
+    const cart = SS.currentCart();
+    const ctx = ensureContext(sess);
+    const tier = SS.TIERS[p.tier] || SS.TIERS.balanced;
+    const page = (location.pathname.split('/').pop() || '').toLowerCase();
+
+    const menuItems = Object.keys(D.SLOTS).map((slot) => {
+      const dishId = menu[slot];
+      const dish = dishId ? D.dishFor(dishId, p) : null;
+      return {
+        slot,
+        label: D.SLOTS[slot].label,
+        dishId: dishId || '',
+        name: dish ? dish.name : '',
+        kcal: dish ? dish.kcal : 0,
+        protein: dish ? dish.protein : 0,
+        carbs: dish ? dish.carbs : 0,
+        fat: dish ? dish.fat : 0,
+        prep: dish ? dish.prep : 0
+      };
+    });
+
+    const swapCandidates = {};
+    Object.keys(D.SLOTS).forEach((slot) => {
+      const opts = D.swapOptions(slot, p, menu[slot], menu, cartState);
+      swapCandidates[slot] = opts.slice(0, 6).map((o) => ({
+        id: o.id,
+        name: o.dish.name,
+        kcal: o.dish.kcal,
+        protein: o.dish.protein,
+        prep: o.dish.prep,
+        kcalDiffPct: Math.round(o.kcalDiff * 100),
+        proteinDiffPct: Math.round(o.proteinDiff * 100),
+        costDiff: o.costDiff
+      }));
+    });
+
+    return {
+      page,
+      step: (sess && sess.step) || 'idle',
+      lastSlot: ctx.lastSlot || '',
+      lastDishId: ctx.lastDishId || '',
+      profile: {
+        name: p.name || '',
+        sex: p.sex || 'male',
+        age: p.age,
+        height: p.height,
+        weight: p.weight,
+        activity: p.activity,
+        goal: p.goal,
+        calories: p.calories,
+        protein: p.protein,
+        carbs: p.carbs,
+        fat: p.fat,
+        tier: p.tier,
+        people: p.people || 1,
+        restrictions: Array.isArray(p.restrictions) ? p.restrictions : [],
+        dislikes: Array.isArray(p.dislikes) ? p.dislikes : []
+      },
+      menu: menuItems,
+      swapCandidates,
+      cart: cart ? {
+        store: cart.store,
+        total: cart.total,
+        packs: cart.packs,
+        budget: tier.budget,
+        chains: cart.chains
+      } : null,
+      progress: readProgressSummary()
+    };
+  }
+
+  function applyServerAction(aiRes, sess) {
+    const chips = Array.isArray(aiRes.chips) ? aiRes.chips.slice(0, 4) : [];
+    const baseText = String(aiRes.reply || '').trim();
+
+    if (aiRes.blocked || aiRes.allowed === false) {
+      return {
+        role: 'orna',
+        blocked: true,
+        badge: aiRes.badge || 'נושא מחוץ לתחום התזונה',
+        text: baseText,
+        chips
+      };
+    }
+
+    const ctx = ensureContext(sess);
+    const action = aiRes.action && typeof aiRes.action === 'object' ? aiRes.action : { type: 'none' };
+    const ensureUndoChip = (list) => (list.includes('בטל שינוי') ? list : ['בטל שינוי', ...list].slice(0, 4));
+
+    if (action.type === 'show_menu') {
+      ctx.lastIntent = 'menu';
+      return {
+        role: 'orna',
+        text: baseText,
+        card: { type: 'menu', data: buildMenuCardPayload() },
+        chips: chips.length ? chips : ['איך להוזיל את הסל?', 'החלף מנה בתפריט']
+      };
+    }
+
+    if (action.type === 'show_swap') {
+      const swapReply = buildSwapResponse(action.slot || null, sess, action.sort_pref || null);
+      return {
+        role: 'orna',
+        text: baseText || swapReply.text,
+        card: swapReply.card || undefined,
+        chips: chips.length ? chips : swapReply.chips
+      };
+    }
+
+    if (action.type === 'execute_swap') {
+      const swapReply = executeDishSwap(action.slot, action.dish_id, sess);
+      if (swapReply) {
+        announceSR('המנה הוחלפה בהצלחה והתפריט עודכן');
+        return {
+          role: 'orna',
+          text: baseText || swapReply.text,
+          chips: ensureUndoChip(chips.length ? chips : swapReply.chips)
+        };
+      }
+    }
+
+    if (action.type === 'show_dish') {
+      const detail = buildDishDetailPayload(action.dish_id, action.slot || null);
+      if (detail) {
+        ctx.lastDishId = action.dish_id;
+        if (action.slot) ctx.lastSlot = action.slot;
+        return {
+          role: 'orna',
+          text: baseText || `הנה המצרכים והערכים של **${detail.name}**:`,
+          card: { type: 'dish-detail', data: detail },
+          chips: chips.length ? chips : ['תחליפי את זה', 'הצג את התפריט שלי']
+        };
+      }
+    }
+
+    if (action.type === 'show_progress') {
+      const prog = readProgressSummary();
+      const page = (location.pathname.split('/').pop() || '').toLowerCase();
+      const hasData = !!(prog && (prog.weeksCount || prog.latestWeightKg != null));
+      return {
+        role: 'orna',
+        text: baseText,
+        card: { type: 'progress', data: { hasData, onProgressPage: page === 'progress.html', summary: prog } },
+        chips: chips.length ? chips : ['איך להוזיל את הסל?', 'הצג את התפריט שלי']
+      };
+    }
+
+    if (action.type === 'open_card') {
+      const p = SS.loadProfile();
+      if (action.card_type === 'activity-picker') {
+        return { role: 'orna', text: baseText, card: { type: 'activity-picker', data: { current: p.activity } }, chips };
+      }
+      if (action.card_type === 'metrics-form') {
+        return {
+          role: 'orna',
+          text: baseText,
+          card: { type: 'metrics-form', data: { sex: p.sex, age: p.age, height: p.height, weight: p.weight, activity: p.activity, goal: p.goal } },
+          chips
+        };
+      }
+      if (action.card_type === 'prefs-picker') {
+        return {
+          role: 'orna',
+          text: baseText,
+          card: { type: 'prefs-picker', data: { tier: p.tier, restrictions: p.restrictions || [], dislikes: p.dislikes || [] } },
+          chips
+        };
+      }
+    }
+
+    if (action.type === 'update_profile' && action.profile_patch && typeof action.profile_patch === 'object') {
+      const rp = action.profile_patch;
+      const cur = SS.loadProfile();
+      const patch = {};
+      if (rp.name) patch.name = rp.name;
+      if (rp.sex) patch.sex = rp.sex;
+      if (rp.age !== undefined) patch.age = rp.age;
+      if (rp.height !== undefined) patch.height = rp.height;
+      if (rp.weight !== undefined) patch.weight = rp.weight;
+      if (rp.activity) patch.activity = rp.activity;
+      if (rp.goal) patch.goal = rp.goal;
+      if (rp.tier) patch.tier = rp.tier;
+
+      let touchedRest = false;
+      let nextRest = Array.isArray(cur.restrictions) ? cur.restrictions.slice() : [];
+      if (Array.isArray(rp.remove_restrictions) && rp.remove_restrictions.length) {
+        nextRest = nextRest.filter((x) => !rp.remove_restrictions.includes(x));
+        touchedRest = true;
+      }
+      if (Array.isArray(rp.add_restrictions) && rp.add_restrictions.length) {
+        rp.add_restrictions.forEach((r) => { if (!nextRest.includes(r)) nextRest.push(r); });
+        if (nextRest.includes('טבעוני')) nextRest = nextRest.filter((x) => x !== 'צמחוני');
+        touchedRest = true;
+      }
+      if (touchedRest) patch.restrictions = nextRest;
+
+      let touchedDis = false;
+      let nextDis = Array.isArray(cur.dislikes) ? cur.dislikes.slice() : [];
+      if (Array.isArray(rp.remove_dislikes) && rp.remove_dislikes.length) {
+        nextDis = nextDis.filter((x) => !rp.remove_dislikes.includes(x));
+        touchedDis = true;
+      }
+      if (Array.isArray(rp.add_dislikes) && rp.add_dislikes.length) {
+        rp.add_dislikes.forEach((d) => { if (!nextDis.includes(d)) nextDis.push(d); });
+        touchedDis = true;
+      }
+      if (touchedDis) patch.dislikes = nextDis;
+
+      if (Object.keys(patch).length > 0) {
+        applyProfilePatch(patch, true, sess, 'עדכון פרופיל ע״י אורנה');
+        announceSR('הפרופיל והתפריט עודכנו');
+        return {
+          role: 'orna',
+          text: baseText,
+          card: { type: 'menu', data: buildMenuCardPayload() },
+          chips: ensureUndoChip(chips.length ? chips : ['החלף מנה בתפריט', 'איך להוזיל את הסל?'])
+        };
+      }
+    }
+
+    if (action.type === 'undo') {
+      const undoReply = executeUndo(sess);
+      return {
+        role: 'orna',
+        text: undoReply.text,
+        chips: chips.length ? chips : undoReply.chips
+      };
+    }
+
+    if (action.type === 'open_a11y') {
+      return {
+        role: 'orna',
+        text: baseText,
+        openA11y: true,
+        chips
+      };
+    }
+
+    return {
+      role: 'orna',
+      text: baseText,
+      chips
+    };
+  }
+
+  function finishWithReply(reply) {
+    session.messages.push(reply);
+    saveSession(session);
+    renderAll(false);
+    if (reply.openA11y) setA11yOpen(true);
+    if (getA11y().autoSpeak) speak(reply.text);
+  }
+
+  function setBusy(busy) {
+    isBusy = !!busy;
+    const sendBtn = document.getElementById('orna-send');
+    if (sendBtn) sendBtn.disabled = isBusy;
+  }
+
+  async function handleUserInput(text) {
+    const clean = String(text || '').trim();
+    if (!clean || isBusy) return;
     stopSpeaking();
-    session.messages.push({ role: 'user', text });
+
+    const isDirectLocalCmd =
+      /^בטל\s*שינוי$/.test(clean) ||
+      (INTAKE_ORDER.includes(session.step) && /^(להשאיר את הנתונים הקיימים|חזור שלב|חזרה שלב|שלב קודם|ללא הגבלות — תבני תפריט|כשר \(בשר וחלב בנפרד\) — תבני תפריט|צמחוני — תבני תפריט)$/.test(clean));
+
+    const recentHistory = session.messages.slice(-10).map((m) => ({
+      role: m.role === 'user' ? 'user' : 'orna',
+      text: String(m.text || '').slice(0, 500)
+    }));
+
+    session.messages.push({ role: 'user', text: clean });
     saveSession(session);
 
-    const instant = getA11y().reducedMotion;
-    const finish = () => {
-      const reply = processMessage(text, session);
-      session.messages.push(reply);
-      saveSession(session);
-      renderAll(false);
-      if (reply.openA11y) setA11yOpen(true);
-      if (getA11y().autoSpeak) speak(reply.text);
-    };
+    const tryAi = !isDirectLocalCmd && hasCloudBackend() && (!aiStatus.checked || aiStatus.enabled);
 
-    if (instant) {
-      finish();
-    } else {
-      renderAll(true);
-      setTimeout(finish, 260);
+    if (!tryAi) {
+      const instant = getA11y().reducedMotion;
+      if (instant) {
+        finishWithReply(processMessage(clean, session));
+      } else {
+        renderAll(true);
+        setTimeout(() => finishWithReply(processMessage(clean, session)), 260);
+      }
+      return;
+    }
+
+    setBusy(true);
+    renderAll(true);
+    announceSR('אורנה מנסחת תשובה');
+    try {
+      const res = await window.ShelfSenseNeon.rest('/api/orna/chat', {
+        method: 'POST',
+        body: {
+          message: clean,
+          history: recentHistory,
+          context: buildLiveContext(session)
+        }
+      });
+      if (res && res.mode === 'ai') {
+        aiStatus = { checked: true, enabled: true, model: String(res.model || aiStatus.model || '') };
+        setAiModeBadge('ai');
+      }
+      finishWithReply(applyServerAction(res || {}, session));
+    } catch (err) {
+      if (err && err.status === 429) {
+        finishWithReply({
+          role: 'orna',
+          blocked: true,
+          badge: 'האטת קצב זמנית',
+          text: 'שלחת הרבה הודעות בזמן קצר 😊 אפשר להמשיך שוב בעוד כמה שניות.',
+          chips: ['הצג את התפריט שלי', 'מה יש לי בסל?']
+        });
+      } else {
+        if (err && err.status === 503) {
+          aiStatus = { checked: true, enabled: false, model: '' };
+          setAiModeBadge('local');
+        }
+        finishWithReply(processMessage(clean, session));
+      }
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -2887,7 +3254,8 @@
     open: () => setOpen(true),
     close: () => setOpen(false),
     reset: resetConversation,
-    getState: () => session
+    getState: () => session,
+    getAiStatus: () => Object.assign({}, aiStatus)
   };
 
   if (typeof document !== 'undefined') {

@@ -2,6 +2,7 @@
 const express = require('express');
 const { householdRouter } = require('./household');
 const { progressRouter } = require('./progress');
+const { ornaRouter } = require('./orna');
 
 const TABLES = {
   profile: {
@@ -17,7 +18,7 @@ const TABLES = {
 };
 
 // db: { query(sql, params) }, verifyToken: (token) => Promise<userId>
-function createApp({ db, verifyToken, allowedOrigins }) {
+function createApp({ db, verifyToken, allowedOrigins, orna }) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -96,6 +97,7 @@ function createApp({ db, verifyToken, allowedOrigins }) {
   app.use('/api/me', me);
   app.use('/api/household', requireUser, householdRouter(db));
   app.use('/api/progress', requireUser, progressRouter(db));
+  app.use('/api/orna', requireUser, ornaRouter(Object.assign({ db }, orna || {})));
   app.use((req, res) => res.status(404).json({ message: 'NOT_FOUND' }));
   app.use((err, req, res, next) => {
     // 22xxx / 23xxx: the database rejected the values (type or CHECK constraint)

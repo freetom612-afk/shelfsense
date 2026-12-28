@@ -10,7 +10,7 @@
 
 ## מבנה וסביבות (frontend / backend)
 - `frontend/` — האתר הסטטי ב-`frontend/public/` ושרת קטן `frontend/server.js` (בענן מייצר את `assets/config.js` ואת `assets/catalog.js` לפי הסביבה). **כל נתיבי `*.html` ו-`assets/` בהמשך הקובץ יחסיים ל-`frontend/public/`.**
-- `backend/` — API ב-Express: מאמת את אסימון Neon Auth ושומר את נתוני המשתמש ב-Postgres; `/api/catalog` מגיש מוצרים ומנות ממסד הנתונים; `/health`. בדיקות: `npm test` בתוך `backend/`.
+- `backend/` — API ב-Express: מאמת את אסימון Neon Auth ושומר את נתוני המשתמש ב-Postgres; `/api/catalog` מגיש מוצרים ומנות ממסד הנתונים; `/api/progress` מנהל היסטוריית שבועות ושקילות; `/api/orna` מפעיל את אורנה AI (Gemini Interactions API); `/health`. בדיקות: `npm test` בתוך `backend/`.
 - מסד הנתונים: Neon, פרויקט `shelfsense` (`square-term-39420977`), ענף `main` ל-production וענף `dev` ל-dev. הסכמה ב-`backend/db/`; `npm run migrate` רץ לפני כל פריסה (pre-deploy). הגדרות הפריסה (ענף, תיקייה, פקודות, health check) שמורות ב-Railway עצמו.
 - אחרי שינוי מוצרים או מנות ב-`data.js`: `node scripts/export-catalog.js` (מעדכן את `backend/db/catalog.json`).
 - פריסה: Railway, סביבות `production` (ענף `main`) ו-`dev` (ענף `dev`), בכל אחת שירותים `frontend` ו-`backend`. GitHub Pages כבר לא בשימוש.
@@ -44,11 +44,12 @@
 | `accessibility.html` | הצהרת נגישות |
 | `reel.html` | דף הדגמה ישן: Reel אנכי של 15 שניות למנה אחת (אין אליו קישור מדפים אחרים) |
 
-## אורנה (צ'אט)
+## אורנה (צ'אט AI)
 
-- זמינה בדפים: שאלון, תפריט שבועי, מתכון, מתכונים דלי קלוריות וסל.
-- עונה על שאלות על מנות, סל ותזונה, מחליפה מנות (עם ביטול), ותומכת בקול בדפדפנים שמאפשרים זאת.
-- רצה כולה בדפדפן לפי כללים קבועים: בלי שרת ובלי מפתח API. היא לא נותנת ייעוץ רפואי ולא עונה על נושאים אחרים.
+- זמינה בדפים: שאלון, תפריט שבועי, מתכון, מתכונים דלי קלוריות, מעקב התקדמות וסל.
+- מחוברת ל-Backend (`/api/orna/chat`, `/api/orna/status`) המבוסס על **`@google/genai`** (Gemini Interactions API, מודל ברירת מחדל `gemini-helium`, מוגדר ע״י `GEMINI_API_KEY` ו-`GEMINI_MODEL` בצד השרת בלבד — לעולם לא בדפדפן).
+- הגנת נושאים ב-4 שכבות (Guardrails): חסימת מזג אוויר, פוליטיקה, קוד, בדיחות, שיחות חולין, Prompt Injection וייעוץ רפואי; הגבלת קצב למשתמש (20 לדקה / 150 ליום, ניתן לשינוי ב-`ORNA_RATE_LIMIT_PER_MIN` ו-`ORNA_DAILY_LIMIT`); ואימות פעולות (`execute_swap` / `update_profile`) מול חוקי ShelfSense לפני החזרה לדפדפן.
+- כוללת **גיבוי אוטומטי שקוף (Fallback)**: ללא מפתח API או במקרה של תקלת רשת, אורנה חוזרת אוטומטית למנוע המקומי בדפדפן (`מצב מקומי`).
 
 ## סרטוני מתכון
 
