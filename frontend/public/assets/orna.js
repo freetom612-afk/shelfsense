@@ -1,7 +1,8 @@
-/* ShelfSense — Orna v2 (אורנה), the in-app personal nutritionist agent.
- * Runs 100% locally in the browser (no server / no API key required).
- * - Strict topic guardrail: blocks off-topic subjects, small-talk drift, prompt injection, and clinical medical advice.
- * - Smooth, interactive Hebrew conversation: short-term context memory, dish/cart/nutrition Q&A,
+/* ShelfSense — Orna v3 (אורנה), the in-app personal AI nutritionist agent.
+ * Powered by ShelfSense backend (/api/orna/chat -> Gemini Interactions API) when available,
+ * with automatic graceful fallback to the local browser rule engine (no key / offline).
+ * - 4-layer strict topic guardrail: blocks off-topic subjects, small-talk drift, prompt injection, and clinical medical advice.
+ * - Smooth, interactive Hebrew conversation: live context memory, dish/cart/nutrition/progress Q&A,
  *   inline interactive cards (activity, metrics, preferences, dish detail, live swaps), undo stack, and voice support.
  * - Dedicated Accessibility Center scoped to everything related to Orna (text scale, high contrast, dark mode,
  *   readable spacing, reduced motion, large touch targets, strong focus rings, TTS auto-read & speed, wide panel).
@@ -514,7 +515,8 @@
     ctx.undoStack.push({
       label: label || 'שינוי קודם',
       profile: SS.loadProfile(),
-      menu: SS.loadMenu()
+      menu: SS.loadMenu(),
+      cart: SS.loadCart ? SS.loadCart() : null
     });
     if (ctx.undoStack.length > 5) ctx.undoStack.shift();
   }
@@ -531,6 +533,7 @@
     const prev = ctx.undoStack.pop();
     SS.saveProfile(prev.profile);
     SS.saveMenu(prev.menu);
+    if (prev.cart && SS.saveCart) SS.saveCart(prev.cart);
     SS.apply();
     return {
       role: 'orna',
@@ -1690,6 +1693,8 @@
       #orna-root[data-a11y-theme="dark"] .orna-chip { background: #1E293B; color: #5EEAD4; border-color: #14B8A6; }
       #orna-root[data-a11y-theme="dark"] .orna-chip:hover { background: #134E4A; color: #FFFFFF; }
       #orna-root[data-a11y-theme="dark"] .orna-block-badge { background: #78350F; color: #FEF3C7; }
+      #orna-root[data-a11y-theme="dark"] .orna-mode-pill[data-mode="ai"] { background: #042F2E; color: #CCFBF1; border-color: #5EEAD4; }
+      #orna-root[data-a11y-theme="dark"] .orna-mode-pill[data-mode="local"] { background: rgba(15, 23, 42, 0.55); color: #E2E8F0; border-color: #94A3B8; }
 
       /* ---- High Contrast Theme (WCAG AAA) ---- */
       #orna-root[data-a11y-theme="high-contrast"] {
@@ -1742,6 +1747,11 @@
       #orna-root[data-a11y-theme="high-contrast"] .orna-card-foot,
       #orna-root[data-a11y-theme="high-contrast"] .orna-block-badge {
         background: #000000; color: #FFFFFF; border: 1.5px solid #FACC15;
+      }
+      #orna-root[data-a11y-theme="high-contrast"] .orna-mode-pill,
+      #orna-root[data-a11y-theme="high-contrast"] .orna-mode-pill[data-mode="ai"],
+      #orna-root[data-a11y-theme="high-contrast"] .orna-mode-pill[data-mode="local"] {
+        background: #000000; color: #FACC15; border: 2px solid #FACC15;
       }
 
       /* ---- Readable Spacing ---- */
@@ -1894,6 +1904,11 @@
       .orna-header-avatar { width: 38px; height: 38px; border-radius: 9999px; overflow: hidden; flex-shrink: 0; border: 2px solid #99F6E4; }
       .orna-header-name { font-size: min(calc(15px * var(--orna-scale)), 19px); font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
       .orna-role-pill { font-size: min(calc(10px * var(--orna-scale)), 12.5px); font-weight: 600; background: #D97706; color: #FFFFFF; padding: 2px 7px; border-radius: 9999px; white-space: nowrap; }
+      .orna-mode-pill { font-size: min(calc(10px * var(--orna-scale)), 12px); font-weight: 600; padding: 2px 7px; border-radius: 9999px; white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; border: 1px solid transparent; font-family: inherit; line-height: 1.25; cursor: pointer; }
+      .orna-mode-pill:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+      .orna-mode-pill[data-mode="ai"] { background: #042F2E; color: #CCFBF1; border-color: #5EEAD4; cursor: default; }
+      .orna-mode-pill[data-mode="local"] { background: rgba(15, 23, 42, 0.34); color: #F8FAFC; border-color: rgba(255,255,255,0.28); }
+      .orna-mode-pill[data-mode="local"]:hover { background: rgba(15, 23, 42, 0.5); border-color: #FFFFFF; }
       .orna-header-sub { font-size: min(calc(11px * var(--orna-scale)), 13.5px); color: #CCFBF1; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .orna-header-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; margin-inline-start: auto; }
       .orna-icon-btn {
@@ -2109,15 +2124,19 @@
       .orna-swap-pick:hover { background: var(--orna-primary-hover); }
 
       .orna-typing {
-        display: inline-flex; align-items: center; gap: 4px; padding: 10px 14px;
+        display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px;
         background: var(--orna-surface); border: 1px solid var(--orna-border); border-radius: 16px; align-self: flex-start;
       }
-      .orna-typing span {
+      .orna-typing-dots { display: inline-flex; align-items: center; gap: 4px; }
+      .orna-typing-label { font-size: calc(11.5px * var(--orna-scale)); color: var(--orna-muted); font-weight: 500; }
+      .orna-typing span.orna-dot {
         width: 6px; height: 6px; border-radius: 9999px; background: var(--orna-primary); opacity: 0.4;
         animation: ornaDot 1s infinite ease-in-out;
       }
-      .orna-typing span:nth-child(2) { animation-delay: 0.16s; }
-      .orna-typing span:nth-child(3) { animation-delay: 0.32s; }
+      .orna-typing span.orna-dot:nth-child(2) { animation-delay: 0.16s; }
+      .orna-typing span.orna-dot:nth-child(3) { animation-delay: 0.32s; }
+      #orna-panel.orna-busy .orna-chip,
+      #orna-panel.orna-busy .orna-quick-btn { opacity: 0.55; pointer-events: none; }
       @keyframes ornaDot { 0%, 80%, 100% { opacity: 0.35; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
 
       /* ---- Persistent Quick-Action Bar ---- */
@@ -2156,6 +2175,8 @@
         cursor: pointer; flex-shrink: 0; transition: background-color 0.15s ease;
       }
       #orna-send:hover { background: var(--orna-primary-hover); }
+      #orna-send:disabled { opacity: 0.55; cursor: not-allowed; }
+      .orna-chip:disabled, .orna-quick-btn:disabled { opacity: 0.55; pointer-events: none; }
     `;
     document.head.appendChild(style);
   }
@@ -2163,6 +2184,10 @@
   let session = null;
   let rootEl = null;
   let a11yOpen = false;
+  let aiStatus = { checked: false, enabled: false, model: '', unconfigured: false, retryAfterTs: 0, remainingDaily: null };
+  let isBusy = false;
+  const AI_RETRY_COOLDOWN_MS = 60 * 1000;
+  const AI_REQUEST_TIMEOUT_MS = 18000;
   let activeRecognition = null;
 
   function announceSR(msg) {
@@ -2361,6 +2386,7 @@
               <div class="orna-header-name">
                 <span>אורנה</span>
                 <span class="orna-role-pill">תזונאית ShelfSense</span>
+                <button type="button" class="orna-mode-pill" id="orna-mode-pill" data-mode="local" title="אורנה פועלת במנוע מקומי בדפדפן">מצב מקומי</button>
               </div>
               <div class="orna-header-sub">תזונה, פעילות ובניית תפריט אישי</div>
             </div>
@@ -2386,7 +2412,7 @@
         <div class="orna-feed" id="orna-feed" aria-live="polite"></div>
         <div class="orna-quick-bar" id="orna-quick-bar" aria-label="פעולות מהירות"></div>
         <form class="orna-composer" id="orna-form" autocomplete="off">
-          <input type="text" id="orna-input" placeholder="דבר/י איתי על פעילות, ארוחות או העדפות..." aria-label="הודעה לאורנה" maxlength="320" />
+          <input type="text" id="orna-input" placeholder="דבר/י איתי על פעילות, ארוחות או העדפות..." aria-label="הודעה לאורנה" maxlength="500" />
           ${hasMic ? '<button type="button" id="orna-mic" title="הכתבה קולית בעברית" aria-label="הכתבה קולית בעברית"><span class="material-symbols-outlined" style="font-size:19px;">mic</span></button>' : ''}
           <button type="submit" id="orna-send" aria-label="שלח הודעה">
             <span class="material-symbols-outlined" style="font-size:20px;transform:scaleX(-1);">send</span>
@@ -2413,6 +2439,13 @@
       document.getElementById('orna-nudge').hidden = true;
     });
     document.getElementById('orna-reset').addEventListener('click', resetConversation);
+    const modePill = document.getElementById('orna-mode-pill');
+    if (modePill) {
+      modePill.addEventListener('click', () => {
+        if (aiStatus.enabled && !isBusy) return;
+        probeAiStatus(true);
+      });
+    }
 
     // Wire accessibility drawer controls (delegated)
     document.getElementById('orna-a11y-drawer').addEventListener('click', (e) => {
@@ -2672,6 +2705,7 @@
     });
 
     renderAll();
+    probeAiStatus();
   }
 
   function readMetricsCard(card) {
@@ -2792,7 +2826,9 @@
           ${m.card ? renderCardHTML(m.card) : ''}
           ${chipsHTML}
         </div>`;
-    }).join('') + (showTyping ? '<div class="orna-typing" aria-label="אורנה מקלידה"><span></span><span></span><span></span></div>' : '');
+    }).join('') + (showTyping
+      ? `<div class="orna-typing" role="status" aria-label="${isBusy ? 'אורנה חושבת' : 'אורנה מקלידה'}"><span class="orna-typing-dots"><span class="orna-dot"></span><span class="orna-dot"></span><span class="orna-dot"></span></span>${isBusy ? '<span class="orna-typing-label">אורנה חושבת...</span>' : ''}</div>`
+      : '');
     feed.scrollTop = feed.scrollHeight;
   }
 
@@ -2836,26 +2872,480 @@
     }
   }
 
-  function handleUserInput(text) {
+  function hasCloudBackend() {
+    try {
+      const neon = window.ShelfSenseNeon;
+      return Boolean(neon && neon.CONFIG && neon.CONFIG.apiUrl && typeof neon.readSession === 'function' && neon.readSession());
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function setAiModeBadge(mode, customTitle) {
+    const pill = document.getElementById('orna-mode-pill');
+    if (!pill) return;
+    if (mode === 'ai') {
+      pill.dataset.mode = 'ai';
+      pill.textContent = '✨ AI חי';
+      const rem = Number.isFinite(aiStatus.remainingDaily) ? ` · נותרו ${aiStatus.remainingDaily} הודעות להיום` : '';
+      pill.title = customTitle || ((aiStatus.model ? `מופעל ע״י ${aiStatus.model}` : 'מופעל ע״י Gemini AI דרך שרת ShelfSense') + rem);
+      pill.setAttribute('aria-label', pill.title);
+    } else {
+      pill.dataset.mode = 'local';
+      pill.textContent = 'מצב מקומי';
+      pill.title = customTitle || (aiStatus.retryAfterTs > Date.now()
+        ? 'מעבר זמני למצב מקומי — לחצו לניסיון חוזר'
+        : 'אורנה פועלת במנוע הכללים המקומי בדפדפן — לחצו לבדיקת חיבור');
+      pill.setAttribute('aria-label', pill.title);
+    }
+  }
+
+  async function probeAiStatus(announce) {
+    if (!hasCloudBackend()) {
+      aiStatus = { checked: true, enabled: false, model: '', unconfigured: true, retryAfterTs: 0, remainingDaily: null };
+      setAiModeBadge('local', 'מצב מקומי (ללא חיבור שרת)');
+      return;
+    }
+    try {
+      const st = await window.ShelfSenseNeon.rest('/api/orna/status', { timeoutMs: 8000 });
+      if (st && st.enabled) {
+        aiStatus = {
+          checked: true,
+          enabled: true,
+          model: String(st.model || ''),
+          unconfigured: false,
+          retryAfterTs: 0,
+          remainingDaily: aiStatus.remainingDaily
+        };
+        setAiModeBadge('ai');
+        if (announce) announceSR('אורנה התחברה חזרה למצב AI חי');
+      } else {
+        aiStatus = {
+          checked: true,
+          enabled: false,
+          model: String((st && st.model) || ''),
+          unconfigured: true,
+          retryAfterTs: 0,
+          remainingDaily: null
+        };
+        setAiModeBadge('local', 'אורנה פועלת במנוע מקומי בדפדפן (מפתח AI לא הוגדר)');
+      }
+    } catch (e) {
+      aiStatus = {
+        checked: true,
+        enabled: false,
+        model: '',
+        unconfigured: false,
+        retryAfterTs: Date.now() + AI_RETRY_COOLDOWN_MS,
+        remainingDaily: null
+      };
+      setAiModeBadge('local', 'מעבר זמני למצב מקומי — לחצו לניסיון חוזר');
+    }
+  }
+
+  function buildLiveContext(sess) {
+    const p = SS.loadProfile();
+    const menu = SS.currentMenu();
+    const cartState = SS.loadCart();
+    const cart = SS.currentCart();
+    const ctx = ensureContext(sess);
+    const tier = SS.TIERS[p.tier] || SS.TIERS.balanced;
+    const page = (location.pathname.split('/').pop() || '').toLowerCase();
+
+    const menuItems = Object.keys(D.SLOTS).map((slot) => {
+      const dishId = menu[slot];
+      const dish = dishId ? D.dishFor(dishId, p) : null;
+      return {
+        slot,
+        label: D.SLOTS[slot].label,
+        dishId: dishId || '',
+        name: dish ? dish.name : '',
+        kcal: dish ? dish.kcal : 0,
+        protein: dish ? dish.protein : 0,
+        carbs: dish ? dish.carbs : 0,
+        fat: dish ? dish.fat : 0,
+        prep: dish ? dish.prep : 0
+      };
+    });
+
+    const swapCandidates = {};
+    Object.keys(D.SLOTS).forEach((slot) => {
+      const opts = D.swapOptions(slot, p, menu[slot], menu, cartState);
+      swapCandidates[slot] = opts.slice(0, 12).map((o) => ({
+        id: o.id,
+        name: o.dish.name,
+        kcal: o.dish.kcal,
+        protein: o.dish.protein,
+        prep: o.dish.prep,
+        kcalDiffPct: Math.round(o.kcalDiff * 100),
+        proteinDiffPct: Math.round(o.proteinDiff * 100),
+        costDiff: o.costDiff
+      }));
+    });
+
+    let viewingDish = null;
+    if (page === 'recipe.html') {
+      try {
+        const qDish = new URLSearchParams(location.search).get('dish');
+        if (qDish && D.DISHES[qDish]) {
+          const vd = D.dishFor(qDish, p);
+          if (vd) {
+            viewingDish = {
+              id: qDish,
+              name: vd.name,
+              kcal: vd.kcal,
+              protein: vd.protein,
+              carbs: vd.carbs,
+              fat: vd.fat,
+              prep: vd.prep,
+              ingredients: vd.ing.slice(0, 14).map(([pid]) => (D.PRODUCTS[pid] ? D.PRODUCTS[pid].name : '')).filter(Boolean)
+            };
+          }
+        }
+      } catch (e) { /* ignore invalid query string */ }
+    }
+
+    const topItems = cart && Array.isArray(cart.inCart)
+      ? cart.inCart.slice().sort((a, b) => b.total - a.total).slice(0, 8).map((l) => ({
+        name: l.product.name,
+        total: l.total,
+        packs: l.packs,
+        brand: l.brand.name
+      }))
+      : [];
+
+    return {
+      page,
+      step: (sess && sess.step) || 'idle',
+      lastSlot: ctx.lastSlot || '',
+      lastDishId: ctx.lastDishId || '',
+      profile: {
+        name: p.name || '',
+        sex: p.sex || 'male',
+        age: p.age,
+        height: p.height,
+        weight: p.weight,
+        activity: p.activity,
+        goal: p.goal,
+        calories: p.calories,
+        protein: p.protein,
+        carbs: p.carbs,
+        fat: p.fat,
+        tier: p.tier,
+        people: p.people || 1,
+        restrictions: Array.isArray(p.restrictions) ? p.restrictions : [],
+        dislikes: Array.isArray(p.dislikes) ? p.dislikes : []
+      },
+      menu: menuItems,
+      swapCandidates,
+      viewingDish,
+      cart: cart ? {
+        store: cart.store,
+        total: cart.total,
+        packs: cart.packs,
+        budget: tier.budget,
+        chains: cart.chains,
+        topItems
+      } : null,
+      progress: readProgressSummary()
+    };
+  }
+
+  function applyServerAction(aiRes, sess) {
+    const chips = Array.isArray(aiRes.chips) ? aiRes.chips.slice(0, 4) : [];
+    const baseText = String(aiRes.reply || '').trim();
+
+    if (aiRes.blocked || aiRes.allowed === false) {
+      return {
+        role: 'orna',
+        blocked: true,
+        badge: aiRes.badge || 'נושא מחוץ לתחום התזונה',
+        text: baseText,
+        chips
+      };
+    }
+
+    const ctx = ensureContext(sess);
+    const action = aiRes.action && typeof aiRes.action === 'object' ? aiRes.action : { type: 'none' };
+    const ensureUndoChip = (list) => (list.includes('בטל שינוי') ? list : ['בטל שינוי', ...list].slice(0, 4));
+
+    if (action.type === 'show_menu') {
+      ctx.lastIntent = 'menu';
+      return {
+        role: 'orna',
+        text: baseText,
+        card: { type: 'menu', data: buildMenuCardPayload() },
+        chips: chips.length ? chips : ['איך להוזיל את הסל?', 'החלף מנה בתפריט']
+      };
+    }
+
+    if (action.type === 'show_swap') {
+      const swapReply = buildSwapResponse(action.slot || null, sess, action.sort_pref || null);
+      return {
+        role: 'orna',
+        text: baseText || swapReply.text,
+        card: swapReply.card || undefined,
+        chips: chips.length ? chips : swapReply.chips
+      };
+    }
+
+    if (action.type === 'execute_swap') {
+      const swapReply = executeDishSwap(action.slot, action.dish_id, sess);
+      if (swapReply) {
+        announceSR('המנה הוחלפה בהצלחה והתפריט עודכן');
+        return {
+          role: 'orna',
+          text: baseText || swapReply.text,
+          chips: ensureUndoChip(chips.length ? chips : swapReply.chips)
+        };
+      }
+    }
+
+    if (action.type === 'show_dish') {
+      const detail = buildDishDetailPayload(action.dish_id, action.slot || null);
+      if (detail) {
+        ctx.lastDishId = action.dish_id;
+        if (action.slot) ctx.lastSlot = action.slot;
+        return {
+          role: 'orna',
+          text: baseText || `הנה המצרכים והערכים של **${detail.name}**:`,
+          card: { type: 'dish-detail', data: detail },
+          chips: chips.length ? chips : ['תחליפי את זה', 'הצג את התפריט שלי']
+        };
+      }
+    }
+
+    if (action.type === 'show_progress') {
+      const prog = readProgressSummary();
+      const page = (location.pathname.split('/').pop() || '').toLowerCase();
+      const hasData = !!(prog && (prog.weeksCount || prog.latestWeightKg != null));
+      return {
+        role: 'orna',
+        text: baseText,
+        card: { type: 'progress', data: { hasData, onProgressPage: page === 'progress.html', summary: prog } },
+        chips: chips.length ? chips : ['איך להוזיל את הסל?', 'הצג את התפריט שלי']
+      };
+    }
+
+    if (action.type === 'open_card') {
+      const p = SS.loadProfile();
+      if (action.card_type === 'activity-picker') {
+        return { role: 'orna', text: baseText, card: { type: 'activity-picker', data: { current: p.activity } }, chips };
+      }
+      if (action.card_type === 'metrics-form') {
+        return {
+          role: 'orna',
+          text: baseText,
+          card: { type: 'metrics-form', data: { sex: p.sex, age: p.age, height: p.height, weight: p.weight, activity: p.activity, goal: p.goal } },
+          chips
+        };
+      }
+      if (action.card_type === 'prefs-picker') {
+        return {
+          role: 'orna',
+          text: baseText,
+          card: { type: 'prefs-picker', data: { tier: p.tier, restrictions: p.restrictions || [], dislikes: p.dislikes || [] } },
+          chips
+        };
+      }
+    }
+
+    if (action.type === 'update_profile' && action.profile_patch && typeof action.profile_patch === 'object') {
+      const rp = action.profile_patch;
+      const cur = SS.loadProfile();
+      const patch = {};
+      if (rp.name) patch.name = rp.name;
+      if (rp.sex) patch.sex = rp.sex;
+      if (rp.age !== undefined) patch.age = rp.age;
+      if (rp.height !== undefined) patch.height = rp.height;
+      if (rp.weight !== undefined) patch.weight = rp.weight;
+      if (rp.activity) patch.activity = rp.activity;
+      if (rp.goal) patch.goal = rp.goal;
+      if (rp.tier) patch.tier = rp.tier;
+
+      let touchedRest = false;
+      let nextRest = Array.isArray(cur.restrictions) ? cur.restrictions.slice() : [];
+      if (Array.isArray(rp.remove_restrictions) && rp.remove_restrictions.length) {
+        nextRest = nextRest.filter((x) => !rp.remove_restrictions.includes(x));
+        touchedRest = true;
+      }
+      if (Array.isArray(rp.add_restrictions) && rp.add_restrictions.length) {
+        rp.add_restrictions.forEach((r) => { if (!nextRest.includes(r)) nextRest.push(r); });
+        if (nextRest.includes('טבעוני')) nextRest = nextRest.filter((x) => x !== 'צמחוני');
+        touchedRest = true;
+      }
+      if (touchedRest) patch.restrictions = nextRest;
+
+      let touchedDis = false;
+      let nextDis = Array.isArray(cur.dislikes) ? cur.dislikes.slice() : [];
+      if (Array.isArray(rp.remove_dislikes) && rp.remove_dislikes.length) {
+        nextDis = nextDis.filter((x) => !rp.remove_dislikes.includes(x));
+        touchedDis = true;
+      }
+      if (Array.isArray(rp.add_dislikes) && rp.add_dislikes.length) {
+        rp.add_dislikes.forEach((d) => { if (!nextDis.includes(d)) nextDis.push(d); });
+        touchedDis = true;
+      }
+      if (touchedDis) patch.dislikes = nextDis;
+
+      if (Object.keys(patch).length > 0) {
+        applyProfilePatch(patch, true, sess, 'עדכון פרופיל ע״י אורנה');
+        announceSR('הפרופיל והתפריט עודכנו');
+        return {
+          role: 'orna',
+          text: baseText,
+          card: { type: 'menu', data: buildMenuCardPayload() },
+          chips: ensureUndoChip(chips.length ? chips : ['החלף מנה בתפריט', 'איך להוזיל את הסל?'])
+        };
+      }
+    }
+
+    if (action.type === 'switch_store' && ['רמי לוי', 'שופרסל'].includes(action.store)) {
+      pushUndo(sess, `החלפת רשת ל-${action.store}`);
+      const c = SS.loadCart();
+      c.store = action.store;
+      SS.saveCart(c);
+      SS.apply();
+      announceSR(`הרשת בסל הוחלפה ל-${action.store}`);
+      return {
+        role: 'orna',
+        text: baseText || `העברתי את סל הקניות שלך ל-**${action.store}** ✅`,
+        chips: ensureUndoChip(chips.length ? chips : ['מה יש לי בסל?', 'הצג את התפריט שלי'])
+      };
+    }
+
+    if (action.type === 'undo') {
+      const undoReply = executeUndo(sess);
+      return {
+        role: 'orna',
+        text: undoReply.text,
+        chips: chips.length ? chips : undoReply.chips
+      };
+    }
+
+    if (action.type === 'open_a11y') {
+      return {
+        role: 'orna',
+        text: baseText,
+        openA11y: true,
+        chips
+      };
+    }
+
+    return {
+      role: 'orna',
+      text: baseText,
+      chips
+    };
+  }
+
+  function finishWithReply(reply) {
+    session.messages.push(reply);
+    saveSession(session);
+    renderAll(false);
+    if (reply.openA11y) setA11yOpen(true);
+    if (getA11y().autoSpeak) speak(reply.text);
+  }
+
+  function setBusy(busy) {
+    isBusy = !!busy;
+    const sendBtn = document.getElementById('orna-send');
+    if (sendBtn) sendBtn.disabled = isBusy;
+    const panel = document.getElementById('orna-panel');
+    if (panel) panel.classList.toggle('orna-busy', isBusy);
+  }
+
+  async function handleUserInput(text) {
+    const clean = String(text || '').trim();
+    if (!clean || isBusy) return;
     stopSpeaking();
-    session.messages.push({ role: 'user', text });
+
+    const isDirectLocalCmd =
+      /^בטל\s*שינוי$/.test(clean) ||
+      (INTAKE_ORDER.includes(session.step) && /^(להשאיר את הנתונים הקיימים|חזור שלב|חזרה שלב|שלב קודם|ללא הגבלות — תבני תפריט|כשר \(בשר וחלב בנפרד\) — תבני תפריט|צמחוני — תבני תפריט)$/.test(clean));
+
+    const recentHistory = session.messages.slice(-10).map((m) => ({
+      role: m.role === 'user' ? 'user' : 'orna',
+      text: String(m.text || '').slice(0, 500)
+    }));
+
+    session.messages.push({ role: 'user', text: clean });
     saveSession(session);
 
-    const instant = getA11y().reducedMotion;
-    const finish = () => {
-      const reply = processMessage(text, session);
-      session.messages.push(reply);
-      saveSession(session);
-      renderAll(false);
-      if (reply.openA11y) setA11yOpen(true);
-      if (getA11y().autoSpeak) speak(reply.text);
-    };
+    const cooldownElapsed = aiStatus.retryAfterTs > 0 && Date.now() >= aiStatus.retryAfterTs;
+    const canTryAi = hasCloudBackend() && !aiStatus.unconfigured && (!aiStatus.checked || aiStatus.enabled || cooldownElapsed);
+    const tryAi = !isDirectLocalCmd && canTryAi;
 
-    if (instant) {
-      finish();
-    } else {
-      renderAll(true);
-      setTimeout(finish, 260);
+    if (!tryAi) {
+      const instant = getA11y().reducedMotion;
+      if (instant) {
+        finishWithReply(processMessage(clean, session));
+      } else {
+        renderAll(true);
+        setTimeout(() => finishWithReply(processMessage(clean, session)), 260);
+      }
+      return;
+    }
+
+    setBusy(true);
+    renderAll(true);
+    announceSR('אורנה חושבת');
+    try {
+      const res = await window.ShelfSenseNeon.rest('/api/orna/chat', {
+        method: 'POST',
+        timeoutMs: AI_REQUEST_TIMEOUT_MS,
+        body: {
+          message: clean,
+          history: recentHistory,
+          context: buildLiveContext(session)
+        }
+      });
+      if (res && res.mode === 'ai') {
+        aiStatus = {
+          checked: true,
+          enabled: true,
+          model: String(res.model || aiStatus.model || ''),
+          unconfigured: false,
+          retryAfterTs: 0,
+          remainingDaily: Number.isFinite(res.remainingDaily) ? res.remainingDaily : aiStatus.remainingDaily
+        };
+        setAiModeBadge('ai');
+      }
+      finishWithReply(applyServerAction(res || {}, session));
+    } catch (err) {
+      if (err && err.status === 429) {
+        const retrySec = err.data && Number(err.data.retryAfterSec);
+        const msg = (err.data && err.data.reply)
+          || (retrySec > 0
+            ? `שלחת הרבה הודעות בזמן קצר 😊 אפשר להמשיך שוב בעוד ${retrySec} שניות.`
+            : 'שלחת הרבה הודעות בזמן קצר 😊 אפשר להמשיך שוב בעוד כמה שניות.');
+        finishWithReply({
+          role: 'orna',
+          blocked: true,
+          badge: 'האטת קצב זמנית',
+          text: msg,
+          chips: ['הצג את התפריט שלי', 'מה יש לי בסל?']
+        });
+      } else {
+        const unconfigured = Boolean(err && err.status === 503 && err.data && err.data.reason === 'AI_UNCONFIGURED');
+        if (unconfigured) {
+          aiStatus = { checked: true, enabled: false, model: '', unconfigured: true, retryAfterTs: 0, remainingDaily: null };
+          setAiModeBadge('local', 'אורנה פועלת במנוע מקומי בדפדפן (מפתח AI לא הוגדר)');
+        } else {
+          aiStatus = {
+            checked: true,
+            enabled: false,
+            model: aiStatus.model || '',
+            unconfigured: false,
+            retryAfterTs: Date.now() + AI_RETRY_COOLDOWN_MS,
+            remainingDaily: aiStatus.remainingDaily
+          };
+          setAiModeBadge('local', 'מעבר זמני למצב מקומי — לחצו לניסיון חוזר');
+        }
+        finishWithReply(processMessage(clean, session));
+      }
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -2866,7 +3356,7 @@
     session.open = wasOpen;
     session.nudgeDismissed = true;
     const p = SS.loadProfile();
-    session.step = p.name ? 'ask_activity' : 'ask_name';
+    session.step = p.completed ? 'ready' : (p.name ? 'ask_activity' : 'ask_name');
     session.messages.push(makeWelcomeMessage());
     saveSession(session);
     renderAll(false);
@@ -2887,7 +3377,8 @@
     open: () => setOpen(true),
     close: () => setOpen(false),
     reset: resetConversation,
-    getState: () => session
+    getState: () => session,
+    getAiStatus: () => Object.assign({}, aiStatus)
   };
 
   if (typeof document !== 'undefined') {
