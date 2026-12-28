@@ -425,7 +425,7 @@
 
   const DEFAULT_A11Y = () => ({
     scale: 1,                  // 1 | 1.15 | 1.3 | 1.45
-    theme: 'default',          // 'default' | 'high-contrast' | 'dark'
+    theme: 'auto',             // 'auto' | 'default' | 'dark' | 'high-contrast'
     readableSpacing: false,
     reducedMotion: prefersReducedMotionDefault(),
     largeTargets: false,
@@ -436,7 +436,7 @@
   });
 
   const VALID_SCALES = [1, 1.15, 1.3, 1.45];
-  const VALID_THEMES = ['default', 'high-contrast', 'dark'];
+  const VALID_THEMES = ['auto', 'default', 'dark', 'high-contrast'];
   const VALID_RATES = [0.85, 1, 1.2];
 
   function sanitizeA11y(raw) {
@@ -472,6 +472,11 @@
     a11yState = sanitizeA11y(Object.assign({}, getA11y(), patch || {}));
     if (SS && SS.saveOrnaA11y) SS.saveOrnaA11y(a11yState);
     applyA11yToDOM();
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('shelfsense:theme', () => {
+        if (getA11y().theme === 'auto') applyA11yToDOM();
+      });
+    }
     if (announceText) announceSR(announceText);
     return Object.assign({}, a11yState);
   }
@@ -480,6 +485,11 @@
     a11yState = DEFAULT_A11Y();
     if (SS && SS.saveOrnaA11y) SS.saveOrnaA11y(a11yState);
     applyA11yToDOM();
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('shelfsense:theme', () => {
+        if (getA11y().theme === 'auto') applyA11yToDOM();
+      });
+    }
     announceSR('הגדרות הנגישות של אורנה אופסו לברירת המחדל');
     return Object.assign({}, a11yState);
   }
@@ -2204,7 +2214,10 @@
     if (!root) return;
     const a = getA11y();
     root.style.setProperty('--orna-scale', String(a.scale));
-    root.setAttribute('data-a11y-theme', a.theme);
+    const effectiveTheme = a.theme === 'auto'
+      ? (document.documentElement.classList.contains('dark') ? 'dark' : 'default')
+      : a.theme;
+    root.setAttribute('data-a11y-theme', effectiveTheme);
     root.setAttribute('data-a11y-spacing', a.readableSpacing ? '1' : '0');
     root.setAttribute('data-a11y-motion', a.reducedMotion ? 'reduced' : 'normal');
     root.setAttribute('data-a11y-targets', a.largeTargets ? 'large' : 'normal');
@@ -2229,6 +2242,7 @@
       { v: 1.45, label: 'ענק' }
     ];
     const themes = [
+      { v: 'auto', label: 'לפי האתר' },
       { v: 'default', label: 'בהיר' },
       { v: 'dark', label: 'כהה' },
       { v: 'high-contrast', label: 'ניגודיות גבוהה' }
@@ -2422,6 +2436,11 @@
     `;
     document.body.appendChild(rootEl);
     applyA11yToDOM();
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('shelfsense:theme', () => {
+        if (getA11y().theme === 'auto') applyA11yToDOM();
+      });
+    }
 
     // Wire header & panel controls
     document.getElementById('orna-fab').addEventListener('click', () => setOpen(true));
@@ -2459,7 +2478,7 @@
       const th = e.target.closest('[data-orna-a11y-theme]');
       if (th) {
         const v = th.dataset.ornaA11yTheme;
-        const names = { default: 'בהיר', dark: 'כהה', 'high-contrast': 'ניגודיות גבוהה' };
+        const names = { auto: 'לפי האתר', default: 'בהיר', dark: 'כהה', 'high-contrast': 'ניגודיות גבוהה' };
         setA11y({ theme: v }, `ערכת התצוגה של אורנה שונתה ל${names[v] || v}`);
         return;
       }

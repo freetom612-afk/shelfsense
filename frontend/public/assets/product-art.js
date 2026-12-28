@@ -30,7 +30,7 @@
     };
   }
 
-  const SHADOW = '<ellipse cx="32" cy="56.5" rx="20" ry="4" fill="#0F172A" opacity=".18"/>';
+  const SHADOW = '<ellipse class="ss-art-shadow" cx="32" cy="56.5" rx="20" ry="4" fill="#0F172A" opacity=".18"/>';
   // soft specular highlight (white, translucent)
   const hl = (cx, cy, rx, ry, rot, op) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff" opacity="${op || 0.5}" transform="rotate(${rot || 0} ${cx} ${cy})"/>`;
   const dot = (cx, cy, r, c) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}"/>`;

@@ -482,8 +482,8 @@
     for (let i = 0; i <= gridSteps; i++) {
       const val = (niceMax / gridSteps) * i;
       const y = yPos(val);
-      grid += `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="#E2E8F0" stroke-width="1"/>`;
-      grid += `<text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" direction="ltr" font-size="11" fill="#475569" font-family="Rubik, sans-serif">&#x2066;₪${Math.round(val)}&#x2069;</text>`;
+      grid += `<line class="ss-chart-grid" x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="#E2E8F0" stroke-width="1"/>`;
+      grid += `<text class="ss-chart-label" x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" direction="ltr" font-size="11" fill="#475569" font-family="Rubik, sans-serif">&#x2066;₪${Math.round(val)}&#x2069;</text>`;
     }
 
     const slotW = chartW / ordered.length;
@@ -508,14 +508,14 @@
       const hAlt = Math.max(2, pad.top + chartH - yAlt);
 
       bars += `<g class="ss-bar-group">`;
-      bars += `<rect class="ss-chart-spent" x="${(cx - barW - 2).toFixed(1)}" y="${ySpent.toFixed(1)}" width="${barW.toFixed(1)}" height="${hSpent.toFixed(1)}" rx="4" fill="${fill}">` +
+      bars += `<rect class="ss-chart-spent${within ? '' : ' ss-chart-spent-over'}" x="${(cx - barW - 2).toFixed(1)}" y="${ySpent.toFixed(1)}" width="${barW.toFixed(1)}" height="${hSpent.toFixed(1)}" rx="4" fill="${fill}">` +
         `<title>שבוע ${esc(fmtDate(s.week_start))}: ${esc(s.store)} ${esc(money(spent, 2))} (תקציב ${esc(money(budget))})</title></rect>`;
       if (alt > 0) {
         bars += `<rect class="ss-chart-alt" x="${(cx + 2).toFixed(1)}" y="${yAlt.toFixed(1)}" width="${barW.toFixed(1)}" height="${hAlt.toFixed(1)}" rx="4" fill="#CBD5E1">` +
           `<title>שבוע ${esc(fmtDate(s.week_start))}: ${esc(otherStore)} ${esc(money(alt, 2))}</title></rect>`;
       }
       if (idx === 0 || idx === ordered.length - 1 || idx % labelStep === 0) {
-        bars += `<text x="${cx.toFixed(1)}" y="${(pad.top + chartH + 18).toFixed(1)}" text-anchor="middle" font-size="11" fill="#475569" font-family="Rubik, sans-serif">${esc(labelDate)}</text>`;
+        bars += `<text class="ss-chart-label" x="${cx.toFixed(1)}" y="${(pad.top + chartH + 18).toFixed(1)}" text-anchor="middle" font-size="11" fill="#475569" font-family="Rubik, sans-serif">${esc(labelDate)}</text>`;
       }
       bars += `</g>`;
 
@@ -538,7 +538,7 @@
       ${grid}
       ${bars}
       ${budgetLine}
-      <line x1="${pad.left}" y1="${pad.top + chartH}" x2="${W - pad.right}" y2="${pad.top + chartH}" stroke="#94A3B8" stroke-width="1"/>
+      <line class="ss-chart-axis" x1="${pad.left}" y1="${pad.top + chartH}" x2="${W - pad.right}" y2="${pad.top + chartH}" stroke="#94A3B8" stroke-width="1"/>
     </svg>`;
   }
 
@@ -578,8 +578,8 @@
     for (let i = 0; i <= gridSteps; i++) {
       const val = minY + ((maxY - minY) / gridSteps) * i;
       const y = yPos(val);
-      grid += `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="#E2E8F0" stroke-width="1"/>`;
-      grid += `<text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#475569" font-family="Rubik, sans-serif">${val.toFixed(1)}</text>`;
+      grid += `<line class="ss-chart-grid" x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="#E2E8F0" stroke-width="1"/>`;
+      grid += `<text class="ss-chart-label" x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#475569" font-family="Rubik, sans-serif">${val.toFixed(1)}</text>`;
     }
 
     let targetLine = '';
@@ -587,7 +587,7 @@
       const yt = yPos(targetKg);
       targetLine = `<g class="ss-chart-target-group">` +
         `<line class="ss-chart-target-line" x1="${pad.left}" y1="${yt.toFixed(1)}" x2="${W - pad.right}" y2="${yt.toFixed(1)}" stroke="#047857" stroke-width="2" stroke-dasharray="6 4"/>` +
-        `<rect x="${pad.left + 6}" y="${(yt - 20).toFixed(1)}" width="86" height="17" rx="4" fill="#ECFDF5"/>` +
+        `<rect class="ss-chart-target-bg" x="${pad.left + 6}" y="${(yt - 20).toFixed(1)}" width="86" height="17" rx="4" fill="#ECFDF5"/>` +
         `<text class="ss-chart-target-text" x="${pad.left + 49}" y="${(yt - 8).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#047857" font-family="Rubik, sans-serif">יעד: ${targetKg.toFixed(1)} ק״ג</text>` +
         `</g>`;
     }
@@ -604,7 +604,7 @@
       dots += `<circle class="ss-chart-dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="#0F766E" stroke="#FFFFFF" stroke-width="2">` +
         `<title>${esc(fmtDate(p.w.logged_on))}: ${Number(p.w.weight_kg).toFixed(1)} ק״ג${p.w.note ? ' — ' + esc(p.w.note) : ''}</title></circle>`;
       if (idx === 0 || idx === pts.length - 1 || idx % labelStep === 0) {
-        dots += `<text x="${p.x.toFixed(1)}" y="${(pad.top + chartH + 18).toFixed(1)}" text-anchor="middle" font-size="11" fill="#475569" font-family="Rubik, sans-serif">${esc(fmtShortDate(p.w.logged_on))}</text>`;
+        dots += `<text class="ss-chart-label" x="${p.x.toFixed(1)}" y="${(pad.top + chartH + 18).toFixed(1)}" text-anchor="middle" font-size="11" fill="#475569" font-family="Rubik, sans-serif">${esc(fmtShortDate(p.w.logged_on))}</text>`;
       }
     });
 
@@ -625,7 +625,7 @@
       ${targetLine}
       ${ordered.length > 1 ? `<polyline class="ss-chart-line" fill="none" stroke="#0F766E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${linePoints}"/>` : ''}
       ${dots}
-      <line x1="${pad.left}" y1="${pad.top + chartH}" x2="${W - pad.right}" y2="${pad.top + chartH}" stroke="#94A3B8" stroke-width="1"/>
+      <line class="ss-chart-axis" x1="${pad.left}" y1="${pad.top + chartH}" x2="${W - pad.right}" y2="${pad.top + chartH}" stroke="#94A3B8" stroke-width="1"/>
     </svg>`;
   }
 

@@ -47,6 +47,14 @@
       <div class="flex items-center gap-space-sm"><span class="font-label-lg text-label-lg">כמה אנשים אוכלים איתי?</span><div data-people-stepper></div></div>
       <a href="onboarding.html" class="h-11 px-space-md rounded-lg border border-outline font-label-lg text-label-lg hover:border-primary inline-flex items-center gap-1"><span class="material-symbols-outlined" aria-hidden="true">tune</span>עריכת פרופיל ותזונה</a>
     </div>
+    <div class="pt-space-sm border-t border-outline-variant flex flex-wrap items-center justify-between gap-space-sm">
+      <span class="font-label-lg text-label-lg" id="h-theme-pref">ערכת תצוגה</span>
+      <div class="grid grid-cols-3 gap-1 p-1 rounded-lg bg-surface-container" role="group" aria-labelledby="h-theme-pref" id="acct-theme-group">
+        <button type="button" data-acct-theme="light" aria-pressed="false" class="px-3 py-1.5 rounded-md font-label-md text-label-md transition-colors">בהיר</button>
+        <button type="button" data-acct-theme="dark" aria-pressed="false" class="px-3 py-1.5 rounded-md font-label-md text-label-md transition-colors">כהה</button>
+        <button type="button" data-acct-theme="system" aria-pressed="false" class="px-3 py-1.5 rounded-md font-label-md text-label-md transition-colors">לפי המערכת</button>
+      </div>
+    </div>
   </section>
 
   <!-- sharing -->
@@ -79,7 +87,7 @@
       <h3 class="font-headline-sm text-headline-sm">יש לי קוד</h3>
       <form id="join-form" class="flex flex-col sm:flex-row gap-space-sm" novalidate>
         <label for="join-input" class="sr-only">קוד שיתוף שקיבלתי</label>
-        <input id="join-input" type="text" class="flex-1 h-12 rounded-lg border border-outline bg-white px-3 code-box" placeholder="SS2.…" autocomplete="off" spellcheck="false"/>
+        <input id="join-input" type="text" class="flex-1 h-12 rounded-lg border border-outline bg-surface-container-lowest text-on-surface px-3 code-box" placeholder="SS2.…" autocomplete="off" spellcheck="false"/>
         <button type="submit" class="h-12 px-space-lg rounded-lg bg-primary text-on-primary font-label-lg text-label-lg hover:bg-surface-tint">בדיקת הקוד</button>
       </form>
       <div id="join-confirm" class="hidden rounded-xl border-2 border-primary bg-primary-fixed/50 p-space-md flex flex-col gap-space-sm" aria-live="polite"></div>
@@ -244,8 +252,28 @@
   const j = new URLSearchParams(location.search).get('join');
   if (j) { $('join-input').value = j; SS.parseInvite(j).then(showConfirm); }
 
-  window.addEventListener('shelfsense:change', () => { renderProfile(); renderShare(); renderMembers(); });
-  renderProfile(); renderShare(); renderMembers();
+  function renderThemePref() {
+    const cur = window.ShelfSenseTheme ? window.ShelfSenseTheme.get() : 'light';
+    document.querySelectorAll('[data-acct-theme]').forEach((b) => {
+      const on = b.dataset.acctTheme === cur;
+      b.setAttribute('aria-pressed', String(on));
+      b.className = 'px-3 py-1.5 rounded-md font-label-md text-label-md transition-colors ' +
+        (on ? 'bg-surface-container-lowest text-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:text-on-surface');
+    });
+  }
+  const themeGrp = $('acct-theme-group');
+  if (themeGrp) {
+    themeGrp.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-acct-theme]');
+      if (!b || !window.ShelfSenseTheme) return;
+      window.ShelfSenseTheme.set(b.dataset.acctTheme, { source: 'user' });
+      renderThemePref();
+    });
+    window.addEventListener('shelfsense:theme', renderThemePref);
+  }
+
+  window.addEventListener('shelfsense:change', () => { renderProfile(); renderShare(); renderMembers(); renderThemePref(); });
+  renderProfile(); renderShare(); renderMembers(); renderThemePref();
 })();
 </script>
 </body>

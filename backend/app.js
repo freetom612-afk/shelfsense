@@ -8,7 +8,7 @@ const TABLES = {
   profile: {
     table: 'user_profiles',
     columns: ['display_name', 'sex', 'age', 'height_cm', 'weight_kg', 'activity', 'goal', 'calories', 'protein',
-      'carbs', 'fat', 'tier', 'restrictions', 'dislikes', 'completed'],
+      'carbs', 'fat', 'tier', 'restrictions', 'dislikes', 'theme_pref', 'completed'],
     json: ['restrictions', 'dislikes']
   },
   menu: { table: 'weekly_menus', columns: ['overrides'], json: ['overrides'] },

@@ -50,6 +50,7 @@
     people: 1, // how many people this account cooks for (cart amounts and budget scale with it)
     restrictions: [],
     dislikes: [],
+    themePref: 'light',
     completed: false
   };
 
@@ -304,6 +305,9 @@
           mergedProfile.people = clampPeople(localProfile.people);
         }
         write(KEYS.profile, mergedProfile);
+        if (mergedProfile.themePref && window.ShelfSenseTheme && window.ShelfSenseTheme.set) {
+          window.ShelfSenseTheme.set(mergedProfile.themePref, { source: 'cloud' });
+        }
         notify(KEYS.profile, 'cloud');
       }
       if (!dirty.menu && data.menu) {
@@ -443,10 +447,10 @@
   function injectPeopleCss() {
     if (document.getElementById('ss-people-css')) return;
     const s = document.createElement('style'); s.id = 'ss-people-css';
-    s.textContent = '.ss-people{display:inline-flex;align-items:center;gap:6px;font-family:Rubik,sans-serif;font-size:14px;font-weight:600;color:#0F172A}' +
+    s.textContent = '.ss-people{display:inline-flex;align-items:center;gap:6px;font-family:Rubik,sans-serif;font-size:14px;font-weight:600;color:rgb(var(--ss-on-surface,15 23 42))}' +
       '.ss-people output{min-width:28px;text-align:center;font-size:18px;font-weight:700}' +
-      '.ss-pp-btn{width:40px;height:40px;border-radius:10px;border:1px solid #94A3B8;background:#fff;color:#0F172A;font:700 20px/1 sans-serif;cursor:pointer}' +
-      '.ss-pp-btn:disabled{opacity:.4;cursor:default}.ss-pp-btn:not(:disabled):hover{border-color:#0F766E;color:#0F766E}';
+      '.ss-pp-btn{width:40px;height:40px;border-radius:10px;border:1px solid rgb(var(--ss-outline,148 163 184));background:rgb(var(--ss-surface-container-lowest,255 255 255));color:rgb(var(--ss-on-surface,15 23 42));font:700 20px/1 sans-serif;cursor:pointer}' +
+      '.ss-pp-btn:disabled{opacity:.4;cursor:default}.ss-pp-btn:not(:disabled):hover{border-color:rgb(var(--ss-primary,15 118 110));color:rgb(var(--ss-primary,15 118 110))}';
     document.head.appendChild(s);
   }
   function renderPeople() {
@@ -498,6 +502,18 @@
     syncFromCloud, flushCloud,
     num, money, fields, apply
   };
+
+  window.addEventListener('shelfsense:theme', (e) => {
+    const d = e && e.detail;
+    if (!d || d.source !== 'user' || !d.pref) return;
+    const p = loadProfile();
+    if (p.themePref === d.pref) return;
+    p.themePref = d.pref;
+    p.updatedAt = Date.now();
+    write(KEYS.profile, p);
+    notify(KEYS.profile, 'local');
+    scheduleCloudSave('profile', false);
+  });
 
   window.addEventListener('pagehide', () => flushCloud({ keepalive: true }));
   document.addEventListener('visibilitychange', () => {

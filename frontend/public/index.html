@@ -15,6 +15,7 @@
             --primary-hover: #115E59;
             --primary-light: #CCFBF1;
             --primary-fixed: #9CF2E8;
+            --on-primary: #FFFFFF;
             --secondary: #B45309; /* AA-safe amber for text (spec #D97706 = 3.2:1 on white) */
             --secondary-light: #FEF3C7;
             --tertiary: #047857; /* AA-safe savings green (spec #059669 = 3.8:1) */
@@ -24,9 +25,22 @@
             --neutral-muted: #64748B;
             --bg-canvas: #F8FAFC;
             --surface-card: #FFFFFF;
+            --surface-elevated: #FAFAFA;
+            --surface-subtle: #F1F5F9;
+            --navbar-bg: rgba(255, 255, 255, 0.92);
             --border-subtle: #E2E8F0;
             --border-active: #CBD5E1;
-            
+            --chip-lego-border: #FDE68A;
+            --chip-macro-border: #A7F3D0;
+            --chip-cart-border: #99F6E4;
+            --bad-border: #FECACA;
+            --bad-bg: #FFF5F5;
+            --bad-icon-bg: #FEE2E2;
+            --bad-accent: #DC2626;
+            --good-border: #A7F3D0;
+            --good-bg: #F0FDF4;
+            --rating-color: #B45309;
+
             /* Macro Palette */
             --macro-protein: #047857;
             --macro-protein-bg: #ECFDF5;
@@ -43,6 +57,47 @@
             --shadow-card: 0px 1px 3px rgba(15, 23, 42, 0.04), 0px 4px 12px -2px rgba(15, 23, 42, 0.05);
             --shadow-hover: 0px 10px 25px -4px rgba(15, 23, 42, 0.08), 0px 4px 10px -1px rgba(15, 23, 42, 0.04);
             --shadow-glow: 0px 14px 30px -4px rgba(15, 118, 110, 0.25);
+        }
+
+        html.dark {
+            --primary: #2DD4BF;
+            --primary-hover: #5EEAD4;
+            --primary-light: #134E4A;
+            --primary-fixed: #115E59;
+            --on-primary: #042F2E;
+            --secondary: #FBBF24;
+            --secondary-light: #451A03;
+            --tertiary: #34D399;
+            --tertiary-light: #064E3B;
+            --neutral-dark: #F1F5F9;
+            --neutral-slate: #CBD5E1;
+            --neutral-muted: #94A3B8;
+            --bg-canvas: #0B1120;
+            --surface-card: #131C2E;
+            --surface-elevated: #182338;
+            --surface-subtle: #1E293B;
+            --navbar-bg: rgba(11, 17, 32, 0.92);
+            --border-subtle: #29374D;
+            --border-active: #3B4E6B;
+            --chip-lego-border: #78350F;
+            --chip-macro-border: #047857;
+            --chip-cart-border: #0F766E;
+            --bad-border: #7F1D1D;
+            --bad-bg: #2A0E12;
+            --bad-icon-bg: #4C1111;
+            --bad-accent: #F87171;
+            --good-border: #065F46;
+            --good-bg: #072A22;
+            --rating-color: #FBBF24;
+            --macro-protein: #34D399;
+            --macro-protein-bg: #064E3B;
+            --macro-carbs: #FBBF24;
+            --macro-carbs-bg: #451A03;
+            --macro-fat: #FDBA74;
+            --macro-fat-bg: #1E293B;
+            --shadow-card: 0px 2px 6px rgba(2, 6, 23, 0.45), 0px 6px 16px -4px rgba(2, 6, 23, 0.4);
+            --shadow-hover: 0px 12px 28px -4px rgba(2, 6, 23, 0.6);
+            --shadow-glow: 0px 14px 30px -4px rgba(45, 212, 191, 0.25);
         }
 
         *, *::before, *::after {
@@ -75,7 +130,7 @@
             position: sticky;
             top: 0;
             z-index: 100;
-            background: rgba(255, 255, 255, 0.92);
+            background: var(--navbar-bg);
             backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--border-subtle);
             transition: all 0.3s ease;
@@ -155,7 +210,7 @@
 
         .btn-primary {
             background-color: var(--primary);
-            color: #fff;
+            color: var(--on-primary);
             box-shadow: 0 4px 14px rgba(15, 118, 110, 0.3);
         }
 
@@ -166,9 +221,29 @@
         }
 
         .btn-secondary {
-            background-color: #fff;
+            background-color: var(--surface-card);
             color: var(--neutral-dark);
             border: 1px solid var(--border-active);
+        }
+
+        .btn-theme {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border-radius: 50%;
+            background-color: var(--surface-card);
+            color: var(--neutral-dark);
+            border: 1px solid var(--border-subtle);
+            flex-shrink: 0;
+        }
+        .btn-theme:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .btn-theme svg {
+            width: 20px;
+            height: 20px;
+            display: block;
         }
 
         .btn-secondary:hover {
@@ -184,6 +259,10 @@
             background: radial-gradient(circle at 100% 0%, rgba(204, 251, 241, 0.45) 0%, transparent 50%),
                         radial-gradient(circle at 0% 100%, rgba(254, 243, 199, 0.3) 0%, transparent 40%);
         }
+        html.dark .hero {
+            background: radial-gradient(circle at 100% 0%, rgba(45, 212, 191, 0.14) 0%, transparent 52%),
+                        radial-gradient(circle at 0% 100%, rgba(251, 191, 36, 0.08) 0%, transparent 42%);
+        }
 
         .hero-grid {
             display: grid;
@@ -197,7 +276,7 @@
             align-items: center;
             gap: 8px;
             padding: 6px 14px;
-            background: #FFFFFF;
+            background: var(--surface-card);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-full);
             font-size: 0.85rem;
@@ -265,13 +344,13 @@
             border-radius: var(--radius-full);
             font-size: 0.85rem;
             font-weight: 500;
-            background: #FFFFFF;
+            background: var(--surface-card);
             border: 1px solid var(--border-subtle);
         }
 
-        .feature-chip.lego { background: var(--secondary-light); border-color: #FDE68A; color: var(--secondary); }
-        .feature-chip.macro { background: var(--tertiary-light); border-color: #A7F3D0; color: var(--tertiary); }
-        .feature-chip.cart { background: var(--primary-light); border-color: #99F6E4; color: var(--primary); }
+        .feature-chip.lego { background: var(--secondary-light); border-color: var(--chip-lego-border); color: var(--secondary); }
+        .feature-chip.macro { background: var(--tertiary-light); border-color: var(--chip-macro-border); color: var(--tertiary); }
+        .feature-chip.cart { background: var(--primary-light); border-color: var(--chip-cart-border); color: var(--primary); }
 
         .hero-cta-group {
             display: flex;
@@ -296,7 +375,7 @@
         }
 
         .mockup-card-main {
-            background: #FFFFFF;
+            background: var(--surface-card);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-xl);
             box-shadow: var(--shadow-hover);
@@ -310,7 +389,7 @@
 
         .mockup-header-bar {
             padding: 14px 18px;
-            background: #FAFAFA;
+            background: var(--surface-elevated);
             border-bottom: 1px solid var(--border-subtle);
             display: flex;
             align-items: center;
@@ -326,7 +405,7 @@
             width: 10px;
             height: 10px;
             border-radius: 50%;
-            background: #CBD5E1;
+            background: var(--border-active);
         }
 
         .mockup-img {
@@ -338,7 +417,7 @@
         /* Floating Interactive Badges on Hero */
         .float-badge {
             position: absolute;
-            background: #FFFFFF;
+            background: var(--surface-card);
             padding: 12px 18px;
             border-radius: var(--radius-lg);
             box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.15);
@@ -347,6 +426,9 @@
             align-items: center;
             gap: 12px;
             animation: float 4s ease-in-out infinite;
+        }
+        html.dark .float-badge {
+            box-shadow: 0 14px 32px -6px rgba(2, 6, 23, 0.65);
         }
 
         .float-badge.left {
@@ -392,7 +474,7 @@
 
         /* ===== METRICS BAR ===== */
         .metrics-strip {
-            background: #FFFFFF;
+            background: var(--surface-card);
             border-top: 1px solid var(--border-subtle);
             border-bottom: 1px solid var(--border-subtle);
             padding: 32px 0;
@@ -472,7 +554,7 @@
         }
 
         .compare-box {
-            background: #FFFFFF;
+            background: var(--surface-card);
             border-radius: var(--radius-xl);
             padding: 36px;
             border: 1px solid var(--border-subtle);
@@ -480,13 +562,13 @@
         }
 
         .compare-box.bad {
-            border-color: #FECACA;
-            background: linear-gradient(180deg, #FFF5F5 0%, #FFFFFF 30%);
+            border-color: var(--bad-border);
+            background: linear-gradient(180deg, var(--bad-bg) 0%, var(--surface-card) 30%);
         }
 
         .compare-box.good {
-            border-color: #A7F3D0;
-            background: linear-gradient(180deg, #F0FDF4 0%, #FFFFFF 30%);
+            border-color: var(--good-border);
+            background: linear-gradient(180deg, var(--good-bg) 0%, var(--surface-card) 30%);
             box-shadow: 0 10px 30px -10px rgba(15, 118, 110, 0.15);
         }
 
@@ -507,7 +589,7 @@
             font-size: 1.3rem;
         }
 
-        .compare-box.bad .compare-icon { background: #FEE2E2; }
+        .compare-box.bad .compare-icon { background: var(--bad-icon-bg); }
         .compare-box.good .compare-icon { background: var(--tertiary-light); }
 
         .compare-header h3 {
@@ -531,12 +613,12 @@
             margin-top: -2px;
         }
 
-        .compare-box.bad .bullet { color: #DC2626; }
+        .compare-box.bad .bullet { color: var(--bad-accent); }
         .compare-box.good .bullet { color: var(--tertiary); }
 
         /* ===== THE LEGO MEAL PREP METHOD (חוקי הליבה של האפיון) ===== */
         .lego-section {
-            background: #FFFFFF;
+            background: var(--surface-card);
             border-top: 1px solid var(--border-subtle);
             border-bottom: 1px solid var(--border-subtle);
         }
@@ -572,7 +654,7 @@
 
         .lego-card:hover {
             transform: translateY(-6px);
-            background: #FFFFFF;
+            background: var(--surface-card);
             box-shadow: var(--shadow-hover);
             border-color: var(--border-active);
         }
@@ -605,7 +687,7 @@
         }
 
         .lego-card .example-badge {
-            background: #FFFFFF;
+            background: var(--surface-card);
             border: 1px dashed var(--border-active);
             border-radius: var(--radius-sm);
             padding: 10px 14px;
@@ -627,7 +709,7 @@
         }
 
         .tab-btn {
-            background: #FFFFFF;
+            background: var(--surface-card);
             border: 1px solid var(--border-subtle);
             padding: 12px 24px;
             border-radius: var(--radius-full);
@@ -644,7 +726,7 @@
 
         .tab-btn.active {
             background: var(--primary);
-            color: #FFFFFF;
+            color: var(--on-primary);
             border-color: var(--primary);
             box-shadow: 0 4px 14px rgba(15, 118, 110, 0.25);
         }
@@ -664,7 +746,7 @@
         }
 
         .showcase-display-card {
-            background: #FFFFFF;
+            background: var(--surface-card);
             border-radius: var(--radius-xl);
             border: 1px solid var(--border-subtle);
             box-shadow: var(--shadow-hover);
@@ -674,7 +756,7 @@
         }
 
         .showcase-media {
-            background: #F1F5F9;
+            background: var(--surface-subtle);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -746,7 +828,7 @@
         }
 
         .flow-step-item {
-            background: #FFFFFF;
+            background: var(--surface-card);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-lg);
             padding: 28px 20px;
@@ -789,7 +871,7 @@
 
         /* ===== PANTRY & SMART CART SECTION (שכבת המזווה) ===== */
         .pantry-section {
-            background: #FFFFFF;
+            background: var(--surface-card);
             border-top: 1px solid var(--border-subtle);
             border-bottom: 1px solid var(--border-subtle);
         }
@@ -813,14 +895,14 @@
             align-items: center;
             justify-content: space-between;
             padding: 12px 16px;
-            background: #FFFFFF;
+            background: var(--surface-card);
             border-radius: var(--radius-md);
             border: 1px solid var(--border-subtle);
             margin-bottom: 10px;
         }
 
         .pantry-row.pantry-layer {
-            background: #F8FAFC;
+            background: var(--surface-elevated);
             border-style: dashed;
         }
 
@@ -842,7 +924,7 @@
         }
 
         .testimonial-box {
-            background: #FFFFFF;
+            background: var(--surface-card);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-lg);
             padding: 32px 24px;
@@ -850,7 +932,7 @@
         }
 
         .user-rating {
-            color: #B45309;
+            color: var(--rating-color);
             font-size: 0.95rem;
             margin-bottom: 14px;
         }
@@ -894,7 +976,7 @@
 
         /* ===== FINAL CTA BANNER ===== */
         .cta-banner {
-            background: linear-gradient(135deg, var(--neutral-dark) 0%, #115E59 100%);
+            background: linear-gradient(135deg, #0F172A 0%, #115E59 100%);
             color: #FFFFFF;
             border-radius: var(--radius-xl);
             padding: 64px 48px;
@@ -903,6 +985,10 @@
             overflow: hidden;
             box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
             margin: 40px 0 80px;
+        }
+        html.dark .cta-banner {
+            background: linear-gradient(135deg, #134E4A 0%, #0B1120 100%);
+            border: 1px solid var(--border-subtle);
         }
 
         .cta-banner h2 {
@@ -920,7 +1006,7 @@
 
         .cta-banner .btn-cta {
             background: #FFFFFF;
-            color: var(--primary);
+            color: #0F766E;
             font-size: 1.05rem;
             padding: 14px 36px;
             border-radius: var(--radius-full);
@@ -929,13 +1015,13 @@
         }
 
         .cta-banner .btn-cta:hover {
-            background: var(--primary-light);
+            background: #CCFBF1;
             transform: scale(1.03);
         }
 
         /* ===== FOOTER ===== */
         .footer {
-            background: #FFFFFF;
+            background: var(--surface-card);
             border-top: 1px solid var(--border-subtle);
             padding: 50px 0 30px;
             font-size: 0.9rem;
@@ -1059,7 +1145,7 @@
             </nav>
 
             <div class="nav-actions">
-                
+                <button type="button" id="ss-theme-toggle" class="btn btn-theme" aria-label="מעבר למצב כהה" aria-pressed="false" title="מעבר למצב כהה"></button>
                 <a href="onboarding.html" class="btn btn-primary">בנה תפריט<span class="cta-more"> שבועי חינם</span></a>
             </div>
         </div>
@@ -1616,6 +1702,25 @@
                 }
             });
         });
+
+        // Theme toggle button (index.html does not load theme.js)
+        (function () {
+            const btn = document.getElementById('ss-theme-toggle');
+            if (!btn || !window.ShelfSenseTheme) return;
+            const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+            const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+            const sync = () => {
+                const dark = window.ShelfSenseTheme.isDark();
+                btn.innerHTML = dark ? SUN : MOON;
+                btn.setAttribute('aria-pressed', String(dark));
+                const lbl = dark ? 'מעבר למצב בהיר' : 'מעבר למצב כהה';
+                btn.setAttribute('aria-label', lbl);
+                btn.setAttribute('title', lbl);
+            };
+            btn.addEventListener('click', () => window.ShelfSenseTheme.toggle());
+            window.addEventListener('shelfsense:theme', sync);
+            sync();
+        })();
     </script>
 </body>
 </html>

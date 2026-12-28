@@ -311,6 +311,7 @@
       tier: pickOne(src.tier, ['saver', 'balanced', 'free'], 'balanced'),
       restrictions: strList(src.restrictions, []),
       dislikes: strList(src.dislikes, []),
+      theme_pref: pickOne(src.themePref, ['light', 'dark', 'system'], 'light'),
       completed: !!src.completed
     };
   }
@@ -332,6 +333,7 @@
       tier: row.tier || 'balanced',
       restrictions: Array.isArray(row.restrictions) ? row.restrictions : [],
       dislikes: Array.isArray(row.dislikes) ? row.dislikes : [],
+      themePref: pickOne(row.theme_pref, ['light', 'dark', 'system'], 'light'),
       completed: !!row.completed,
       updatedAt: row.updated_at ? Date.parse(row.updated_at) || Date.now() : Date.now()
     };

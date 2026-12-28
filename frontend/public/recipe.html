@@ -40,22 +40,22 @@
 </head>
 <body class="bg-background text-on-surface antialiased min-h-screen flex flex-col selection:bg-primary-fixed selection:text-on-primary-fixed">
 <!-- TOP APP BAR (Shared Components JSON Anchor) -->
-<header class="bg-surface-container-lowest/90 dark:bg-inverse-surface/90 backdrop-blur-md docked full-width top-0 sticky z-40 border-b border-outline-variant/60 dark:border-outline/40 shadow-sm dark:shadow-none">
+<header class="bg-surface-container-lowest/90 backdrop-blur-md docked full-width top-0 sticky z-40 border-b border-outline-variant/60 shadow-sm">
 <div class="max-w-7xl mx-auto px-4 lg:px-margin flex items-center justify-between w-full h-16 dir-rtl">
 <!-- Brand Logo & Main Nav -->
 <div class="flex items-center gap-space-sm lg:gap-space-lg">
-<a class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed flex items-center gap-space-xs tracking-tight" href="index.html">
+<a class="font-headline-md text-headline-md font-bold text-primary flex items-center gap-space-xs tracking-tight" href="index.html">
 <span class="material-symbols-outlined text-primary text-3xl fill-icon" data-icon="restaurant_menu">restaurant_menu</span>
 <span>ShelfSense</span>
 </a>
 <!-- Desktop Navigation Links -->
 <nav class="hidden md:flex items-center gap-space-xs whitespace-nowrap">
-<a class="text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-normal transition-colors px-1 lg:px-2 py-1 font-label-lg text-label-lg" href="dashboard.html">לוח שבועי</a>
-<a aria-current="page" class="border-b-2 border-primary dark:border-primary-fixed text-primary dark:text-primary-fixed font-semibold pb-1 px-1 lg:px-2 font-label-lg text-label-lg" href="recipe.html">מתכונים ועוגנים</a>
-<a class="text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-normal transition-colors px-1 lg:px-2 py-1 font-label-lg text-label-lg" href="low-calorie-recipes.html">דלי קלוריות</a>
-<a class="text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-normal transition-colors px-1 lg:px-2 py-1 font-label-lg text-label-lg" href="cart.html">סל קניות חכם</a>
-<a class="text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-normal transition-colors px-1 lg:px-2 py-1 font-label-lg text-label-lg" href="progress.html">מעקב והתקדמות</a>
-<a class="text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface font-normal transition-colors px-1 lg:px-2 py-1 font-label-lg text-label-lg" href="onboarding.html">הגדרות</a>
+<a class="text-on-surface-variant hover:text-on-surface font-normal transition-colors px-1 lg:px-2 py-1 font-label-lg text-label-lg" href="dashboard.html">לוח שבועי</a>
+<a aria-current="page" class="border-b-2 border-primary text-primary font-semibold pb-1 px-1 lg:px-2 font-label-lg text-label-lg" href="recipe.html">מתכונים ועוגנים</a>
+<a class="text-on-surface-variant hover:text-on-surface font-normal transition-colors px-1 lg:px-2 py-1 font-label-lg text-label-lg" href="low-calorie-recipes.html">דלי קלוריות</a>
+<a class="text-on-surface-variant hover:text-on-surface font-normal transition-colors px-1 lg:px-2 py-1 font-label-lg text-label-lg" href="cart.html">סל קניות חכם</a>
+<a class="text-on-surface-variant hover:text-on-surface font-normal transition-colors px-1 lg:px-2 py-1 font-label-lg text-label-lg" href="progress.html">מעקב והתקדמות</a>
+<a class="text-on-surface-variant hover:text-on-surface font-normal transition-colors px-1 lg:px-2 py-1 font-label-lg text-label-lg" href="onboarding.html">הגדרות</a>
 </nav>
 </div>
 <!-- Right Trailing Actions -->
@@ -127,7 +127,7 @@
 <!-- Video Overlay: Quick Scrub Stage Markers (Floating Pills) -->
 <div class="absolute top-12 left-4 right-4 hidden sm:flex items-center justify-between pointer-events-none">
 <div class="flex flex-wrap gap-2 pointer-events-auto">
-<button class="bg-surface-container-lowest/90 backdrop-blur-md text-on-primary-fixed-variant font-label-sm text-label-sm px-3 py-1 rounded-full border border-primary shadow-sm hover:bg-primary hover:text-white transition-colors flex items-center gap-1">
+<button class="bg-surface-container-lowest/90 backdrop-blur-md text-on-primary-fixed-variant font-label-sm text-label-sm px-3 py-1 rounded-full border border-primary shadow-sm hover:bg-primary hover:text-on-primary transition-colors flex items-center gap-1">
 <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
 <span>0-3s: הירו וערכים תזונתיים</span>
 </button>
@@ -330,26 +330,26 @@
 </section>
 </main>
 <!-- WEB FOOTER (Shared Components JSON Anchor) -->
-<footer class="w-full mt-auto bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant/50 dark:border-outline/30">
+<footer class="w-full mt-auto bg-surface-container-low border-t border-outline-variant/50">
 <div class="max-w-7xl mx-auto px-margin py-space-xl flex flex-col md:flex-row justify-between items-center gap-space-lg w-full dir-rtl">
 <!-- Brand & Copyright -->
 <div class="flex flex-col gap-1 text-center md:text-right">
-<div class="font-headline-sm text-headline-sm font-bold text-primary dark:text-primary-fixed flex items-center justify-center md:justify-start gap-1">
+<div class="font-headline-sm text-headline-sm font-bold text-primary flex items-center justify-center md:justify-start gap-1">
 <span class="material-symbols-outlined text-primary fill-icon" data-icon="restaurant_menu">restaurant_menu</span>
 <span>ShelfSense</span>
 </div>
-<p class="font-body-sm text-body-sm text-on-surface-variant dark:text-surface-variant">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
           © 2025 ShelfSense. כל הזכויות שמורות. תוכנן באהבה לקהילת הפיטנס והקולינריה בישראל.
         </p>
 </div>
 <!-- Links Array from JSON -->
 <nav class="flex flex-wrap items-center justify-center gap-space-md font-label-md text-label-md">
-<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-primary-fixed transition-colors" href="#">אודות</a>
-<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-primary-fixed transition-colors" href="#">השוואת רשתות</a>
-<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-primary-fixed transition-colors" href="#">מחשבון מאקרו</a>
-<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-primary-fixed transition-colors" href="#">תנאי שימוש</a>
-<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-primary-fixed transition-colors" href="#">פרטיות</a>
-<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-primary-fixed transition-colors" href="#">תמיכה ונגישות</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">אודות</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">השוואת רשתות</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">מחשבון מאקרו</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">תנאי שימוש</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">פרטיות</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">תמיכה ונגישות</a>
 </nav>
 </div>
 </footer>
