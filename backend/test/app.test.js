@@ -37,6 +37,14 @@ test('the user id comes from the token and unknown fields are ignored', () => wi
   assert.ok(!calls[0].sql.includes('DROP'));
 }));
 
+test('profile accepts theme_pref and writes it with parameterized SQL', () => withServer(async (base, calls) => {
+  const res = await put(base + '/api/me/profile', { theme_pref: 'dark', bogus_field: 'x' });
+  assert.strictEqual(res.status, 200);
+  assert.ok(calls[0].sql.includes('theme_pref'));
+  assert.ok(!calls[0].sql.includes('bogus_field'));
+  assert.deepStrictEqual(calls[0].params, ['user-1', 'dark']);
+}));
+
 test('unknown resources and empty bodies are rejected', () => withServer(async (base) => {
   assert.strictEqual((await put(base + '/api/me/constructor', { a: 1 })).status, 404);
   assert.strictEqual((await put(base + '/api/me/menu', {})).status, 400);

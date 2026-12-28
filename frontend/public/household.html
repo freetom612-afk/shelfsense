@@ -68,10 +68,10 @@
       <div id="date-pick" hidden class="flex flex-col gap-space-xs">
         <div id="date-with-row" class="flex flex-col gap-space-xs" hidden>
           <label for="date-with" class="font-label-lg text-label-lg">עם מי?</label>
-          <select id="date-with" class="h-12 rounded-lg border border-outline bg-white px-3 font-body-lg text-body-lg"></select>
+          <select id="date-with" class="h-12 rounded-lg border border-outline bg-surface-container-lowest text-on-surface px-3 font-body-lg text-body-lg"></select>
         </div>
         <label for="date-dish" class="font-label-lg text-label-lg">איזו מנה?</label>
-        <select id="date-dish" class="h-12 rounded-lg border border-outline bg-white px-3 font-body-lg text-body-lg"></select>
+        <select id="date-dish" class="h-12 rounded-lg border border-outline bg-surface-container-lowest text-on-surface px-3 font-body-lg text-body-lg"></select>
         <p id="date-info" class="font-body-md text-body-md text-on-surface-variant"></p>
       </div>
     </section>
@@ -120,7 +120,7 @@
     if (!opts.includes(H.dateNight.dish)) H.dateNight.dish = opts[0];
     const on = !!H.dateNight.on;
     $('date-toggle').setAttribute('aria-checked', String(on));
-    $('date-toggle').style.background = on ? '#0F766E' : '#fff';
+    $('date-toggle').style.background = on ? 'rgb(var(--ss-primary))' : 'rgb(var(--ss-surface-container-high))';
     $('date-knob').style.insetInlineStart = on ? '26px' : '2px';
     $('date-pick').hidden = !on;
     $('date-with-row').hidden = ps.length < 2;

@@ -14,18 +14,19 @@ body>header>div{container-type:inline-size}
   /* Selectable cards (activity / goal / budget): the selected look comes ONLY from .selected,
      so moving the selection always moves the ring, check, icon colour and pill together. */
   .choice-card { outline: none; }
-  .choice-card.selected { background-color: #FFFFFF !important; box-shadow: 0 0 0 2px #0F766E, 0 4px 12px -2px rgba(15, 23, 42, 0.08); }
-  .choice-card:focus-visible { box-shadow: 0 0 0 2px #0F766E, 0 0 0 5px #CCFBF1; }
-  .choice-dot { width: 18px; height: 18px; flex-shrink: 0; border-radius: 9999px; border: 2px solid #CBD5E1; background: #FFFFFF;
+  .choice-card.selected { background-color: rgb(var(--ss-surface-container-lowest)) !important; box-shadow: 0 0 0 2px rgb(var(--ss-primary)), 0 4px 12px -2px rgba(15, 23, 42, 0.08); }
+  html.dark .choice-card.selected { box-shadow: 0 0 0 2px rgb(var(--ss-primary)), 0 6px 16px -2px rgba(2, 6, 23, 0.55); }
+  .choice-card:focus-visible { box-shadow: 0 0 0 2px rgb(var(--ss-primary)), 0 0 0 5px rgb(var(--ss-primary-fixed)); }
+  .choice-dot { width: 18px; height: 18px; flex-shrink: 0; border-radius: 9999px; border: 2px solid rgb(var(--ss-outline)); background: rgb(var(--ss-surface-container-lowest));
     display: inline-flex; align-items: center; justify-content: center; transition: background-color .15s, border-color .15s; }
-  .choice-card.selected .choice-dot { background: #0F766E; border-color: #0F766E; }
-  .choice-card.selected .choice-dot::after { content: ''; width: 5px; height: 9px; border: solid #FFFFFF; border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
-  .choice-icon { color: #94A3B8; }
-  .choice-card.selected .choice-icon { color: #0F766E; }
-  .choice-icon-box { background: #EEF2F6; color: #475569; }
-  .choice-card.selected .choice-icon-box { background: #CCFBF1; color: #0F766E; }
+  .choice-card.selected .choice-dot { background: rgb(var(--ss-primary)); border-color: rgb(var(--ss-primary)); }
+  .choice-card.selected .choice-dot::after { content: ''; width: 5px; height: 9px; border: solid rgb(var(--ss-on-primary)); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+  .choice-icon { color: rgb(var(--ss-on-surface-variant)); }
+  .choice-card.selected .choice-icon { color: rgb(var(--ss-primary)); }
+  .choice-icon-box { background: rgb(var(--ss-surface-container)); color: rgb(var(--ss-on-surface-variant)); }
+  .choice-card.selected .choice-icon-box { background: rgb(var(--ss-primary-fixed)); color: rgb(var(--ss-on-primary-fixed)); }
   .choice-pill { display: none; position: absolute; top: -12px; inset-inline-start: 16px; padding: 2px 10px; border-radius: 9999px;
-    background: #0F766E; color: #FFFFFF; font: 600 11px/16px 'Rubik', sans-serif; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.15); }
+    background: rgb(var(--ss-primary)); color: rgb(var(--ss-on-primary)); font: 600 11px/16px 'Rubik', sans-serif; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.15); }
   .choice-card.selected .choice-pill { display: block; }
   /* The card that wraps steps 3–4 shows only while one of them is the current step */
   .wizard-group:not(:has(.wizard-panel:not([hidden]))) { display: none; }

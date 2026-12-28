@@ -28,10 +28,15 @@ CREATE TABLE IF NOT EXISTS public.user_profiles (
   tier text NOT NULL DEFAULT 'balanced' CHECK (tier IN ('saver', 'balanced', 'free')),
   restrictions jsonb NOT NULL DEFAULT '[]'::jsonb,
   dislikes jsonb NOT NULL DEFAULT '[]'::jsonb,
+  theme_pref text NOT NULL DEFAULT 'light' CHECK (theme_pref IN ('light', 'dark', 'system')),
   completed boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
+
+ALTER TABLE public.user_profiles
+  ADD COLUMN IF NOT EXISTS theme_pref text NOT NULL DEFAULT 'light'
+  CHECK (theme_pref IN ('light', 'dark', 'system'));
 
 CREATE TABLE IF NOT EXISTS public.weekly_menus (
   user_id text PRIMARY KEY DEFAULT (auth.user_id()),

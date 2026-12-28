@@ -14,8 +14,97 @@
  */
 (function () {
   const KEY = 'shelfsense_a11y';
+  const THEME_KEY = 'shelfsense_theme';
+  const VALID_THEMES = ['light', 'dark', 'system'];
+  const DEFAULT_THEME = 'light';
   const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   const IMMERSIVE = page === 'reel.html' || page === 'cook.html' || page === 'short.html'; // full-screen pages: apply settings, no floating button
+
+  // ---------- Zero-FOUC theme engine (window.ShelfSenseTheme) ----------
+  const sessionEmail = () => {
+    try { const s = JSON.parse(localStorage.getItem('shelfsense_session')); return s && s.email ? String(s.email) : ''; } catch (e) { return ''; }
+  };
+  const acctThemeKey = () => { const em = sessionEmail(); return em ? THEME_KEY + ':' + em : ''; };
+  const normTheme = (v) => (VALID_THEMES.includes(v) ? v : DEFAULT_THEME);
+  const readThemePref = () => {
+    try {
+      const ak = acctThemeKey();
+      const v = (ak && localStorage.getItem(ak)) || localStorage.getItem(THEME_KEY);
+      return normTheme(v);
+    } catch (e) { return DEFAULT_THEME; }
+  };
+  const writeThemePref = (pref) => {
+    try {
+      const ak = acctThemeKey();
+      if (ak) localStorage.setItem(ak, pref);
+      localStorage.setItem(THEME_KEY, pref);
+    } catch (e) { /* storage blocked */ }
+  };
+  const mql = (() => {
+    try { return window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null; } catch (e) { return null; }
+  })();
+  const resolveDark = (pref) => pref === 'dark' || (pref === 'system' && !!(mql && mql.matches));
+  let themePref = readThemePref();
+
+  function applyTheme(pref, source) {
+    const clean = normTheme(pref);
+    const isDark = resolveDark(clean);
+    if (!IMMERSIVE) {
+      document.documentElement.classList.toggle('dark', isDark);
+      document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+      if (document.head) {
+        let meta = document.querySelector('meta[name="theme-color"]');
+        if (!meta) {
+          meta = document.createElement('meta');
+          meta.setAttribute('name', 'theme-color');
+          document.head.appendChild(meta);
+        }
+        meta.setAttribute('content', isDark ? '#0B1120' : '#F8FAFC');
+      }
+    }
+    try {
+      window.dispatchEvent(new CustomEvent('shelfsense:theme', { detail: { pref: clean, dark: isDark, source: source || 'init' } }));
+    } catch (e) { /* ignore */ }
+  }
+
+  const themeApi = {
+    VALID: VALID_THEMES.slice(),
+    DEFAULT: DEFAULT_THEME,
+    get: () => themePref,
+    isDark: () => resolveDark(themePref),
+    set(pref, opts) {
+      const clean = normTheme(pref);
+      themePref = clean;
+      writeThemePref(clean);
+      applyTheme(clean, (opts && opts.source) || 'user');
+      return clean;
+    },
+    toggle() {
+      return themeApi.set(themeApi.isDark() ? 'light' : 'dark', { source: 'user' });
+    },
+    syncFromAccount() {
+      const next = readThemePref();
+      themePref = next;
+      applyTheme(next, 'account');
+      return next;
+    }
+  };
+  window.ShelfSenseTheme = themeApi;
+  applyTheme(themePref, 'init');
+
+  if (mql) {
+    const onSystemChange = () => { if (themePref === 'system') applyTheme('system', 'system'); };
+    if (mql.addEventListener) mql.addEventListener('change', onSystemChange);
+    else if (mql.addListener) mql.addListener(onSystemChange);
+  }
+  window.addEventListener('storage', (e) => {
+    if (!e || (e.key !== THEME_KEY && e.key !== acctThemeKey())) return;
+    const next = readThemePref();
+    if (next !== themePref) {
+      themePref = next;
+      applyTheme(next, 'storage');
+    }
+  });
 
   const DEFAULTS = { size: 0, contrast: false, links: false, font: false, spacing: false, motion: false };
   const SIZES = [1, 1.15, 1.3, 1.5];
@@ -35,12 +124,6 @@ html.ss-links a{text-decoration:underline!important;text-underline-offset:3px}
 html.ss-font body *:not(.material-symbols-outlined):not(svg *){font-family:Arial,'Segoe UI',Tahoma,sans-serif!important}
 html.ss-spacing body *:not(.material-symbols-outlined){line-height:1.8!important;letter-spacing:.04em!important;word-spacing:.12em!important}
 html.ss-s1{zoom:1.15}html.ss-s2{zoom:1.3}html.ss-s3{zoom:1.5}
-html.ss-hc body *:not(img):not(svg):not(svg *):not(video):not(canvas):not(.material-symbols-outlined){background-color:#000!important;background-image:none!important;color:#fff!important;border-color:#fff!important;box-shadow:none!important;text-shadow:none!important}
-html.ss-hc body{background:#000!important}
-html.ss-hc a,html.ss-hc a *{color:#FFEB3B!important}
-html.ss-hc button,html.ss-hc input,html.ss-hc select,html.ss-hc textarea{border:2px solid #fff!important}
-html.ss-hc :focus-visible{outline-color:#FFEB3B!important;box-shadow:none!important}
-html.ss-hc svg{filter:contrast(1.2) saturate(1.2)}
 
 #ss-a11y-root{position:fixed;inset-inline-start:16px;bottom:16px;z-index:9981;font-family:'Rubik',Arial,sans-serif;direction:rtl}
 body.ss-has-tabbar #ss-a11y-root{bottom:76px}
@@ -57,13 +140,37 @@ body.ss-has-tabbar.ss-has-dock #ss-a11y-root{bottom:148px}
 .ss-a-x{width:36px;height:36px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;color:#0F172A;font:700 20px/1 sans-serif;cursor:pointer}
 .ss-a-size{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .ss-a-size output{flex:1;text-align:center;font:600 15px 'Rubik',sans-serif}
+.ss-a-theme-wrap{margin-bottom:10px}
+.ss-a-theme-lbl{display:block;font:600 13px 'Rubik',sans-serif;margin-bottom:6px;color:#475569}
+.ss-a-theme{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .ss-a-btn{min-height:44px;border-radius:10px;border:1px solid #94A3B8;background:#fff;color:#0F172A;font:600 15px 'Rubik',sans-serif;cursor:pointer;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:8px}
 .ss-a-btn[aria-pressed="true"]{background:#0F172A;color:#fff;border-color:#0F172A}
+.ss-a-theme .ss-a-btn{min-height:38px;padding:0 6px;font-size:13px}
 .ss-a-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ss-a-foot{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #E2E8F0}
 .ss-a-foot a{color:#1D4ED8;font:600 15px 'Rubik',sans-serif}
 .ss-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-html.ss-hc #ss-a11y-btn{background:#000!important;border-color:#FFEB3B!important}
+html.dark .ss-skip{background:#2DD4BF;color:#042F2E}
+html.dark :focus-visible{outline:3px solid #2DD4BF!important;outline-offset:2px!important;box-shadow:0 0 0 6px #0B1120!important}
+html.dark #ss-a11y-btn{border-color:#0B1120}
+html.dark #ss-a11y-panel{background:#131C2E;color:#F1F5F9;border-color:#29374D;box-shadow:0 20px 44px -12px rgba(2,6,23,.65)}
+html.dark .ss-a-x{background:#1E293B;color:#F1F5F9;border-color:#334155}
+html.dark .ss-a-theme-lbl{color:#CBD5E1}
+html.dark .ss-a-btn{background:#1E293B;color:#F1F5F9;border-color:#475569}
+html.dark .ss-a-btn[aria-pressed="true"]{background:#2DD4BF;color:#042F2E;border-color:#2DD4BF}
+html.dark .ss-a-foot{border-top-color:#29374D}
+html.dark .ss-a-foot a{color:#5EEAD4}
+/* High contrast (always last so it overrides both light and dark modes) */
+html.ss-hc body{background:#000!important}
+html.ss-hc body *:not(:where(img,svg,svg *,video,canvas,.material-symbols-outlined)){background-color:#000!important;background-image:none!important;color:#fff!important;border-color:#fff!important;box-shadow:none!important;text-shadow:none!important}
+html.ss-hc body a,html.ss-hc body a *,html.ss-hc .ss-a-foot a,html.dark.ss-hc .ss-a-foot a{color:#FFEB3B!important}
+html.ss-hc button,html.ss-hc input,html.ss-hc select,html.ss-hc textarea{border:2px solid #fff!important}
+html.ss-hc :focus-visible,html.dark.ss-hc :focus-visible{outline-color:#FFEB3B!important;box-shadow:none!important}
+html.ss-hc svg{filter:contrast(1.2) saturate(1.2)}
+html.ss-hc #ss-a11y-btn,html.dark.ss-hc #ss-a11y-btn{background:#000!important;border-color:#FFEB3B!important;color:#FFEB3B!important}
+html.ss-hc #ss-a11y-panel,html.dark.ss-hc #ss-a11y-panel{background:#000!important;color:#fff!important;border-color:#fff!important;box-shadow:none!important}
+html.ss-hc .ss-a-btn[aria-pressed="true"],html.dark.ss-hc .ss-a-btn[aria-pressed="true"]{background:#000!important;color:#FFEB3B!important;border-color:#FFEB3B!important}
+html.ss-hc #ss-theme-toggle,html.dark.ss-hc #ss-theme-toggle{background:#000!important;color:#FFEB3B!important;border-color:#FFEB3B!important}
 `;
   function injectCss() {
     if (document.getElementById('ss-a11y-css')) return;
@@ -148,6 +255,14 @@ html.ss-hc #ss-a11y-btn{background:#000!important;border-color:#FFEB3B!important
           <output id="ss-a-size-out" aria-live="polite"></output>
           <button type="button" class="ss-a-btn" id="ss-a-inc" aria-label="הגדלת טקסט">א+</button>
         </div>
+        <div class="ss-a-theme-wrap">
+          <span class="ss-a-theme-lbl" id="ss-a-theme-lbl">ערכת תצוגה</span>
+          <div class="ss-a-theme" role="group" aria-labelledby="ss-a-theme-lbl">
+            <button type="button" class="ss-a-btn" data-theme-pref="light" aria-pressed="false">בהיר</button>
+            <button type="button" class="ss-a-btn" data-theme-pref="dark" aria-pressed="false">כהה</button>
+            <button type="button" class="ss-a-btn" data-theme-pref="system" aria-pressed="false">מערכת</button>
+          </div>
+        </div>
         <div class="ss-a-grid">
           <button type="button" class="ss-a-btn" data-opt="contrast" aria-pressed="false">ניגודיות גבוהה</button>
           <button type="button" class="ss-a-btn" data-opt="links" aria-pressed="false">קישורים עם קו תחתון</button>
@@ -171,17 +286,28 @@ html.ss-hc #ss-a11y-btn{background:#000!important;border-color:#FFEB3B!important
     const refresh = (msg) => {
       out.textContent = 'גודל טקסט: ' + Math.round(SIZES[st.size] * 100) + '%';
       root.querySelectorAll('[data-opt]').forEach((b) => b.setAttribute('aria-pressed', String(!!st[b.dataset.opt])));
+      root.querySelectorAll('[data-theme-pref]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themePref === themeApi.get())));
       root.querySelector('#ss-a-dec').disabled = st.size === 0; root.querySelector('#ss-a-inc').disabled = st.size === SIZES.length - 1;
       if (msg) live.textContent = msg;
     };
+    const THEME_LABELS = { light: 'מצב בהיר', dark: 'מצב כהה', system: 'לפי מערכת ההפעלה' };
     btn.addEventListener('click', () => open(panel.hidden));
     root.querySelector('#ss-a-close').addEventListener('click', () => open(false));
     root.querySelector('#ss-a-dec').addEventListener('click', () => { st.size = Math.max(0, st.size - 1); write(st); apply(); refresh('גודל הטקסט ' + Math.round(SIZES[st.size] * 100) + '%'); });
     root.querySelector('#ss-a-inc').addEventListener('click', () => { st.size = Math.min(SIZES.length - 1, st.size + 1); write(st); apply(); refresh('גודל הטקסט ' + Math.round(SIZES[st.size] * 100) + '%'); });
+    root.querySelectorAll('[data-theme-pref]').forEach((b) => b.addEventListener('click', () => {
+      const p = themeApi.set(b.dataset.themePref, { source: 'user' });
+      refresh('ערכת התצוגה שונתה ל' + (THEME_LABELS[p] || p));
+    }));
+    window.addEventListener('shelfsense:theme', () => refresh());
     root.querySelectorAll('[data-opt]').forEach((b) => b.addEventListener('click', () => {
       st[b.dataset.opt] = !st[b.dataset.opt]; write(st); apply(); refresh(b.textContent + (st[b.dataset.opt] ? ': פעיל' : ': כבוי'));
     }));
-    root.querySelector('#ss-a-reset').addEventListener('click', () => { st = Object.assign({}, DEFAULTS); write(st); apply(); refresh('ההגדרות אופסו'); });
+    root.querySelector('#ss-a-reset').addEventListener('click', () => {
+      st = Object.assign({}, DEFAULTS); write(st); apply();
+      themeApi.set(DEFAULT_THEME, { source: 'user' });
+      refresh('ההגדרות אופסו');
+    });
     refresh();
   }
 
