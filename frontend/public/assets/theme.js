@@ -131,7 +131,7 @@ tailwind.config = {
     /* Mobile tab bar (Stitch dashboard): תפריט · מתכונים · סל · פרופיל */
     #ss-tabbar { display: none; }
     @media (max-width: 767px) {
-      #ss-tabbar { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; inset-inline: 0; bottom: 0; z-index: 45;
+      #ss-tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; inset-inline: 0; bottom: 0; z-index: 45;
         height: 64px; padding-bottom: env(safe-area-inset-bottom); background: rgba(255,255,255,0.96); backdrop-filter: blur(12px);
         border-top: 1px solid #E2E8F0; box-shadow: 0 -4px 16px -8px rgba(15,23,42,0.12); }
       #ss-tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
@@ -155,6 +155,7 @@ tailwind.config = {
     { href: 'dashboard.html', icon: 'calendar_view_week', label: 'תפריט' },
     { href: 'recipe.html', icon: 'menu_book', label: 'מתכונים' },
     { href: 'cart.html', icon: 'shopping_cart', label: 'סל', badge: true },
+    { href: 'progress.html', icon: 'monitoring', label: 'מעקב' },
     { href: 'onboarding.html', icon: 'person', label: 'פרופיל' }
   ];
   function mountTabbar() {

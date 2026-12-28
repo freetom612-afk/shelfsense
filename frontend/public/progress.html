@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<script src="assets/config.js"></script><script src="assets/neon.js"></script><script src="assets/auth.js"></script><script src="assets/a11y.js"></script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ShelfSense — מעקב התקדמות והיסטוריה</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..900;1,300..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/catalog.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/product-art.js"></script>
+<script src="assets/state.js"></script>
+<script src="assets/theme.js"></script>
+<script src="assets/progress.js"></script>
+<script src="assets/orna.js"></script>
+<style>
+  @layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; line-height: 1; vertical-align: middle; }
+  .fill-icon { font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24; }
+  /* Text size (CSS zoom) does not change media queries, so header layout follows container width */
+  body > header > div { container-type: inline-size; }
+  @container (max-width: 1400px) {
+    body > header > div div:has(> div > [data-ss="header-budget"]) { display: none; }
+    body > header > div a[href="index.html"] span + span { display: none; }
+  }
+  @container (max-width: 1000px) {
+    body > header > div div:has(> [data-ss="header-budget"]),
+    body > header > div div:has(> div > [data-ss="header-budget"]) { display: none; }
+    body > header > div nav { gap: 0; }
+    body > header > div nav a { padding-inline: 6px; }
+  }
+  /* High-contrast chart readability */
+  html.ss-hc .ss-chart-spent { fill: #FFEB3B !important; }
+  html.ss-hc .ss-chart-alt { fill: #FFFFFF !important; opacity: 0.55; }
+  html.ss-hc .ss-chart-budget-line { stroke: #FFEB3B !important; }
+  html.ss-hc .ss-chart-line { stroke: #FFEB3B !important; }
+  html.ss-hc .ss-chart-area { fill: #FFEB3B !important; opacity: 0.18; }
+  html.ss-hc .ss-chart-dot { fill: #FFEB3B !important; stroke: #000000 !important; }
+  @media (max-width: 767px) {
+    html:is(.ss-s1, .ss-s2, .ss-s3) body.ss-has-tabbar { padding-bottom: 150px; }
+  }
+</style>
+</head>
+<body class="bg-background font-body-md text-on-surface antialiased selection:bg-primary-fixed selection:text-on-primary-fixed min-h-screen flex flex-col">
+
+<header class="fixed top-0 w-full z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+  <div class="h-16 md:h-20 w-full px-4 md:px-margin flex items-center justify-between gap-space-lg">
+    <div class="flex items-center gap-space-md md:gap-space-sm lg:gap-space-xl min-w-0">
+      <a href="index.html" class="flex shrink-0 items-center gap-space-sm md:gap-space-md cursor-pointer hover:opacity-90">
+        <img alt="ShelfSense Logo" class="h-8 w-auto object-contain" src="assets/screen1.png"/>
+        <div class="flex flex-col">
+          <span class="font-headline-sm text-headline-sm text-primary tracking-tight leading-none">ShelfSense</span>
+          <span class="hidden sm:inline md:hidden xl:inline whitespace-nowrap font-label-sm text-label-sm text-on-surface-variant font-medium mt-space-xs">תזונה מדויקת • סל חכם</span>
+        </div>
+      </a>
+      <nav aria-label="ניווט עליון" class="hidden md:flex items-center gap-space-xs overflow-x-auto whitespace-nowrap min-w-0">
+        <a class="px-space-xs lg:px-space-sm xl:px-space-md py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="dashboard" href="dashboard.html">תכנון שבועי</a>
+        <a class="px-space-xs lg:px-space-sm xl:px-space-md py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all inline-flex items-center gap-space-xs" data-path="cart" href="cart.html"><span>סל ומזווה</span><span class="px-space-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm" data-ss="cart-lines">0</span></a>
+        <a class="px-space-xs lg:px-space-sm xl:px-space-md py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="recipes" href="recipe.html">ספר מתכונים</a>
+        <a aria-current="page" class="px-space-xs lg:px-space-sm xl:px-space-md py-space-sm transition-all bg-primary-container text-on-primary font-headline-sm rounded-lg shadow-sm" data-path="progress" href="progress.html">מעקב והתקדמות</a>
+        <a class="px-space-xs lg:px-space-sm xl:px-space-md py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="onboarding" href="onboarding.html">שאלון התאמה</a>
+      </nav>
+    </div>
+    <div class="hidden md:flex items-center gap-space-md">
+      <div class="hidden 2xl:flex items-center gap-space-sm whitespace-nowrap">
+        <div class="flex items-center gap-space-xs bg-surface-container-low px-space-md py-space-xs rounded-full">
+          <span class="w-2 h-2 rounded-full bg-tertiary" aria-hidden="true"></span>
+          <span class="font-label-sm text-label-sm text-on-surface font-medium" data-ss="header-targets"></span>
+        </div>
+        <div class="flex items-center gap-space-xs bg-surface-container-low px-space-md py-space-xs rounded-full">
+          <span class="w-2 h-2 rounded-full bg-secondary" aria-hidden="true"></span>
+          <span class="font-label-sm text-label-sm text-on-surface font-medium" data-ss="header-budget"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="flex-grow w-full pt-16 md:pt-20 bg-background">
+  <div class="max-w-[1440px] mx-auto px-4 md:px-margin py-space-md md:py-space-lg flex flex-col gap-space-lg">
+
+    <!-- Hero Banner -->
+    <section class="rounded-xl border border-outline-variant bg-surface-container-lowest p-space-md md:p-space-lg shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-space-md">
+      <div class="flex flex-col gap-space-xs min-w-0">
+        <div class="flex items-center gap-space-xs">
+          <span class="px-space-sm py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">היסטוריה ואנליטיקה</span>
+          <span class="font-label-sm text-label-sm text-on-surface-variant" data-ss="profile"></span>
+        </div>
+        <h1 class="font-headline-lg text-headline-lg md:font-display-lg md:text-display-lg text-on-surface tracking-tight">מעקב התקדמות והיסטוריית קניות</h1>
+        <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">תיעוד שבועות שהושלמו, מעקב אחרי חיסכון בהשוואת רשתות, עמידה בתקציב ומגמת המשקל לאורך זמן — מסונכרן לענן ב-Neon.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-space-sm">
+        <button type="button" id="btn-quick-snapshot" class="h-11 px-space-md rounded-lg bg-primary hover:bg-surface-tint text-on-primary font-label-lg text-label-lg inline-flex items-center gap-2 shadow-sm transition-colors">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bookmark_add</span>
+          <span>תיעוד השבוע הנוכחי</span>
+        </button>
+        <button type="button" id="btn-export-csv" class="h-11 px-space-md rounded-lg border border-outline bg-surface-container-lowest hover:border-primary text-on-surface font-label-lg text-label-lg inline-flex items-center gap-2 transition-colors">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">download</span>
+          <span>ייצוא CSV</span>
+        </button>
+        <button type="button" id="btn-seed-demo" hidden class="h-11 px-space-md rounded-lg border border-secondary bg-secondary-fixed hover:bg-secondary-container text-on-secondary-fixed font-label-lg text-label-lg inline-flex items-center gap-2 transition-colors">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+          <span>טעינת 6 שבועות לדוגמה</span>
+        </button>
+      </div>
+    </section>
+
+    <div id="progress-status" hidden class="rounded-xl p-space-sm px-space-md font-label-lg text-label-lg border" role="status" aria-live="polite"></div>
+
+    <!-- Zone 1: KPI Cards -->
+    <section aria-labelledby="h-kpi" class="flex flex-col gap-space-sm">
+      <h2 id="h-kpi" class="sr-only">מדדי ביצועים מרכזיים</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md" style="font-variant-numeric: tabular-nums;">
+        <article class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-label-md text-label-md text-on-surface-variant">חיסכון מצטבר מהשוואת רשתות</span>
+            <span class="w-9 h-9 rounded-lg bg-tertiary-fixed text-tertiary flex items-center justify-center shrink-0"><span class="material-symbols-outlined fill-icon text-[20px]" aria-hidden="true">savings</span></span>
+          </div>
+          <div id="kpi-savings" class="font-numeric-stat text-numeric-stat md:font-display-lg md:text-display-lg text-tertiary leading-tight">₪0</div>
+          <span id="kpi-savings-sub" class="font-body-sm text-body-sm text-on-surface-variant">מול הרשת המתחרה בכל שבוע שמור</span>
+        </article>
+
+        <article class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-label-md text-label-md text-on-surface-variant">עמידה בתקציב השבועי</span>
+            <span class="w-9 h-9 rounded-lg bg-primary-fixed text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined fill-icon text-[20px]" aria-hidden="true">account_balance_wallet</span></span>
+          </div>
+          <div id="kpi-budget-rate" class="font-numeric-stat text-numeric-stat md:font-display-lg md:text-display-lg text-on-surface leading-tight">0%</div>
+          <span id="kpi-budget-sub" class="font-body-sm text-body-sm text-on-surface-variant">0 מתוך 0 שבועות במסגרת</span>
+        </article>
+
+        <article class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-label-md text-label-md text-on-surface-variant">מגמת משקל מצטברת</span>
+            <span class="w-9 h-9 rounded-lg bg-secondary-fixed text-secondary flex items-center justify-center shrink-0"><span class="material-symbols-outlined fill-icon text-[20px]" aria-hidden="true">monitor_weight</span></span>
+          </div>
+          <div id="kpi-weight-delta" class="font-numeric-stat text-numeric-stat md:font-display-lg md:text-display-lg text-on-surface leading-tight">—</div>
+          <span id="kpi-weight-sub" class="font-body-sm text-body-sm text-on-surface-variant">תעדו שקילה ראשונה כדי להתחיל</span>
+        </article>
+
+        <article class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-label-md text-label-md text-on-surface-variant">שבועות מתועדים</span>
+            <span class="w-9 h-9 rounded-lg bg-surface-container-low text-on-surface flex items-center justify-center shrink-0"><span class="material-symbols-outlined fill-icon text-[20px]" aria-hidden="true">calendar_month</span></span>
+          </div>
+          <div id="kpi-weeks" class="font-numeric-stat text-numeric-stat md:font-display-lg md:text-display-lg text-on-surface leading-tight">0</div>
+          <span id="kpi-weeks-sub" class="font-body-sm text-body-sm text-on-surface-variant">ממוצע סל שבועי: ₪0</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- Zone 2: Charts -->
+    <section aria-labelledby="h-charts" class="flex flex-col gap-space-sm">
+      <h2 id="h-charts" class="font-headline-md text-headline-md text-on-surface">גרפי תקציב והתקדמות</h2>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-space-md">
+
+        <!-- Budget & Store Savings Chart -->
+        <article class="rounded-xl bg-surface-container-lowest p-space-md md:p-space-lg shadow-sm flex flex-col gap-space-sm">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 class="font-headline-sm text-headline-sm text-on-surface">הוצאה שבועית מול תקציב ורשת מתחרה</h3>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">נתוני הדגמה המבוססים על מחירי הקטלוג ב-ShelfSense</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 font-label-sm text-label-sm text-on-surface-variant">
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-primary inline-block" aria-hidden="true"></span>בתקציב</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-secondary inline-block" aria-hidden="true"></span>חריגה</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-slate-300 inline-block" aria-hidden="true"></span>רשת מתחרה</span>
+              <span class="inline-flex items-center gap-1"><span class="w-4 border-t-2 border-dashed border-on-surface inline-block" aria-hidden="true"></span>תקציב יעד</span>
+            </div>
+          </div>
+          <div id="chart-budget" class="min-h-[220px] flex items-center justify-center"></div>
+          <div id="sr-budget-table" class="sr-only"></div>
+        </article>
+
+        <!-- Weight Trend Chart -->
+        <article class="rounded-xl bg-surface-container-lowest p-space-md md:p-space-lg shadow-sm flex flex-col gap-space-sm">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 class="font-headline-sm text-headline-sm text-on-surface">מגמת משקל לאורך זמן</h3>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">שקילות מתועדות בק״ג (עד 20 המדידות האחרונות בגרף)</p>
+            </div>
+            <span id="chart-weight-badge" class="px-space-sm py-0.5 rounded-full bg-surface-container-low font-label-sm text-label-sm text-on-surface-variant">יעד: <span data-ss="goal"></span></span>
+          </div>
+          <div id="chart-weight" class="min-h-[220px] flex items-center justify-center"></div>
+          <div id="sr-weight-table" class="sr-only"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Zone 3: Forms -->
+    <section aria-labelledby="h-log" class="flex flex-col gap-space-sm">
+      <h2 id="h-log" class="font-headline-md text-headline-md text-on-surface">תיעוד מהיר</h2>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-space-md">
+
+        <!-- Snapshot Form -->
+        <form id="form-snapshot" class="rounded-xl bg-surface-container-lowest p-space-md md:p-space-lg shadow-sm flex flex-col gap-space-md">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-2">
+                <span class="material-symbols-outlined fill-icon text-primary" aria-hidden="true">shopping_bag</span>
+                שמירת סל ותפריט שבועי
+              </h3>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">תמונת מצב של הסל והתפריט הפעילים שלך (שמירה באותו שבוע תעדכן את הרשומה).</p>
+            </div>
+          </div>
+
+          <div id="live-preview" class="rounded-lg bg-surface-container-low p-space-sm px-space-md grid grid-cols-2 sm:grid-cols-4 gap-space-sm font-body-sm text-body-sm" style="font-variant-numeric: tabular-nums;"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+            <div class="flex flex-col gap-1">
+              <label for="snap-week" class="font-label-lg text-label-lg text-on-surface">תאריך בשבוע (מנורמל ליום א׳)</label>
+              <input id="snap-week" type="date" required class="h-11 px-3 rounded-lg border border-outline bg-surface-container-lowest text-on-surface font-body-md"/>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="snap-note" class="font-label-lg text-label-lg text-on-surface">הערה (לא חובה)</label>
+              <input id="snap-note" type="text" maxlength="160" placeholder="למשל: שבוע ללא בזבוז" class="h-11 px-3 rounded-lg border border-outline bg-surface-container-lowest text-on-surface font-body-md"/>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-space-sm">
+            <a href="cart.html" class="font-label-md text-label-md text-primary underline">עריכת הסל לפני שמירה</a>
+            <button type="submit" id="btn-save-snapshot" class="h-11 px-space-lg rounded-lg bg-primary hover:bg-surface-tint text-on-primary font-label-lg text-label-lg inline-flex items-center gap-2 transition-colors disabled:opacity-60">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">save</span>
+              <span>שמירת השבוע להיסטוריה</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Weight Log Form -->
+        <form id="form-weight" class="rounded-xl bg-surface-container-lowest p-space-md md:p-space-lg shadow-sm flex flex-col gap-space-md">
+          <div>
+            <h3 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-2">
+              <span class="material-symbols-outlined fill-icon text-secondary" aria-hidden="true">monitor_weight</span>
+              תיעוד שקילה חדשה
+            </h3>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">עקבו אחרי השינוי במשקל, ובחרו אם לעדכן אוטומטית את יעדי הקלוריות והחלבון.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+            <div class="flex flex-col gap-1">
+              <label for="weight-kg" class="font-label-lg text-label-lg text-on-surface">משקל (ק״ג)</label>
+              <input id="weight-kg" type="number" step="0.1" min="30" max="250" required class="h-11 px-3 rounded-lg border border-outline bg-surface-container-lowest text-on-surface font-body-md" style="font-variant-numeric: tabular-nums;"/>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="weight-date" class="font-label-lg text-label-lg text-on-surface">תאריך שקילה</label>
+              <input id="weight-date" type="date" required class="h-11 px-3 rounded-lg border border-outline bg-surface-container-lowest text-on-surface font-body-md"/>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label for="weight-note" class="font-label-lg text-label-lg text-on-surface">הערה (לא חובה)</label>
+            <input id="weight-note" type="text" maxlength="160" placeholder="למשל: שקילת בוקר לפני אימון" class="h-11 px-3 rounded-lg border border-outline bg-surface-container-lowest text-on-surface font-body-md"/>
+          </div>
+
+          <label for="weight-sync-profile" class="flex items-center gap-space-sm cursor-pointer font-body-md text-body-md text-on-surface">
+            <input id="weight-sync-profile" type="checkbox" checked class="w-4 h-4 accent-[#0F766E] rounded"/>
+            <span>עדכן גם את המשקל ויעדי המאקרו בפרופיל שלי</span>
+          </label>
+
+          <div class="flex justify-end">
+            <button type="submit" id="btn-save-weight" class="h-11 px-space-lg rounded-lg bg-secondary hover:opacity-95 text-on-secondary font-label-lg text-label-lg inline-flex items-center gap-2 transition-opacity disabled:opacity-60">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span>
+              <span>שמירת שקילה</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Zone 4: History Timeline -->
+    <section aria-labelledby="h-history" class="flex flex-col gap-space-sm">
+      <h2 id="h-history" class="font-headline-md text-headline-md text-on-surface">ציר זמן היסטורי</h2>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md">
+
+        <!-- Weekly Snapshots -->
+        <div class="lg:col-span-7 flex flex-col gap-space-sm">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-headline-sm text-headline-sm text-on-surface">שבועות קניות ותפריטים</h3>
+            <span id="snap-count" class="font-label-md text-label-md text-on-surface-variant"></span>
+          </div>
+          <div id="snapshots-list" class="flex flex-col gap-space-sm"></div>
+        </div>
+
+        <!-- Weight Logs -->
+        <div class="lg:col-span-5 flex flex-col gap-space-sm">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-headline-sm text-headline-sm text-on-surface">היסטוריית שקילות</h3>
+            <span id="weight-count" class="font-label-md text-label-md text-on-surface-variant"></span>
+          </div>
+          <div id="weights-list" class="flex flex-col gap-space-xs"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="w-full bg-surface-container-lowest py-space-lg border-t border-outline-variant">
+  <div class="max-w-[1440px] mx-auto px-4 md:px-margin flex flex-col md:flex-row items-center justify-between gap-space-md text-on-surface-variant font-label-md text-label-md">
+    <span>© 2026 ShelfSense Israel. מעקב התקדמות ושקיפות נתונים.</span>
+    <div class="flex items-center gap-space-lg">
+      <a class="hover:text-primary transition-colors" href="dashboard.html">תכנון שבועי</a>
+      <a class="hover:text-primary transition-colors" href="cart.html">סל ומזווה</a>
+      <a class="hover:text-primary transition-colors" href="account.html">הגדרות חשבון</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  const SS = window.ShelfSense;
+  const D = window.ShelfSenseData;
+  const P = window.ShelfSenseProgress;
+  const Auth = window.ShelfSenseAuth;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'
+  }[c]));
+
+  const GOAL_LABELS = { cut: 'חיטוב', maintain: 'שמירה', bulk: 'מסה' };
+  const TIER_LABELS = { saver: 'חסכוני', balanced: 'מאוזן', free: 'חופשי' };
+  const SLOT_LABELS = {
+    anchor1: 'ארוחת עוגן 1',
+    anchor2: 'ארוחת עוגן 2',
+    quick1: 'ארוחה מהירה 1',
+    quick2: 'ארוחה מהירה 2',
+    breakfast: 'ארוחת בוקר',
+    backup: 'ארוחת גיבוי'
+  };
+
+  let state = P.readCache();
+  let busy = false;
+
+  function flash(msg, kind) {
+    const el = $('progress-status');
+    el.hidden = false;
+    el.textContent = msg;
+    el.className = 'rounded-xl p-space-sm px-space-md font-label-lg text-label-lg border ' + (
+      kind === 'error'
+        ? 'bg-error-container text-on-error-container border-error/30'
+        : 'bg-tertiary-fixed text-on-tertiary-fixed-variant border-tertiary/30'
+    );
+    clearTimeout(flash._t);
+    flash._t = setTimeout(() => { el.hidden = true; }, 7000);
+  }
+
+  function renderLivePreview() {
+    try {
+      const snap = P.buildCurrentSnapshot({});
+      const savings = Math.max(0, snap.alt_store_total - snap.cart_total);
+      $('live-preview').innerHTML = `
+        <div><div class="text-on-surface-variant font-label-sm text-label-sm">רשת פעילה</div><div class="font-semibold text-on-surface">${esc(snap.store)}</div></div>
+        <div><div class="text-on-surface-variant font-label-sm text-label-sm">סל נוכחי / תקציב</div><div class="font-semibold text-on-surface">${P.money(snap.cart_total, 2)} / ${P.money(snap.budget)}</div></div>
+        <div><div class="text-on-surface-variant font-label-sm text-label-sm">חיסכון משוער</div><div class="font-semibold text-tertiary">${P.money(savings, 2)}</div></div>
+        <div><div class="text-on-surface-variant font-label-sm text-label-sm">סועדים / מוצרים</div><div class="font-semibold text-on-surface">${snap.people} / ${snap.item_count}</div></div>`;
+    } catch (e) {
+      $('live-preview').innerHTML = '<span class="col-span-full text-on-surface-variant">טוען נתוני סל נוכחי...</span>';
+    }
+  }
+
+  function renderKpis() {
+    const sum = state.summary || P.computeSummary(state.snapshots, state.weights);
+    $('kpi-savings').textContent = P.money(sum.totalChainSavings, 2);
+    $('kpi-savings-sub').textContent = sum.weeksCount
+      ? `מתוך ${sum.weeksCount} שבועות (סה״כ הוצאה ${P.money(sum.totalSpent, 2)})`
+      : 'מול הרשת המתחרה בכל שבוע שמור';
+
+    $('kpi-budget-rate').textContent = `${sum.withinBudgetRate}%`;
+    $('kpi-budget-sub').textContent = `${sum.withinBudgetCount} מתוך ${sum.weeksCount} שבועות במסגרת`;
+
+    if (sum.latestWeightKg != null) {
+      const delta = sum.weightDeltaKg || 0;
+      const sign = delta > 0 ? '+' : '';
+      $('kpi-weight-delta').textContent = `${sign}${delta.toFixed(1)} ק״ג`;
+      $('kpi-weight-sub').textContent = `משקל אחרון: ${sum.latestWeightKg.toFixed(1)} ק״ג (התחלה: ${sum.startWeightKg.toFixed(1)})`;
+    } else {
+      $('kpi-weight-delta').textContent = '—';
+      $('kpi-weight-sub').textContent = 'תעדו שקילה ראשונה כדי להתחיל';
+    }
+
+    $('kpi-weeks').textContent = String(sum.weeksCount);
+    $('kpi-weeks-sub').textContent = `ממוצע סל שבועי: ${P.money(sum.avgWeeklySpent, 2)}`;
+  }
+
+  function renderCharts() {
+    const snaps = state.snapshots || [];
+    const wts = state.weights || [];
+
+    if (!snaps.length) {
+      $('chart-budget').innerHTML = `
+        <div class="text-center p-space-lg rounded-xl bg-surface-container-low w-full flex flex-col items-center gap-space-xs">
+          <span class="material-symbols-outlined text-[40px] text-on-surface-variant" aria-hidden="true">bar_chart</span>
+          <p class="font-label-lg text-label-lg text-on-surface">עדיין אין שבועות שמורים</p>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">שמרו את השבוע הנוכחי או טענו 6 שבועות לדוגמה כדי לראות את גרף ההוצאות.</p>
+        </div>`;
+      $('sr-budget-table').innerHTML = '';
+    } else {
+      $('chart-budget').innerHTML = P.renderBudgetChartSvg(snaps);
+      $('sr-budget-table').innerHTML = '<table><caption>טבלת הוצאות שבועיות</caption><thead><tr><th>שבוע</th><th>רשת</th><th>סל בפועל</th><th>תקציב</th><th>רשת מתחרה</th></tr></thead><tbody>' +
+        snaps.map((s) => `<tr><td>${esc(P.fmtDate(s.week_start))}</td><td>${esc(s.store)}</td><td>${P.money(s.cart_total, 2)}</td><td>${P.money(s.budget, 2)}</td><td>${P.money(s.alt_store_total, 2)}</td></tr>`).join('') +
+        '</tbody></table>';
+    }
+
+    if (!wts.length) {
+      $('chart-weight').innerHTML = `
+        <div class="text-center p-space-lg rounded-xl bg-surface-container-low w-full flex flex-col items-center gap-space-xs">
+          <span class="material-symbols-outlined text-[40px] text-on-surface-variant" aria-hidden="true">show_chart</span>
+          <p class="font-label-lg text-label-lg text-on-surface">עדיין אין שקילות מתועדות</p>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">הזינו שקילה ראשונה בטופס למטה כדי להתחיל לעקוב אחרי המגמה.</p>
+        </div>`;
+      $('sr-weight-table').innerHTML = '';
+    } else {
+      $('chart-weight').innerHTML = P.renderWeightChartSvg(wts);
+      $('sr-weight-table').innerHTML = '<table><caption>טבלת שקילות</caption><thead><tr><th>תאריך</th><th>משקל בק״ג</th><th>מטרה</th></tr></thead><tbody>' +
+        wts.map((w) => `<tr><td>${esc(P.fmtDate(w.logged_on))}</td><td>${Number(w.weight_kg).toFixed(1)}</td><td>${esc(GOAL_LABELS[w.goal] || w.goal)}</td></tr>`).join('') +
+        '</tbody></table>';
+    }
+  }
+
+  function renderSnapshotsList() {
+    const snaps = state.snapshots || [];
+    $('snap-count').textContent = snaps.length ? `${snaps.length} רשומות` : '';
+    if (!snaps.length) {
+      $('snapshots-list').innerHTML = '<div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-space-md text-on-surface-variant font-body-md text-body-md">אין עדיין שבועות קניות שמורים בהיסטוריה.</div>';
+      return;
+    }
+
+    $('snapshots-list').innerHTML = snaps.map((s) => {
+      const within = Number(s.budget) <= 0 || Number(s.cart_total) <= Number(s.budget);
+      const savings = Math.max(0, Number(s.alt_store_total || 0) - Number(s.cart_total || 0));
+      const diff = Number(s.budget) - Number(s.cart_total);
+      const dishes = Object.entries(s.menu_snapshot || {});
+      const dishHtml = dishes.length
+        ? dishes.map(([slot, info]) => {
+            const label = SLOT_LABELS[slot] || slot;
+            const name = (info && info.name) || '';
+            const kcal = info && info.kcal ? `${info.kcal} קק״ל` : '';
+            const pro = info && info.protein ? `${info.protein}ג׳ חלבון` : '';
+            return `<li class="flex flex-wrap items-center justify-between gap-2 py-1 border-b border-outline-variant/60 last:border-b-0">
+              <span><strong class="text-on-surface">${esc(label)}:</strong> ${esc(name)}</span>
+              <span class="font-label-sm text-label-sm text-on-surface-variant">${esc([kcal, pro].filter(Boolean).join(' • '))}</span>
+            </li>`;
+          }).join('')
+        : '<li class="text-on-surface-variant">אין פירוט מנות לשבוע זה.</li>';
+
+      return `<article class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-sm" style="font-variant-numeric: tabular-nums;">
+        <div class="flex flex-wrap items-start justify-between gap-space-sm">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-headline-sm text-headline-sm text-on-surface">שבוע ${esc(P.fmtDate(s.week_start))}</span>
+              <span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm ${within ? 'bg-tertiary-fixed text-tertiary' : 'bg-secondary-container text-on-secondary-container'}">${within ? 'בתוך התקציב' : 'חריגה'}</span>
+            </div>
+            <div class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+              ${esc(s.store)} • ${esc(TIER_LABELS[s.tier] || s.tier)} • ${s.people} סועדים • ${s.item_count} מוצרים (${s.pack_count} אריזות)
+            </div>
+          </div>
+          <div class="text-end shrink-0">
+            <div class="font-headline-sm text-headline-sm text-on-surface">${P.money(s.cart_total, 2)}</div>
+            <div class="font-label-sm text-label-sm ${within ? 'text-tertiary' : 'text-secondary'}">
+              ${within ? `נותרו ${P.money(diff, 2)} מהתקציב` : `חריגה של ${P.money(Math.abs(diff), 2)}`}
+              ${savings > 0 ? ` • חיסכון ${P.money(savings, 2)}` : ''}
+            </div>
+          </div>
+        </div>
+        ${s.note ? `<p class="font-body-md text-body-md text-on-surface bg-surface-container-low rounded-lg px-3 py-2">${esc(s.note)}</p>` : ''}
+        <details class="rounded-lg border border-outline-variant px-3 py-2">
+          <summary class="cursor-pointer font-label-md text-label-md text-primary">הצגת המנות של אותו שבוע (${dishes.length})</summary>
+          <ul class="mt-2 font-body-sm text-body-sm">${dishHtml}</ul>
+        </details>
+        <div class="flex flex-wrap items-center justify-end gap-space-sm pt-1">
+          <button type="button" data-restore-snap="${esc(s.id)}" class="h-9 px-3 rounded-lg border border-primary text-primary hover:bg-primary-fixed/40 font-label-md text-label-md inline-flex items-center gap-1 transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restore</span>
+            <span>שחזר תפריט לשבוע הנוכחי</span>
+          </button>
+          <button type="button" data-del-snap="${esc(s.id)}" aria-label="מחיקת שבוע ${esc(P.fmtDate(s.week_start))}" class="h-9 px-3 rounded-lg border border-outline text-on-surface-variant hover:border-error hover:text-error font-label-md text-label-md inline-flex items-center gap-1 transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+            <span>מחיקה</span>
+          </button>
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  function renderWeightsList() {
+    const wts = state.weights || [];
+    $('weight-count').textContent = wts.length ? `${wts.length} שקילות` : '';
+    if (!wts.length) {
+      $('weights-list').innerHTML = '<div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-space-md text-on-surface-variant font-body-md text-body-md">עדיין לא נרשמו שקילות.</div>';
+      return;
+    }
+
+    $('weights-list').innerHTML = wts.map((w, idx) => {
+      const prev = wts[idx + 1];
+      let deltaHtml = '<span class="font-label-sm text-label-sm text-on-surface-variant">שקילה ראשונה</span>';
+      if (prev) {
+        const d = Math.round((Number(w.weight_kg) - Number(prev.weight_kg)) * 10) / 10;
+        const sign = d > 0 ? '+' : '';
+        const good = (w.goal === 'cut' && d <= 0) || (w.goal === 'bulk' && d >= 0) || (w.goal === 'maintain' && Math.abs(d) <= 0.4);
+        deltaHtml = `<span class="font-label-sm text-label-sm ${good ? 'text-tertiary' : 'text-secondary'}">${sign}${d.toFixed(1)} ק״ג מהקודמת</span>`;
+      }
+      return `<article class="rounded-xl bg-surface-container-lowest p-space-sm px-space-md shadow-sm flex items-center justify-between gap-space-sm" style="font-variant-numeric: tabular-nums;">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-headline-sm text-headline-sm text-on-surface">${Number(w.weight_kg).toFixed(1)} ק״ג</span>
+            <span class="px-2 py-0.5 rounded-full bg-surface-container-low font-label-sm text-label-sm text-on-surface-variant">${esc(GOAL_LABELS[w.goal] || w.goal)}</span>
+          </div>
+          <div class="font-body-sm text-body-sm text-on-surface-variant">${esc(P.fmtDate(w.logged_on))} • ${deltaHtml}</div>
+          ${w.note ? `<div class="font-body-sm text-body-sm text-on-surface mt-0.5 truncate">${esc(w.note)}</div>` : ''}
+        </div>
+        <button type="button" data-del-weight="${esc(w.id)}" aria-label="מחיקת שקילה מתאריך ${esc(P.fmtDate(w.logged_on))}" class="w-9 h-9 shrink-0 rounded-lg border border-outline-variant text-on-surface-variant hover:border-error hover:text-error inline-flex items-center justify-center transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+        </button>
+      </article>`;
+    }).join('');
+  }
+
+  function renderAll() {
+    const isEmpty = !state.snapshots.length && !state.weights.length;
+    const isDev = Auth && Auth.isDev && Auth.isDev();
+    $('btn-seed-demo').hidden = !(isEmpty || isDev);
+    $('btn-export-csv').disabled = isEmpty;
+
+    renderLivePreview();
+    renderKpis();
+    renderCharts();
+    renderSnapshotsList();
+    renderWeightsList();
+    if (SS && SS.apply) SS.apply();
+  }
+
+  async function refreshFromServer() {
+    try {
+      state = await P.fetchProgress();
+      renderAll();
+    } catch (err) {
+      if (err && err.code === 'AUTH_REQUIRED' && Auth && Auth.handleExpiredSession) {
+        Auth.handleExpiredSession();
+        return;
+      }
+      flash('לא ניתן לטעון כרגע את נתוני המעקב מהשרת. מוצג המטמון המקומי.', 'error');
+    }
+  }
+
+  async function handleSaveSnapshot(weekStart, note) {
+    if (busy) return;
+    busy = true;
+    $('btn-save-snapshot').disabled = true;
+    $('btn-quick-snapshot').disabled = true;
+    try {
+      await P.saveCurrentWeek({ weekStart, note });
+      state = await P.fetchProgress();
+      $('snap-note').value = '';
+      renderAll();
+      flash('הסל והתפריט השבועי נשמרו בהצלחה להיסטוריה ב-Neon!');
+    } catch (err) {
+      flash('שגיאה בשמירת השבוע. בדקו חיבור לשרת ונסו שוב.', 'error');
+    } finally {
+      busy = false;
+      $('btn-save-snapshot').disabled = false;
+      $('btn-quick-snapshot').disabled = false;
+    }
+  }
+
+  $('btn-quick-snapshot').addEventListener('click', () => handleSaveSnapshot(P.todayIso(), ''));
+
+  $('form-snapshot').addEventListener('submit', (e) => {
+    e.preventDefault();
+    handleSaveSnapshot($('snap-week').value || P.todayIso(), $('snap-note').value);
+  });
+
+  $('form-weight').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    const weightKg = Number($('weight-kg').value);
+    if (!Number.isFinite(weightKg) || weightKg < 30 || weightKg > 250) {
+      flash('יש להזין משקל תקין בין 30 ל-250 ק״ג.', 'error');
+      $('weight-kg').focus();
+      return;
+    }
+    busy = true;
+    $('btn-save-weight').disabled = true;
+    const profile = SS.loadProfile();
+    const loggedOn = $('weight-date').value || P.todayIso();
+    const note = $('weight-note').value;
+    const syncProfile = $('weight-sync-profile').checked;
+    try {
+      await P.saveWeight({
+        logged_on: loggedOn,
+        weight_kg: Math.round(weightKg * 10) / 10,
+        goal: profile.goal || 'cut',
+        note
+      });
+      if (syncProfile) {
+        const updated = Object.assign({}, profile, { weight: Math.round(weightKg * 10) / 10 });
+        const macros = SS.calcMacros(updated);
+        SS.saveProfile(Object.assign(updated, {
+          calories: macros.calories,
+          protein: macros.protein,
+          carbs: macros.carbs,
+          fat: macros.fat
+        }));
+      }
+      state = await P.fetchProgress();
+      $('weight-note').value = '';
+      renderAll();
+      flash(syncProfile
+        ? 'השקילה נשמרה ויעדי המאקרו בפרופיל עודכנו אוטומטית!'
+        : 'השקילה נשמרה בהצלחה בהיסטוריה!');
+    } catch (err) {
+      flash('שגיאה בשמירת השקילה. נסו שוב.', 'error');
+    } finally {
+      busy = false;
+      $('btn-save-weight').disabled = false;
+    }
+  });
+
+  $('btn-export-csv').addEventListener('click', () => {
+    if (!state.snapshots.length && !state.weights.length) return;
+    P.exportToCsv(state);
+    flash('קובץ CSV הורד למחשב בהצלחה.');
+  });
+
+  $('btn-seed-demo').addEventListener('click', async () => {
+    if (busy) return;
+    busy = true;
+    $('btn-seed-demo').disabled = true;
+    try {
+      flash('טוען 6 שבועות של נתוני הדגמה למסד הנתונים...');
+      state = await P.seedDemoData();
+      renderAll();
+      flash('נוספו 6 שבועות ושקילות לדוגמה ונשמרו ב-Neon DB!');
+    } catch (err) {
+      flash('לא ניתן היה לטעון נתוני הדגמה כרגע.', 'error');
+    } finally {
+      busy = false;
+      $('btn-seed-demo').disabled = false;
+    }
+  });
+
+  document.addEventListener('click', async (e) => {
+    const delSnap = e.target.closest('[data-del-snap]');
+    if (delSnap && !busy) {
+      const id = delSnap.dataset.delSnap;
+      busy = true;
+      try {
+        await P.deleteSnapshot(id);
+        state = await P.fetchProgress();
+        renderAll();
+        flash('רשומת השבוע נמחקה.');
+      } catch (err) {
+        flash('שגיאה במחיקת הרשומה.', 'error');
+      } finally {
+        busy = false;
+      }
+      return;
+    }
+
+    const delW = e.target.closest('[data-del-weight]');
+    if (delW && !busy) {
+      const id = delW.dataset.delWeight;
+      busy = true;
+      try {
+        await P.deleteWeight(id);
+        state = await P.fetchProgress();
+        renderAll();
+        flash('השקילה נמחקה.');
+      } catch (err) {
+        flash('שגיאה במחיקת השקילה.', 'error');
+      } finally {
+        busy = false;
+      }
+      return;
+    }
+
+    const restoreBtn = e.target.closest('[data-restore-snap]');
+    if (restoreBtn) {
+      const id = restoreBtn.dataset.restoreSnap;
+      const snap = (state.snapshots || []).find((x) => x.id === id);
+      if (!snap || !snap.menu_snapshot) return;
+      const nextOverrides = {};
+      Object.entries(snap.menu_snapshot).forEach(([slot, info]) => {
+        const dishId = info && info.id;
+        if (dishId && D.SLOTS[slot] && D.DISHES[dishId]) nextOverrides[slot] = dishId;
+      });
+      if (!Object.keys(nextOverrides).length) {
+        flash('בשבוע זה לא נשמרו מנות תקינות לשחזור.', 'error');
+        return;
+      }
+      SS.saveMenu(nextOverrides);
+      renderLivePreview();
+      flash(`התפריט של שבוע ${P.fmtDate(snap.week_start)} שוחזר לשבוע הנוכחי! אפשר לצפות בו בתכנון השבועי.`);
+    }
+  });
+
+  window.addEventListener('shelfsense:change', () => {
+    renderLivePreview();
+    if (SS && SS.apply) SS.apply();
+  });
+
+  // Initial defaults & render
+  $('snap-week').value = P.todayIso();
+  $('weight-date').value = P.todayIso();
+  const prof = SS.loadProfile();
+  $('weight-kg').value = Number(prof.weight || 78).toFixed(1);
+
+  renderAll();
+  refreshFromServer();
+})();
+</script>
+</body>
+</html>
