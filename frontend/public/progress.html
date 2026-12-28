@@ -27,11 +27,11 @@
     body > header > div div:has(> div > [data-ss="header-budget"]) { display: none; }
     body > header > div a[href="index.html"] span + span { display: none; }
   }
-  @container (max-width: 1000px) {
+  @container (max-width: 1120px) {
     body > header > div div:has(> [data-ss="header-budget"]),
     body > header > div div:has(> div > [data-ss="header-budget"]) { display: none; }
-    body > header > div nav { gap: 0; }
-    body > header > div nav a { padding-inline: 6px; }
+    body > header > div nav { gap: 2px; }
+    body > header > div nav a { padding-inline: 6px; font-size: 13px; }
   }
   /* High-contrast chart readability */
   html.ss-hc .ss-chart-spent { fill: #FFEB3B !important; }
@@ -40,6 +40,8 @@
   html.ss-hc .ss-chart-line { stroke: #FFEB3B !important; }
   html.ss-hc .ss-chart-area { fill: #FFEB3B !important; opacity: 0.18; }
   html.ss-hc .ss-chart-dot { fill: #FFEB3B !important; stroke: #000000 !important; }
+  html.ss-hc .ss-chart-target-line { stroke: #6EE7B7 !important; }
+  html.ss-hc .ss-chart-target-text { fill: #000000 !important; }
   @media (max-width: 767px) {
     html:is(.ss-s1, .ss-s2, .ss-s3) body.ss-has-tabbar { padding-bottom: 150px; }
   }
@@ -80,7 +82,7 @@
   </div>
 </header>
 
-<main class="flex-grow w-full pt-16 md:pt-20 bg-background">
+<main class="flex-grow w-full pt-16 md:pt-20 pb-24 bg-background">
   <div class="max-w-[1440px] mx-auto px-4 md:px-margin py-space-md md:py-space-lg flex flex-col gap-space-lg">
 
     <!-- Hero Banner -->
@@ -98,13 +100,17 @@
           <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bookmark_add</span>
           <span>תיעוד השבוע הנוכחי</span>
         </button>
-        <button type="button" id="btn-export-csv" class="h-11 px-space-md rounded-lg border border-outline bg-surface-container-lowest hover:border-primary text-on-surface font-label-lg text-label-lg inline-flex items-center gap-2 transition-colors">
+        <button type="button" id="btn-export-csv" class="h-11 px-space-md rounded-lg border border-outline bg-surface-container-lowest hover:border-primary text-on-surface font-label-lg text-label-lg inline-flex items-center gap-2 transition-colors disabled:opacity-50">
           <span class="material-symbols-outlined text-[20px]" aria-hidden="true">download</span>
           <span>ייצוא CSV</span>
         </button>
         <button type="button" id="btn-seed-demo" hidden class="h-11 px-space-md rounded-lg border border-secondary bg-secondary-fixed hover:bg-secondary-container text-on-secondary-fixed font-label-lg text-label-lg inline-flex items-center gap-2 transition-colors">
           <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
           <span>טעינת 6 שבועות לדוגמה</span>
+        </button>
+        <button type="button" id="btn-clear-all" hidden class="h-11 px-space-md rounded-lg border border-outline-variant bg-surface-container-lowest hover:border-error hover:text-error text-on-surface-variant font-label-lg text-label-lg inline-flex items-center gap-2 transition-colors">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete_sweep</span>
+          <span>איפוס היסטוריה</span>
         </button>
       </div>
     </section>
@@ -153,11 +159,28 @@
       </div>
     </section>
 
+    <!-- Zone 1.5: Smart Insights Engine -->
+    <section id="insights-section" aria-labelledby="h-insights" class="flex flex-col gap-space-sm" hidden>
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined fill-icon text-primary text-[22px]" aria-hidden="true">insights</span>
+        <h2 id="h-insights" class="font-headline-md text-headline-md text-on-surface">תובנות ShelfSense</h2>
+      </div>
+      <div id="insights-grid" class="grid grid-cols-1 md:grid-cols-3 gap-space-md" style="font-variant-numeric: tabular-nums;"></div>
+      <div id="goal-progress-card" hidden class="rounded-xl bg-surface-container-lowest border border-tertiary/30 p-space-md shadow-sm flex flex-col gap-space-xs" style="font-variant-numeric: tabular-nums;"></div>
+    </section>
+
     <!-- Zone 2: Charts -->
     <section aria-labelledby="h-charts" class="flex flex-col gap-space-sm">
-      <h2 id="h-charts" class="font-headline-md text-headline-md text-on-surface">גרפי תקציב והתקדמות</h2>
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-space-md">
+      <div class="flex flex-wrap items-center justify-between gap-space-sm">
+        <h2 id="h-charts" class="font-headline-md text-headline-md text-on-surface">גרפי תקציב והתקדמות</h2>
+        <div id="range-filter" role="group" aria-label="סינון טווח שבועות בגרפים" class="inline-flex p-1 rounded-lg bg-surface-container border border-outline-variant gap-1">
+          <button type="button" data-range="4" aria-pressed="false" class="px-3 py-1.5 rounded-md font-label-md text-label-md transition-colors text-on-surface-variant hover:text-on-surface">4 שבועות</button>
+          <button type="button" data-range="8" aria-pressed="false" class="px-3 py-1.5 rounded-md font-label-md text-label-md transition-colors text-on-surface-variant hover:text-on-surface">8 שבועות</button>
+          <button type="button" data-range="0" aria-pressed="true" class="px-3 py-1.5 rounded-md font-label-md text-label-md transition-colors bg-surface-container-lowest text-primary shadow-sm font-semibold">הכול</button>
+        </div>
+      </div>
 
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-space-md">
         <!-- Budget & Store Savings Chart -->
         <article class="rounded-xl bg-surface-container-lowest p-space-md md:p-space-lg shadow-sm flex flex-col gap-space-sm">
           <div class="flex flex-wrap items-start justify-between gap-2">
@@ -181,10 +204,16 @@
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h3 class="font-headline-sm text-headline-sm text-on-surface">מגמת משקל לאורך זמן</h3>
-              <p class="font-body-sm text-body-sm text-on-surface-variant">שקילות מתועדות בק״ג (עד 20 המדידות האחרונות בגרף)</p>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">שקילות מתועדות בק״ג כולל קו יעד אישי</p>
             </div>
             <span id="chart-weight-badge" class="px-space-sm py-0.5 rounded-full bg-surface-container-low font-label-sm text-label-sm text-on-surface-variant">יעד: <span data-ss="goal"></span></span>
           </div>
+          <form id="form-target-weight" class="flex flex-wrap items-center gap-2 bg-surface-container-low rounded-lg px-3 py-2">
+            <label for="target-weight-input" class="font-label-md text-label-md text-on-surface">משקל יעד (ק״ג):</label>
+            <input id="target-weight-input" type="number" step="0.1" min="30" max="250" placeholder="למשל 75.0" class="w-28 h-9 px-2.5 rounded-md border border-outline bg-surface-container-lowest text-on-surface font-body-sm" style="font-variant-numeric: tabular-nums;"/>
+            <button type="submit" class="h-9 px-3 rounded-md bg-tertiary text-on-tertiary font-label-md text-label-md hover:opacity-95 transition-opacity">שמירת יעד</button>
+            <button type="button" id="btn-clear-target" hidden class="h-9 px-2.5 rounded-md border border-outline-variant text-on-surface-variant hover:border-error hover:text-error font-label-sm text-label-sm transition-colors">נקה</button>
+          </form>
           <div id="chart-weight" class="min-h-[220px] flex items-center justify-center"></div>
           <div id="sr-weight-table" class="sr-only"></div>
         </article>
@@ -198,14 +227,12 @@
 
         <!-- Snapshot Form -->
         <form id="form-snapshot" class="rounded-xl bg-surface-container-lowest p-space-md md:p-space-lg shadow-sm flex flex-col gap-space-md">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h3 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-2">
-                <span class="material-symbols-outlined fill-icon text-primary" aria-hidden="true">shopping_bag</span>
-                שמירת סל ותפריט שבועי
-              </h3>
-              <p class="font-body-sm text-body-sm text-on-surface-variant">תמונת מצב של הסל והתפריט הפעילים שלך (שמירה באותו שבוע תעדכן את הרשומה).</p>
-            </div>
+          <div>
+            <h3 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-2">
+              <span class="material-symbols-outlined fill-icon text-primary" aria-hidden="true">shopping_bag</span>
+              שמירת סל ותפריט שבועי
+            </h3>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">תמונת מצב של הסל והתפריט הפעילים שלך (שמירה באותו שבוע תעדכן את הרשומה).</p>
           </div>
 
           <div id="live-preview" class="rounded-lg bg-surface-container-low p-space-sm px-space-md grid grid-cols-2 sm:grid-cols-4 gap-space-sm font-body-sm text-body-sm" style="font-variant-numeric: tabular-nums;"></div>
@@ -333,7 +360,9 @@
   };
 
   let state = P.readCache();
+  let rangeLimit = 0; // 0 = all, 4 = last 4, 8 = last 8
   let busy = false;
+  let clearArmedTimer = null;
 
   function flash(msg, kind) {
     const el = $('progress-status');
@@ -386,9 +415,93 @@
     $('kpi-weeks-sub').textContent = `ממוצע סל שבועי: ${P.money(sum.avgWeeklySpent, 2)}`;
   }
 
+  function renderInsights() {
+    const hasAny = state.snapshots.length > 0 || state.weights.length > 0;
+    const targetKg = P.loadTargetWeight();
+    $('btn-clear-target').hidden = targetKg == null;
+    if (!hasAny) {
+      $('insights-section').hidden = true;
+      return;
+    }
+    const profile = SS.loadProfile();
+    const ins = P.computeInsights(state, profile, targetKg);
+    const cards = [];
+
+    if (state.snapshots.length > 0) {
+      const streakGood = ins.streakWeeks > 0;
+      cards.push(`<article class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex items-start gap-space-sm">
+        <span class="w-10 h-10 shrink-0 rounded-lg ${streakGood ? 'bg-tertiary-fixed text-tertiary' : 'bg-secondary-fixed text-secondary'} flex items-center justify-center">
+          <span class="material-symbols-outlined fill-icon text-[22px]" aria-hidden="true">local_fire_department</span>
+        </span>
+        <div class="min-w-0">
+          <div class="font-label-md text-label-md text-on-surface-variant">רצף עמידה בתקציב</div>
+          <div class="font-headline-sm text-headline-sm text-on-surface">${ins.streakWeeks} שבועות ברצף</div>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">${streakGood ? 'המשך מעולה — הסלים האחרונים שלך בתוך המסגרת.' : 'השבוע האחרון חרג מעט — נסה/י לשמור את הבא בתקציב.'}</p>
+        </div>
+      </article>`);
+    }
+
+    if (ins.bestChain) {
+      cards.push(`<article class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex items-start gap-space-sm">
+        <span class="w-10 h-10 shrink-0 rounded-lg bg-primary-fixed text-primary flex items-center justify-center">
+          <span class="material-symbols-outlined fill-icon text-[22px]" aria-hidden="true">storefront</span>
+        </span>
+        <div class="min-w-0">
+          <div class="font-label-md text-label-md text-on-surface-variant">הרשת המשתלמת ביותר עבורך</div>
+          <div class="font-headline-sm text-headline-sm text-on-surface">${esc(ins.bestChain.name)}</div>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">ניצחה ב-${ins.bestChain.wins} מתוך ${ins.bestChain.comparedCount} שבועות • חיסכון ממוצע ${P.money(ins.bestChain.avgSavings, 2)}/שבוע</p>
+        </div>
+      </article>`);
+    }
+
+    if (ins.weeklyWeightRate) {
+      const r = ins.weeklyWeightRate;
+      const sign = r.kgPerWeek > 0 ? '+' : '';
+      cards.push(`<article class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex items-start gap-space-sm">
+        <span class="w-10 h-10 shrink-0 rounded-lg ${r.tone === 'good' ? 'bg-tertiary-fixed text-tertiary' : 'bg-secondary-fixed text-secondary'} flex items-center justify-center">
+          <span class="material-symbols-outlined fill-icon text-[22px]" aria-hidden="true">trending_down</span>
+        </span>
+        <div class="min-w-0">
+          <div class="font-label-md text-label-md text-on-surface-variant">קצב שינוי משקל שבועי</div>
+          <div class="font-headline-sm text-headline-sm text-on-surface"><span dir="ltr" class="inline-block">${sign}${r.kgPerWeek.toFixed(2)}</span> ק״ג/שבוע</div>
+          <p class="font-body-sm text-body-sm ${r.tone === 'good' ? 'text-tertiary' : 'text-secondary'} font-medium">${esc(r.status)} (מטרה: ${esc(GOAL_LABELS[r.goal] || r.goal)})</p>
+        </div>
+      </article>`);
+    }
+
+    $('insights-section').hidden = cards.length === 0 && !ins.goalProgress;
+    $('insights-grid').innerHTML = cards.join('');
+
+    if (ins.goalProgress) {
+      const g = ins.goalProgress;
+      const msg = g.direction === 'reached'
+        ? 'הגעת למשקל היעד! כל הכבוד 🎉'
+        : `נותרו ${g.remainingKg.toFixed(1)} ק״ג ליעד (${g.targetKg.toFixed(1)} ק״ג)`;
+      $('goal-progress-card').hidden = false;
+      $('goal-progress-card').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-label-lg text-label-lg text-on-surface flex items-center gap-1.5">
+            <span class="material-symbols-outlined fill-icon text-tertiary text-[20px]" aria-hidden="true">flag</span>
+            התקדמות למשקל היעד
+          </span>
+          <span class="font-label-lg text-label-lg text-tertiary font-bold">${g.pct}%</span>
+        </div>
+        <div class="w-full h-3 rounded-full bg-surface-container-high overflow-hidden" role="progressbar" aria-valuenow="${g.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="אחוז התקדמות למשקל היעד">
+          <div class="h-full bg-tertiary rounded-full transition-all" style="width:${g.pct}%"></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 font-body-sm text-body-sm text-on-surface-variant">
+          <span>התחלה: ${g.startKg.toFixed(1)} ק״ג · נוכחי: ${g.currentKg.toFixed(1)} ק״ג</span>
+          <span class="font-medium text-on-surface">${msg}</span>
+        </div>`;
+    } else {
+      $('goal-progress-card').hidden = true;
+    }
+  }
+
   function renderCharts() {
     const snaps = state.snapshots || [];
     const wts = state.weights || [];
+    const targetKg = P.loadTargetWeight();
 
     if (!snaps.length) {
       $('chart-budget').innerHTML = `
@@ -399,7 +512,7 @@
         </div>`;
       $('sr-budget-table').innerHTML = '';
     } else {
-      $('chart-budget').innerHTML = P.renderBudgetChartSvg(snaps);
+      $('chart-budget').innerHTML = P.renderBudgetChartSvg(snaps, rangeLimit);
       $('sr-budget-table').innerHTML = '<table><caption>טבלת הוצאות שבועיות</caption><thead><tr><th>שבוע</th><th>רשת</th><th>סל בפועל</th><th>תקציב</th><th>רשת מתחרה</th></tr></thead><tbody>' +
         snaps.map((s) => `<tr><td>${esc(P.fmtDate(s.week_start))}</td><td>${esc(s.store)}</td><td>${P.money(s.cart_total, 2)}</td><td>${P.money(s.budget, 2)}</td><td>${P.money(s.alt_store_total, 2)}</td></tr>`).join('') +
         '</tbody></table>';
@@ -414,7 +527,10 @@
         </div>`;
       $('sr-weight-table').innerHTML = '';
     } else {
-      $('chart-weight').innerHTML = P.renderWeightChartSvg(wts);
+      $('chart-weight').innerHTML = P.renderWeightChartSvg(wts, {
+        limit: rangeLimit || 90,
+        targetWeightKg: targetKg
+      });
       $('sr-weight-table').innerHTML = '<table><caption>טבלת שקילות</caption><thead><tr><th>תאריך</th><th>משקל בק״ג</th><th>מטרה</th></tr></thead><tbody>' +
         wts.map((w) => `<tr><td>${esc(P.fmtDate(w.logged_on))}</td><td>${Number(w.weight_kg).toFixed(1)}</td><td>${esc(GOAL_LABELS[w.goal] || w.goal)}</td></tr>`).join('') +
         '</tbody></table>';
@@ -511,7 +627,7 @@
           <div class="font-body-sm text-body-sm text-on-surface-variant">${esc(P.fmtDate(w.logged_on))} • ${deltaHtml}</div>
           ${w.note ? `<div class="font-body-sm text-body-sm text-on-surface mt-0.5 truncate">${esc(w.note)}</div>` : ''}
         </div>
-        <button type="button" data-del-weight="${esc(w.id)}" aria-label="מחיקת שקילה מתאריך ${esc(P.fmtDate(w.logged_on))}" class="w-9 h-9 shrink-0 rounded-lg border border-outline-variant text-on-surface-variant hover:border-error hover:text-error inline-flex items-center justify-center transition-colors">
+        <button type="button" data-del-weight="${esc(w.id)}" aria-label="מחיקת שקילה מתאריך ${esc(P.fmtDate(w.logged_on))}" class="h-9 px-2.5 shrink-0 rounded-lg border border-outline-variant text-on-surface-variant hover:border-error hover:text-error font-label-sm text-label-sm inline-flex items-center justify-center gap-1 transition-colors">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
         </button>
       </article>`;
@@ -522,14 +638,35 @@
     const isEmpty = !state.snapshots.length && !state.weights.length;
     const isDev = Auth && Auth.isDev && Auth.isDev();
     $('btn-seed-demo').hidden = !(isEmpty || isDev);
+    $('btn-clear-all').hidden = isEmpty;
     $('btn-export-csv').disabled = isEmpty;
 
     renderLivePreview();
     renderKpis();
+    renderInsights();
     renderCharts();
     renderSnapshotsList();
     renderWeightsList();
     if (SS && SS.apply) SS.apply();
+  }
+
+  function armTwoStep(btn, confirmLabel) {
+    if (btn.dataset.confirm === '1') {
+      btn.dataset.confirm = '';
+      clearTimeout(btn._confirmTimer);
+      return true;
+    }
+    btn.dataset.confirm = '1';
+    btn._origHtml = btn.innerHTML;
+    btn._origClass = btn.className;
+    btn.textContent = confirmLabel;
+    btn.classList.add('border-error', 'bg-error-container', 'text-on-error-container');
+    btn._confirmTimer = setTimeout(() => {
+      btn.dataset.confirm = '';
+      if (btn._origHtml != null) btn.innerHTML = btn._origHtml;
+      if (btn._origClass != null) btn.className = btn._origClass;
+    }, 4000);
+    return false;
   }
 
   async function refreshFromServer() {
@@ -551,8 +688,7 @@
     $('btn-save-snapshot').disabled = true;
     $('btn-quick-snapshot').disabled = true;
     try {
-      await P.saveCurrentWeek({ weekStart, note });
-      state = await P.fetchProgress();
+      state = await P.saveCurrentWeek({ weekStart, note });
       $('snap-note').value = '';
       renderAll();
       flash('הסל והתפריט השבועי נשמרו בהצלחה להיסטוריה ב-Neon!');
@@ -572,6 +708,52 @@
     handleSaveSnapshot($('snap-week').value || P.todayIso(), $('snap-note').value);
   });
 
+  $('form-target-weight').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const raw = $('target-weight-input').value;
+    if (!raw.trim()) {
+      P.saveTargetWeight(null);
+      renderInsights();
+      renderCharts();
+      flash('משקל היעד הוסר.');
+      return;
+    }
+    const saved = P.saveTargetWeight(raw);
+    if (saved == null) {
+      flash('יש להזין משקל יעד תקין בין 30 ל-250 ק״ג.', 'error');
+      $('target-weight-input').focus();
+      return;
+    }
+    $('target-weight-input').value = saved.toFixed(1);
+    renderInsights();
+    renderCharts();
+    flash(`משקל היעד עודכן ל-${saved.toFixed(1)} ק״ג והוצג בגרף!`);
+  });
+
+  $('btn-clear-target').addEventListener('click', () => {
+    P.saveTargetWeight(null);
+    $('target-weight-input').value = '';
+    renderInsights();
+    renderCharts();
+    flash('משקל היעד הוסר.');
+  });
+
+  $('range-filter').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-range]');
+    if (!btn) return;
+    rangeLimit = Number(btn.dataset.range) || 0;
+    $('range-filter').querySelectorAll('[data-range]').forEach((b) => {
+      const active = b === btn;
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      b.className = 'px-3 py-1.5 rounded-md font-label-md text-label-md transition-colors ' + (
+        active
+          ? 'bg-surface-container-lowest text-primary shadow-sm font-semibold'
+          : 'text-on-surface-variant hover:text-on-surface'
+      );
+    });
+    renderCharts();
+  });
+
   $('form-weight').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (busy) return;
@@ -588,7 +770,7 @@
     const note = $('weight-note').value;
     const syncProfile = $('weight-sync-profile').checked;
     try {
-      await P.saveWeight({
+      state = await P.saveWeight({
         logged_on: loggedOn,
         weight_kg: Math.round(weightKg * 10) / 10,
         goal: profile.goal || 'cut',
@@ -604,7 +786,6 @@
           fat: macros.fat
         }));
       }
-      state = await P.fetchProgress();
       $('weight-note').value = '';
       renderAll();
       flash(syncProfile
@@ -629,7 +810,7 @@
     busy = true;
     $('btn-seed-demo').disabled = true;
     try {
-      flash('טוען 6 שבועות של נתוני הדגמה למסד הנתונים...');
+      flash('טוען 6 שבועות של נתוני הדגמה בבקשת אצווה אחת...');
       state = await P.seedDemoData();
       renderAll();
       flash('נוספו 6 שבועות ושקילות לדוגמה ונשמרו ב-Neon DB!');
@@ -641,14 +822,48 @@
     }
   });
 
+  $('btn-clear-all').addEventListener('click', async () => {
+    if (busy) return;
+    const btn = $('btn-clear-all');
+    if (btn.dataset.confirm !== '1') {
+      btn.dataset.confirm = '1';
+      btn.innerHTML = '<span class="material-symbols-outlined text-[20px]" aria-hidden="true">warning</span><span>אישור איפוס?</span>';
+      btn.classList.add('border-error', 'bg-error-container', 'text-on-error-container');
+      clearTimeout(clearArmedTimer);
+      clearArmedTimer = setTimeout(() => {
+        btn.dataset.confirm = '';
+        btn.innerHTML = '<span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete_sweep</span><span>איפוס היסטוריה</span>';
+        btn.classList.remove('border-error', 'bg-error-container', 'text-on-error-container');
+      }, 4000);
+      return;
+    }
+    btn.dataset.confirm = '';
+    clearTimeout(clearArmedTimer);
+    btn.innerHTML = '<span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete_sweep</span><span>איפוס היסטוריה</span>';
+    btn.classList.remove('border-error', 'bg-error-container', 'text-on-error-container');
+
+    busy = true;
+    btn.disabled = true;
+    try {
+      state = await P.clearAllProgress();
+      renderAll();
+      flash('כל ההיסטוריה אופסה בהצלחה מהשרת.');
+    } catch (err) {
+      flash('שגיאה באיפוס ההיסטוריה.', 'error');
+    } finally {
+      busy = false;
+      btn.disabled = false;
+    }
+  });
+
   document.addEventListener('click', async (e) => {
     const delSnap = e.target.closest('[data-del-snap]');
     if (delSnap && !busy) {
+      if (!armTwoStep(delSnap, 'אישור מחיקה?')) return;
       const id = delSnap.dataset.delSnap;
       busy = true;
       try {
-        await P.deleteSnapshot(id);
-        state = await P.fetchProgress();
+        state = await P.deleteSnapshot(id);
         renderAll();
         flash('רשומת השבוע נמחקה.');
       } catch (err) {
@@ -661,11 +876,11 @@
 
     const delW = e.target.closest('[data-del-weight]');
     if (delW && !busy) {
+      if (!armTwoStep(delW, 'אישור?')) return;
       const id = delW.dataset.delWeight;
       busy = true;
       try {
-        await P.deleteWeight(id);
-        state = await P.fetchProgress();
+        state = await P.deleteWeight(id);
         renderAll();
         flash('השקילה נמחקה.');
       } catch (err) {
@@ -706,6 +921,8 @@
   $('weight-date').value = P.todayIso();
   const prof = SS.loadProfile();
   $('weight-kg').value = Number(prof.weight || 78).toFixed(1);
+  const savedTarget = P.loadTargetWeight();
+  if (savedTarget != null) $('target-weight-input').value = savedTarget.toFixed(1);
 
   renderAll();
   refreshFromServer();

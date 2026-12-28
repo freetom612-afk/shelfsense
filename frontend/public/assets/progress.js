@@ -10,36 +10,78 @@
   const round1 = (n) => Math.round(n * 10) / 10;
   const round2 = (n) => Math.round(n * 100) / 100;
 
-  function cacheKey() {
+  function acctSuffix() {
     try {
       const s = JSON.parse(localStorage.getItem('shelfsense_session'));
-      return 'shelfsense_progress' + (s && s.email ? ':' + s.email : '');
+      return s && s.email ? ':' + s.email : '';
     } catch (e) {
-      return 'shelfsense_progress';
+      return '';
     }
+  }
+
+  const cacheKey = () => 'shelfsense_progress' + acctSuffix();
+  const prefsKey = () => 'shelfsense_progress_prefs' + acctSuffix();
+
+  function loadPrefs() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(prefsKey()));
+      if (!raw || typeof raw !== 'object') return { targetWeightKg: null };
+      const t = Number(raw.targetWeightKg);
+      return {
+        targetWeightKg: (raw.targetWeightKg != null && Number.isFinite(t) && t >= 30 && t <= 250) ? round1(t) : null
+      };
+    } catch (e) {
+      return { targetWeightKg: null };
+    }
+  }
+
+  function loadTargetWeight() {
+    return loadPrefs().targetWeightKg;
+  }
+
+  function saveTargetWeight(kg) {
+    let val = null;
+    if (kg !== null && kg !== undefined && String(kg).trim() !== '') {
+      const n = Number(kg);
+      if (!Number.isFinite(n) || n < 30 || n > 250) return null;
+      val = round1(n);
+    }
+    try {
+      localStorage.setItem(prefsKey(), JSON.stringify({ targetWeightKg: val }));
+    } catch (e) { /* storage unavailable */ }
+    return val;
+  }
+
+  function normalizeState(raw) {
+    const snapshots = Array.isArray(raw && raw.snapshots) ? raw.snapshots.slice() : [];
+    const weights = Array.isArray(raw && raw.weights) ? raw.weights.slice() : [];
+    snapshots.sort((a, b) => String(b.week_start).localeCompare(String(a.week_start)));
+    weights.sort((a, b) => String(b.logged_on).localeCompare(String(a.logged_on)));
+    const summary = (raw && raw.summary) ? raw.summary : computeSummary(snapshots, weights);
+    return { snapshots, weights, summary };
   }
 
   function readCache() {
     try {
       const raw = JSON.parse(localStorage.getItem(cacheKey()));
-      if (!raw || typeof raw !== 'object') return { snapshots: [], weights: [], summary: computeSummary([], []) };
-      const snapshots = Array.isArray(raw.snapshots) ? raw.snapshots : [];
-      const weights = Array.isArray(raw.weights) ? raw.weights : [];
-      return { snapshots, weights, summary: raw.summary || computeSummary(snapshots, weights) };
+      if (!raw || typeof raw !== 'object') return normalizeState({ snapshots: [], weights: [] });
+      return normalizeState(raw);
     } catch (e) {
-      return { snapshots: [], weights: [], summary: computeSummary([], []) };
+      return normalizeState({ snapshots: [], weights: [] });
     }
   }
 
   function writeCache(data) {
+    const normalized = normalizeState(data);
     try {
       localStorage.setItem(cacheKey(), JSON.stringify({
-        snapshots: Array.isArray(data.snapshots) ? data.snapshots : [],
-        weights: Array.isArray(data.weights) ? data.weights : [],
-        summary: data.summary || computeSummary(data.snapshots, data.weights),
+        snapshots: normalized.snapshots,
+        weights: normalized.weights,
+        summary: normalized.summary,
         cachedAt: Date.now()
       }));
     } catch (e) { /* storage unavailable */ }
+    return normalized;
   }
 
   function todayIso() {
@@ -69,6 +111,12 @@
     const [y, m, d] = String(iso).split('-').map(Number);
     const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
     return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+  }
+
+  function daysBetweenIso(isoA, isoB) {
+    const [ya, ma, da] = String(isoA).split('-').map(Number);
+    const [yb, mb, db] = String(isoB).split('-').map(Number);
+    return (Date.UTC(yb, mb - 1, db) - Date.UTC(ya, ma - 1, da)) / 86400000;
   }
 
   function fmtDate(iso) {
@@ -134,6 +182,104 @@
     };
   }
 
+  function computeInsights(data, profile, targetWeightKg) {
+    const snaps = (Array.isArray(data && data.snapshots) ? data.snapshots : [])
+      .slice()
+      .sort((a, b) => String(b.week_start).localeCompare(String(a.week_start)));
+    const wts = (Array.isArray(data && data.weights) ? data.weights : [])
+      .filter((w) => w && w.logged_on && Number.isFinite(Number(w.weight_kg)))
+      .slice()
+      .sort((a, b) => String(a.logged_on).localeCompare(String(b.logged_on)));
+
+    // 1. Budget streak (consecutive newest weeks within budget)
+    let streakWeeks = 0;
+    for (const s of snaps) {
+      const budget = Number(s.budget) || 0;
+      const spent = Number(s.cart_total) || 0;
+      if (budget > 0 && spent <= budget) streakWeeks++;
+      else break;
+    }
+
+    // 2. Best chain analysis
+    const wins = { 'רמי לוי': 0, 'שופרסל': 0 };
+    let comparedCount = 0;
+    let totalSavings = 0;
+    snaps.forEach((s) => {
+      const alt = Number(s.alt_store_total) || 0;
+      const spent = Number(s.cart_total) || 0;
+      if (alt <= 0) return;
+      comparedCount++;
+      const other = s.store === 'רמי לוי' ? 'שופרסל' : 'רמי לוי';
+      if (spent <= alt) {
+        wins[s.store] = (wins[s.store] || 0) + 1;
+        totalSavings += alt - spent;
+      } else {
+        wins[other] = (wins[other] || 0) + 1;
+      }
+    });
+    const bestChain = comparedCount > 0 ? (() => {
+      const winner = wins['רמי לוי'] >= wins['שופרסל'] ? 'רמי לוי' : 'שופרסל';
+      return {
+        name: winner,
+        wins: wins[winner],
+        comparedCount,
+        avgSavings: round2(totalSavings / comparedCount)
+      };
+    })() : null;
+
+    // 3. Weekly weight pace vs goal
+    const goal = (profile && profile.goal) || (wts.length ? wts[wts.length - 1].goal : 'cut');
+    let weeklyWeightRate = null;
+    if (wts.length >= 2) {
+      const first = wts[0];
+      const last = wts[wts.length - 1];
+      const days = daysBetweenIso(first.logged_on, last.logged_on);
+      if (days >= 3) {
+        const kgPerWeek = round2((Number(last.weight_kg) - Number(first.weight_kg)) / (days / 7));
+        let status = 'בקצב מומלץ';
+        let tone = 'good';
+        if (goal === 'cut') {
+          if (kgPerWeek > -0.2) { status = 'איטי מהיעד'; tone = 'warn'; }
+          else if (kgPerWeek < -0.8) { status = 'מהיר מהמומלץ'; tone = 'warn'; }
+        } else if (goal === 'bulk') {
+          if (kgPerWeek < 0.15) { status = 'איטי מהיעד'; tone = 'warn'; }
+          else if (kgPerWeek > 0.5) { status = 'מהיר מהמומלץ'; tone = 'warn'; }
+        } else {
+          if (Math.abs(kgPerWeek) > 0.25) { status = 'סטייה קלה משמירה'; tone = 'warn'; }
+          else { status = 'יציב ומאוזן'; tone = 'good'; }
+        }
+        weeklyWeightRate = { kgPerWeek, days: Math.round(days), goal, status, tone };
+      }
+    }
+
+    // 4. Target weight progress bar
+    let goalProgress = null;
+    const tKg = targetWeightKg != null ? Number(targetWeightKg) : loadTargetWeight();
+    if (tKg != null && Number.isFinite(tKg) && wts.length >= 1) {
+      const startKg = Number(wts[0].weight_kg);
+      const currentKg = Number(wts[wts.length - 1].weight_kg);
+      const remainingKg = round1(Math.abs(currentKg - tKg));
+      const totalNeeded = Math.abs(startKg - tKg);
+      let pct = 0;
+      if (remainingKg <= 0.1) {
+        pct = 100;
+      } else if (totalNeeded > 0.1) {
+        const movedToward = startKg > tKg ? (startKg - currentKg) : (currentKg - startKg);
+        pct = Math.max(0, Math.min(100, Math.round((movedToward / totalNeeded) * 100)));
+      }
+      goalProgress = {
+        targetKg: round1(tKg),
+        startKg: round1(startKg),
+        currentKg: round1(currentKg),
+        remainingKg,
+        direction: currentKg > tKg ? 'down' : (currentKg < tKg ? 'up' : 'reached'),
+        pct
+      };
+    }
+
+    return { streakWeeks, bestChain, weeklyWeightRate, goalProgress };
+  }
+
   function buildCurrentSnapshot(opts) {
     const o = opts || {};
     const SS = window.ShelfSense;
@@ -192,26 +338,17 @@
 
   async function fetchProgress() {
     const data = await neonRest('/api/progress');
-    const normalized = {
-      snapshots: Array.isArray(data && data.snapshots) ? data.snapshots : [],
-      weights: Array.isArray(data && data.weights) ? data.weights : [],
-      summary: (data && data.summary) || computeSummary(data && data.snapshots, data && data.weights)
-    };
-    writeCache(normalized);
-    return normalized;
+    return writeCache(data || { snapshots: [], weights: [] });
   }
 
   async function saveSnapshot(payload) {
     const res = await neonRest('/api/progress/snapshots', { method: 'POST', body: payload });
     const snapshot = res && res.snapshot;
     const cached = readCache();
-    if (snapshot) {
-      const next = cached.snapshots.filter((s) => s.id !== snapshot.id && s.week_start !== snapshot.week_start);
-      next.push(snapshot);
-      next.sort((a, b) => String(b.week_start).localeCompare(String(a.week_start)));
-      writeCache({ snapshots: next, weights: cached.weights, summary: computeSummary(next, cached.weights) });
-    }
-    return snapshot;
+    if (!snapshot) return cached;
+    const next = cached.snapshots.filter((s) => s.id !== snapshot.id && s.week_start !== snapshot.week_start);
+    next.push(snapshot);
+    return writeCache({ snapshots: next, weights: cached.weights, summary: computeSummary(next, cached.weights) });
   }
 
   async function saveCurrentWeek(opts) {
@@ -223,27 +360,29 @@
     await neonRest('/api/progress/snapshots/' + encodeURIComponent(id), { method: 'DELETE' });
     const cached = readCache();
     const next = cached.snapshots.filter((s) => s.id !== id);
-    writeCache({ snapshots: next, weights: cached.weights, summary: computeSummary(next, cached.weights) });
+    return writeCache({ snapshots: next, weights: cached.weights, summary: computeSummary(next, cached.weights) });
   }
 
   async function saveWeight(payload) {
     const res = await neonRest('/api/progress/weights', { method: 'POST', body: payload });
     const weight = res && res.weight;
     const cached = readCache();
-    if (weight) {
-      const next = cached.weights.filter((w) => w.id !== weight.id && w.logged_on !== weight.logged_on);
-      next.push(weight);
-      next.sort((a, b) => String(b.logged_on).localeCompare(String(a.logged_on)));
-      writeCache({ snapshots: cached.snapshots, weights: next, summary: computeSummary(cached.snapshots, next) });
-    }
-    return weight;
+    if (!weight) return cached;
+    const next = cached.weights.filter((w) => w.id !== weight.id && w.logged_on !== weight.logged_on);
+    next.push(weight);
+    return writeCache({ snapshots: cached.snapshots, weights: next, summary: computeSummary(cached.snapshots, next) });
   }
 
   async function deleteWeight(id) {
     await neonRest('/api/progress/weights/' + encodeURIComponent(id), { method: 'DELETE' });
     const cached = readCache();
     const next = cached.weights.filter((w) => w.id !== id);
-    writeCache({ snapshots: cached.snapshots, weights: next, summary: computeSummary(cached.snapshots, next) });
+    return writeCache({ snapshots: cached.snapshots, weights: next, summary: computeSummary(cached.snapshots, next) });
+  }
+
+  async function clearAllProgress() {
+    await neonRest('/api/progress', { method: 'DELETE' });
+    return writeCache({ snapshots: [], weights: [], summary: computeSummary([], []) });
   }
 
   async function seedDemoData() {
@@ -262,7 +401,7 @@
       'הסל הכי משתלם בחודש האחרון'
     ];
     const baseWeight = Number(profile.weight) || 78;
-    const goal = profile.goal || 'cut';
+    const goal = ['cut', 'maintain', 'bulk'].includes(profile.goal) ? profile.goal : 'cut';
     const step = goal === 'cut' ? -0.45 : (goal === 'bulk' ? 0.3 : 0.05);
     const weightOffsets = goal === 'maintain'
       ? [0.2, -0.1, 0.1, -0.2, 0.0, 0.0]
@@ -277,12 +416,14 @@
       'שקילה עדכנית'
     ];
 
+    const snapshots = [];
+    const weights = [];
     for (let i = 0; i < 6; i++) {
       const weeksAgo = 5 - i;
       const weekStart = addDaysIso(thisSunday, -weeksAgo * 7);
       const cartTotal = round2(base.budget * spendFactors[i]);
       const altTotal = round2(cartTotal * altMultipliers[i]);
-      await saveSnapshot({
+      snapshots.push({
         week_start: weekStart,
         store: i === 1 ? 'שופרסל' : 'רמי לוי',
         tier: base.tier,
@@ -298,24 +439,28 @@
         note: notes[i]
       });
 
-      const loggedOn = addDaysIso(weekStart, 1);
-      const wVal = Math.max(30, Math.min(250, round1(baseWeight + weightOffsets[i])));
-      await saveWeight({
-        logged_on: loggedOn,
-        weight_kg: wVal,
-        goal: ['cut', 'maintain', 'bulk'].includes(goal) ? goal : 'cut',
+      weights.push({
+        logged_on: addDaysIso(weekStart, 1),
+        weight_kg: Math.max(30, Math.min(250, round1(baseWeight + weightOffsets[i]))),
+        goal,
         note: weightNotes[i]
       });
     }
-    return fetchProgress();
+
+    const res = await neonRest('/api/progress/batch', {
+      method: 'POST',
+      body: { snapshots, weights }
+    });
+    return writeCache(res);
   }
 
   // ---- Accessible inline SVG charts (zero external libraries) ----
-  function renderBudgetChartSvg(snapshots) {
+  function renderBudgetChartSvg(snapshots, limit) {
+    const maxItems = (limit === 0 || limit === null) ? 52 : (Number(limit) || 10);
     const ordered = (Array.isArray(snapshots) ? snapshots : [])
       .slice()
       .sort((a, b) => String(a.week_start).localeCompare(String(b.week_start)))
-      .slice(-10);
+      .slice(-maxItems);
 
     if (!ordered.length) return '';
 
@@ -342,9 +487,10 @@
     }
 
     const slotW = chartW / ordered.length;
-    const barW = Math.min(24, Math.max(10, (slotW - 14) / 2));
+    const barW = Math.min(24, Math.max(8, (slotW - 14) / 2));
+    const labelStep = Math.max(1, Math.ceil(ordered.length / 8));
     let bars = '';
-    let budgetPts = [];
+    const budgetPts = [];
 
     ordered.forEach((s, idx) => {
       const cx = pad.left + slotW * idx + slotW / 2;
@@ -368,7 +514,9 @@
         bars += `<rect class="ss-chart-alt" x="${(cx + 2).toFixed(1)}" y="${yAlt.toFixed(1)}" width="${barW.toFixed(1)}" height="${hAlt.toFixed(1)}" rx="4" fill="#CBD5E1">` +
           `<title>שבוע ${esc(fmtDate(s.week_start))}: ${esc(otherStore)} ${esc(money(alt, 2))}</title></rect>`;
       }
-      bars += `<text x="${cx.toFixed(1)}" y="${(pad.top + chartH + 18).toFixed(1)}" text-anchor="middle" font-size="11" fill="#475569" font-family="Rubik, sans-serif">${esc(labelDate)}</text>`;
+      if (idx === 0 || idx === ordered.length - 1 || idx % labelStep === 0) {
+        bars += `<text x="${cx.toFixed(1)}" y="${(pad.top + chartH + 18).toFixed(1)}" text-anchor="middle" font-size="11" fill="#475569" font-family="Rubik, sans-serif">${esc(labelDate)}</text>`;
+      }
       bars += `</g>`;
 
       if (budget > 0) budgetPts.push(`${cx.toFixed(1)},${yPos(budget).toFixed(1)}`);
@@ -394,12 +542,16 @@
     </svg>`;
   }
 
-  function renderWeightChartSvg(weights) {
+  function renderWeightChartSvg(weights, opts) {
+    const o = (opts && typeof opts === 'object') ? opts : {};
+    const maxItems = (o.limit === 0 || o.limit === null) ? 90 : (Number(o.limit) || 20);
+    const targetKg = (o.targetWeightKg != null && Number.isFinite(Number(o.targetWeightKg))) ? round1(Number(o.targetWeightKg)) : null;
+
     const ordered = (Array.isArray(weights) ? weights : [])
       .filter((w) => w && w.logged_on && Number.isFinite(Number(w.weight_kg)))
       .slice()
       .sort((a, b) => String(a.logged_on).localeCompare(String(b.logged_on)))
-      .slice(-20);
+      .slice(-maxItems);
 
     if (!ordered.length) return '';
 
@@ -410,11 +562,12 @@
     const chartH = H - pad.top - pad.bottom;
 
     const vals = ordered.map((w) => Number(w.weight_kg));
+    if (targetKg != null) vals.push(targetKg);
     const minRaw = Math.min(...vals);
     const maxRaw = Math.max(...vals);
     const spread = Math.max(2, maxRaw - minRaw);
-    const minY = Math.floor((minRaw - spread * 0.25) * 2) / 2;
-    const maxY = Math.ceil((maxRaw + spread * 0.25) * 2) / 2;
+    const minY = Math.floor((minRaw - spread * 0.22) * 2) / 2;
+    const maxY = Math.ceil((maxRaw + spread * 0.22) * 2) / 2;
     const yPos = (v) => pad.top + chartH - ((v - minY) / (maxY - minY || 1)) * chartH;
     const xPos = (i) => ordered.length === 1
       ? pad.left + chartW / 2
@@ -427,6 +580,16 @@
       const y = yPos(val);
       grid += `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="#E2E8F0" stroke-width="1"/>`;
       grid += `<text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#475569" font-family="Rubik, sans-serif">${val.toFixed(1)}</text>`;
+    }
+
+    let targetLine = '';
+    if (targetKg != null) {
+      const yt = yPos(targetKg);
+      targetLine = `<g class="ss-chart-target-group">` +
+        `<line class="ss-chart-target-line" x1="${pad.left}" y1="${yt.toFixed(1)}" x2="${W - pad.right}" y2="${yt.toFixed(1)}" stroke="#047857" stroke-width="2" stroke-dasharray="6 4"/>` +
+        `<rect x="${pad.left + 6}" y="${(yt - 20).toFixed(1)}" width="86" height="17" rx="4" fill="#ECFDF5"/>` +
+        `<text class="ss-chart-target-text" x="${pad.left + 49}" y="${(yt - 8).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#047857" font-family="Rubik, sans-serif">יעד: ${targetKg.toFixed(1)} ק״ג</text>` +
+        `</g>`;
     }
 
     const pts = ordered.map((w, i) => ({ x: xPos(i), y: yPos(Number(w.weight_kg)), w }));
@@ -447,7 +610,7 @@
 
     const first = Number(ordered[0].weight_kg).toFixed(1);
     const last = Number(ordered[ordered.length - 1].weight_kg).toFixed(1);
-    const aria = `גרף מגמת משקל עם ${ordered.length} שקילות, מ-${first} קילוגרם עד ${last} קילוגרם.`;
+    const aria = `גרף מגמת משקל עם ${ordered.length} שקילות, מ-${first} קילוגרם עד ${last} קילוגרם${targetKg != null ? `, יעד ${targetKg.toFixed(1)} קילוגרם` : ''}.`;
 
     return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" direction="ltr" style="direction:ltr" role="img" aria-label="${esc(aria)}">
       <title>${esc(aria)}</title>
@@ -459,6 +622,7 @@
       </defs>
       ${grid}
       ${areaPoints ? `<polygon class="ss-chart-area" points="${areaPoints}" fill="url(#ss-weight-fill)"/>` : ''}
+      ${targetLine}
       ${ordered.length > 1 ? `<polyline class="ss-chart-line" fill="none" stroke="#0F766E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${linePoints}"/>` : ''}
       ${dots}
       <line x1="${pad.left}" y1="${pad.top + chartH}" x2="${W - pad.right}" y2="${pad.top + chartH}" stroke="#94A3B8" stroke-width="1"/>
@@ -520,11 +684,15 @@
 
   window.ShelfSenseProgress = {
     readCache,
+    loadPrefs,
+    loadTargetWeight,
+    saveTargetWeight,
     todayIso,
     weekStartSunday,
     fmtDate,
     money,
     computeSummary,
+    computeInsights,
     buildCurrentSnapshot,
     fetchProgress,
     saveSnapshot,
@@ -532,6 +700,7 @@
     deleteSnapshot,
     saveWeight,
     deleteWeight,
+    clearAllProgress,
     seedDemoData,
     renderBudgetChartSvg,
     renderWeightChartSvg,

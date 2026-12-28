@@ -81,6 +81,7 @@
     /כשר|כשרות|צמחוני|טבעוני|גלוטן|לקטוז|חלבי|בשרי|פרווה|הגבל|העדפ|לא\s*אוהב|שונא|שנוא|בלי\s+\S+|ללא\s+\S+/,
     /עוף|הודו|בקר|סטייק|אנטריקוט|פרגית|פרגיות|דג|דגים|סלמון|מושט|אמנון|טונה|ביצה|ביצים|קוטג|גבינה|יוגורט|פטה|טופו|סויה|עדשים|שעועית|חומוס|אורז|קינואה|בורגול|פתיתים|פסטה|נודלס|אטריות|לחם|מחמצת|טורטייה|טורטיה|שיבולת\s*שועל|תפוח\s*אדמה|תפוחי\s*אדמה|פירה|בטטה|ירקות|סלט|עגבני|מלפפון|פלפל|בצל|ברוקולי|פטריות|כוסברה|חציל|אבוקדו|בננה|קישוא|גזר|תרד|דלעת|טחינה|שמן\s*זית|חמאת\s*בוטנים|שקשוקה|קציצות|שווארמה|מרק|מוקפץ|חביתה|טוסט/,
     /אורנה|שלפסנס|shelfsense|קוראים\s*לי|קוראים\s*לך|שמי\s+|השם\s*שלי/i,
+    /התקדמות|היסטורי|שקיל(ה|ות)|חסכתי|חיסכון\s*מצטבר|רצף|מגמת\s*משקל|מעקב/,
     /נגישות|תגדיל[י]?\s*(את\s*)?(הכתב|הטקסט|הגופן)|תקטינ[י]?\s*(את\s*)?(הכתב|הטקסט)|ניגודיות|מצב\s*כהה|הקראה\s*קולית|תקריא[י]?/
   ];
 
@@ -1170,6 +1171,36 @@
       };
     }
 
+    // Progress / savings / weight trend Q&A backed by tracked Neon history
+    if (/איך\s*(ה)?התקדמות|מה\s*(ה)?התקדמות|סיכום\s*התקדמות|כמה\s*חסכתי|חיסכון\s*מצטבר|מגמת\s*(ה)?משקל|היסטורי(ית|ת)\s*(ה)?(קניות|שקילות|סלים)|רצף\s*תקציב|מעקב\s*ההתקדמות/.test(text)) {
+      const prog = readProgressSummary();
+      const page = (location.pathname.split('/').pop() || '').toLowerCase();
+      if (!prog || (!prog.weeksCount && prog.latestWeightKg == null)) {
+        return {
+          role: 'orna',
+          text: `${greetingPrefix(SS.loadProfile())}עדיין לא תיעדת שבועות קניות או שקילות במעקב ההתקדמות 📊\nאפשר לשמור את השבוע הנוכחי או לטעון 6 שבועות לדוגמה כדי שאוכל לעקוב אחרי החיסכון, התקציב והמשקל שלך.`,
+          card: { type: 'progress', data: { hasData: false, onProgressPage: page === 'progress.html' } },
+          chips: ['הצג את התפריט שלי', 'מה יש לי בסל?']
+        };
+      }
+      const lines = [];
+      if (prog.weeksCount > 0) {
+        lines.push(`• **שבועות מתועדים:** ${prog.weeksCount} (עמידה בתקציב: **${prog.withinBudgetRate}%**)`);
+        lines.push(`• **חיסכון מצטבר מהשוואת רשתות:** **${SS.money(prog.totalChainSavings, 2)}** (ממוצע סל שבועי: ${SS.money(prog.avgWeeklySpent, 2)})`);
+      }
+      if (prog.latestWeightKg != null) {
+        const d = Number(prog.weightDeltaKg) || 0;
+        const sign = d > 0 ? '+' : '';
+        lines.push(`• **משקל עדכני:** **${Number(prog.latestWeightKg).toFixed(1)} ק״ג** (שינוי מצטבר: **${sign}${d.toFixed(1)} ק״ג**)`);
+      }
+      return {
+        role: 'orna',
+        text: `${greetingPrefix(SS.loadProfile())}הנה תמונת ההתקדמות המעודכנת שלך ב-ShelfSense 📊:\n${lines.join('\n')}\n\nכל הכבוד על ההתמדה! אפשר לראות את הגרפים, התובנות והיעדים בדף המעקב:`,
+        card: { type: 'progress', data: { hasData: true, onProgressPage: page === 'progress.html', summary: prog } },
+        chips: ['איך להוזיל את הסל?', 'הצג את התפריט שלי']
+      };
+    }
+
     // Practical Nutrition / Dish / Cart / Accessibility Q&A
     const qaReply = tryNutritionQA(text, sess);
     if (qaReply) return qaReply;
@@ -1303,7 +1334,7 @@
     if (/מי\s*את|איך\s*קוראים\s*לך|מה\s*את\s*יודעת|עזרה/.test(text)) {
       return {
         role: 'orna',
-        text: 'אני **אורנה**, התזונאית האישית שלך ב-ShelfSense 🥗\nאפשר לדבר איתי בחופשיות על:\n• התאמת רמת פעילות, מדדים, תקציב והגבלות תזונה\n• בניית תפריט שבועי והחלפת מנות שלמות (±5% קלוריות, ±10% חלבון)\n• פירוט מצרכים, זמני הכנה והשוואת מחירים בסל\n• שאלות תזונה יומיומיות (לפני/אחרי אימון, מים, רעב בערב, אכילה בחוץ)\n• התאמת נגישות מלאה בכפתור הנגישות למעלה ♿',
+        text: 'אני **אורנה**, התזונאית האישית שלך ב-ShelfSense 🥗\nאפשר לדבר איתי בחופשיות על:\n• התאמת רמת פעילות, מדדים, תקציב והגבלות תזונה\n• בניית תפריט שבועי והחלפת מנות שלמות (±5% קלוריות, ±10% חלבון)\n• פירוט מצרכים, זמני הכנה והשוואת מחירים בסל\n• סיכום התקדמות, חיסכון מצטבר ומגמת משקל לאורך זמן\n• שאלות תזונה יומיומיות (לפני/אחרי אימון, מים, רעב בערב, אכילה בחוץ)\n• התאמת נגישות מלאה בכפתור הנגישות למעלה ♿',
         chips: ['בוא נבנה תפריט אישי', 'הצג את התפריט שלי', 'מה לאכול אחרי אימון?']
       };
     }
@@ -1552,6 +1583,29 @@
             ${page === 'dashboard.html'
               ? '<button type="button" class="orna-btn-primary" data-orna-close="1">צפה בתפריט בדף</button>'
               : '<a class="orna-btn-primary" href="dashboard.html">לצפייה בתפריט המלא</a>'}
+            <a class="orna-btn-secondary" href="cart.html">לסל הקניות</a>
+          </div>
+        </div>`;
+    }
+
+    if (card.type === 'progress') {
+      const p = card.data || {};
+      const actionBtn = p.onProgressPage
+        ? '<button type="button" class="orna-btn-primary" data-orna-close="1">צפייה בגרפים בדף</button>'
+        : '<a class="orna-btn-primary" href="progress.html">לדף מעקב ההתקדמות</a>';
+      const subText = p.hasData && p.summary
+        ? `${p.summary.weeksCount} שבועות · חיסכון ${SS.money(p.summary.totalChainSavings, 2)} · עמידה בתקציב ${p.summary.withinBudgetRate}%`
+        : 'שמרו סל שבועי או שקילה ראשונה כדי לראות גרפים ותובנות';
+      return `
+        <div class="orna-card">
+          <div class="orna-card-head">
+            <div>
+              <div class="orna-card-title">מעקב התקדמות והיסטוריה</div>
+              <div class="orna-card-sub">${esc(subText)}</div>
+            </div>
+          </div>
+          <div class="orna-card-actions">
+            ${actionBtn}
             <a class="orna-btn-secondary" href="cart.html">לסל הקניות</a>
           </div>
         </div>`;
@@ -2269,7 +2323,7 @@
 
     const page = (location.pathname.split('/').pop() || '').toLowerCase();
     if (page === 'onboarding.html') document.body.classList.add('ss-orna-onboarding');
-    if (page === 'dashboard.html' || page === 'cart.html') document.body.classList.add('ss-orna-right');
+    if (page === 'dashboard.html' || page === 'cart.html' || page === 'progress.html') document.body.classList.add('ss-orna-right');
 
     session = loadSession();
     if (!session.messages.length) {
@@ -2663,6 +2717,38 @@
     `;
   }
 
+  function readProgressSummary() {
+    try {
+      if (window.ShelfSenseProgress && typeof window.ShelfSenseProgress.readCache === 'function') {
+        const cached = window.ShelfSenseProgress.readCache();
+        return cached && cached.summary ? cached.summary : null;
+      }
+      const s = JSON.parse(localStorage.getItem('shelfsense_session'));
+      const key = 'shelfsense_progress' + (s && s.email ? ':' + s.email : '');
+      const raw = JSON.parse(localStorage.getItem(key));
+      if (!raw || typeof raw !== 'object') return null;
+      if (raw.summary) return raw.summary;
+      const snaps = Array.isArray(raw.snapshots) ? raw.snapshots : [];
+      const wts = Array.isArray(raw.weights) ? raw.weights : [];
+      const totalChainSavings = snaps.reduce((acc, x) => acc + Math.max(0, (Number(x.alt_store_total) || 0) - (Number(x.cart_total) || 0)), 0);
+      const withinBudgetCount = snaps.filter((x) => Number(x.budget) > 0 && Number(x.cart_total) <= Number(x.budget)).length;
+      const avgWeeklySpent = snaps.length ? snaps.reduce((acc, x) => acc + (Number(x.cart_total) || 0), 0) / snaps.length : 0;
+      const sortedW = wts.slice().sort((a, b) => String(a.logged_on).localeCompare(String(b.logged_on)));
+      const latestWeightKg = sortedW.length ? Number(sortedW[sortedW.length - 1].weight_kg) : null;
+      const startWeightKg = sortedW.length ? Number(sortedW[0].weight_kg) : null;
+      return {
+        weeksCount: snaps.length,
+        totalChainSavings: Math.round(totalChainSavings * 100) / 100,
+        avgWeeklySpent: Math.round(avgWeeklySpent * 100) / 100,
+        withinBudgetRate: snaps.length ? Math.round((withinBudgetCount / snaps.length) * 100) : 0,
+        latestWeightKg,
+        weightDeltaKg: sortedW.length >= 2 ? Math.round((latestWeightKg - startWeightKg) * 10) / 10 : (sortedW.length === 1 ? 0 : null)
+      };
+    } catch (e) {
+      return null;
+    }
+  }
+
   function renderQuickBar() {
     const bar = document.getElementById('orna-quick-bar');
     if (!bar || !session) return;
@@ -2672,7 +2758,8 @@
       { label: 'החלף מנה', cmd: 'החלף מנה בתפריט' },
       { label: 'העדפות ותקציב', cmd: 'פתח העדפות ותקציב' },
       { label: 'בנה מחדש', cmd: 'בוא נבנה תפריט מחדש' },
-      { label: 'סל ורשתות', cmd: 'מה יש לי בסל?' }
+      { label: 'סל ורשתות', cmd: 'מה יש לי בסל?' },
+      { label: 'ההתקדמות שלי', cmd: 'איך ההתקדמות שלי?' }
     ];
     bar.innerHTML =
       (hasUndo ? '<button type="button" class="orna-quick-btn undo" data-orna-quick="בטל שינוי">↩ בטל שינוי</button>' : '') +

@@ -7,6 +7,8 @@ const TIERS = ['saver', 'balanced', 'free'];
 const GOALS = ['cut', 'maintain', 'bulk'];
 const STORES = ['רמי לוי', 'שופרסל'];
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const MAX_BATCH_SNAPSHOTS = 12;
+const MAX_BATCH_WEIGHTS = 20;
 
 const round1 = (n) => Math.round(n * 10) / 10;
 const round2 = (n) => Math.round(n * 100) / 100;
@@ -29,7 +31,7 @@ function formatIsoDate(v) {
     const d = String(v.getDate()).padStart(2, '0');
     return `${y}-${m}-${d}`;
   }
-  const s = String(v == null ? '' : v).trim();
+  const s = String(v == null ? '' : v).trim().slice(0, 10);
   const m = DATE_RE.exec(s);
   return m ? `${m[1]}-${m[2]}-${m[3]}` : '';
 }
@@ -63,10 +65,10 @@ function parseNumberInRange(raw, min, max, { integer = false, exclusiveMin = fal
   if (raw === '' || raw === null || raw === undefined || typeof raw === 'boolean') return null;
   const n = Number(raw);
   if (!Number.isFinite(n)) return null;
+  if (integer && !Number.isInteger(n)) return null;
   if (exclusiveMin ? n <= min : n < min) return null;
   if (n > max) return null;
-  if (integer && !Number.isInteger(Math.round(n))) return null;
-  const out = integer ? Math.round(n) : (roundFn ? roundFn(n) : n);
+  const out = integer ? n : (roundFn ? roundFn(n) : n);
   if (exclusiveMin ? out <= min : out < min) return null;
   if (out > max) return null;
   return out;
@@ -87,8 +89,8 @@ function cleanMenuSnapshot(raw) {
       const id = cleanText(val.id, 64);
       const name = cleanText(val.name, 100);
       if (!id && !name) continue;
-      const kcal = parseNumberInRange(val.kcal, 0, 5000, { integer: true });
-      const protein = parseNumberInRange(val.protein, 0, 400, { integer: true });
+      const kcal = parseNumberInRange(val.kcal, 0, 5000, { roundFn: Math.round });
+      const protein = parseNumberInRange(val.protein, 0, 400, { roundFn: Math.round });
       out[cleanSlot] = {
         id: id || name,
         name: name || id,
@@ -283,66 +285,149 @@ function computeSummary(snapshots, weights) {
   };
 }
 
+async function withTx(db, fn) {
+  if (typeof db.connect !== 'function') return fn(db);
+  const client = await db.connect();
+  try {
+    await client.query('BEGIN');
+    const result = await fn(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+async function upsertSnapshotRow(client, userId, v) {
+  const r = await client.query(
+    `INSERT INTO public.weekly_snapshots
+       (id, user_id, week_start, store, tier, people, budget, cart_total, alt_store_total,
+        item_count, pack_count, calories_target, protein_target, menu_snapshot, note)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+     ON CONFLICT (user_id, week_start) DO UPDATE SET
+       store = excluded.store,
+       tier = excluded.tier,
+       people = excluded.people,
+       budget = excluded.budget,
+       cart_total = excluded.cart_total,
+       alt_store_total = excluded.alt_store_total,
+       item_count = excluded.item_count,
+       pack_count = excluded.pack_count,
+       calories_target = excluded.calories_target,
+       protein_target = excluded.protein_target,
+       menu_snapshot = excluded.menu_snapshot,
+       note = excluded.note
+     RETURNING id, week_start, store, tier, people, budget, cart_total, alt_store_total,
+               item_count, pack_count, calories_target, protein_target, menu_snapshot, note, created_at`,
+    [
+      randomUUID(), userId, v.week_start, v.store, v.tier, v.people, v.budget,
+      v.cart_total, v.alt_store_total, v.item_count, v.pack_count, v.calories_target,
+      v.protein_target, JSON.stringify(v.menu_snapshot), v.note
+    ]
+  );
+  return serializeSnapshot(r.rows[0]);
+}
+
+async function upsertWeightRow(client, userId, v) {
+  const r = await client.query(
+    `INSERT INTO public.weight_logs (id, user_id, logged_on, weight_kg, goal, note)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     ON CONFLICT (user_id, logged_on) DO UPDATE SET
+       weight_kg = excluded.weight_kg,
+       goal = excluded.goal,
+       note = excluded.note
+     RETURNING id, logged_on, weight_kg, goal, note, created_at`,
+    [randomUUID(), userId, v.logged_on, v.weight_kg, v.goal, v.note]
+  );
+  return serializeWeight(r.rows[0]);
+}
+
+async function loadUserProgress(client, userId) {
+  const [snapRes, weightRes] = await Promise.all([
+    client.query(
+      `SELECT id, week_start, store, tier, people, budget, cart_total, alt_store_total,
+              item_count, pack_count, calories_target, protein_target, menu_snapshot, note, created_at
+       FROM public.weekly_snapshots
+       WHERE user_id = $1
+       ORDER BY week_start DESC
+       LIMIT 52`,
+      [userId]
+    ),
+    client.query(
+      `SELECT id, logged_on, weight_kg, goal, note, created_at
+       FROM public.weight_logs
+       WHERE user_id = $1
+       ORDER BY logged_on DESC
+       LIMIT 90`,
+      [userId]
+    )
+  ]);
+
+  const snapshots = (snapRes.rows || []).map(serializeSnapshot);
+  const weights = (weightRes.rows || []).map(serializeWeight);
+  return { snapshots, weights, summary: computeSummary(snapshots, weights) };
+}
+
 function progressRouter(db) {
   const router = express.Router();
 
   router.get('/', async (req, res) => {
-    const [snapRes, weightRes] = await Promise.all([
-      db.query(
-        `SELECT id, week_start, store, tier, people, budget, cart_total, alt_store_total,
-                item_count, pack_count, calories_target, protein_target, menu_snapshot, note, created_at
-         FROM public.weekly_snapshots
-         WHERE user_id = $1
-         ORDER BY week_start DESC
-         LIMIT 52`,
-        [req.userId]
-      ),
-      db.query(
-        `SELECT id, logged_on, weight_kg, goal, note, created_at
-         FROM public.weight_logs
-         WHERE user_id = $1
-         ORDER BY logged_on DESC
-         LIMIT 90`,
-        [req.userId]
-      )
-    ]);
+    const data = await loadUserProgress(db, req.userId);
+    res.json(data);
+  });
 
-    const snapshots = (snapRes.rows || []).map(serializeSnapshot);
-    const weights = (weightRes.rows || []).map(serializeWeight);
-    res.json({ snapshots, weights, summary: computeSummary(snapshots, weights) });
+  router.post('/batch', async (req, res) => {
+    const body = req.body;
+    if (!isPlainObject(body)) return res.status(400).json({ message: 'INVALID_BODY' });
+    const rawSnaps = body.snapshots === undefined ? [] : body.snapshots;
+    const rawWeights = body.weights === undefined ? [] : body.weights;
+    if (!Array.isArray(rawSnaps) || !Array.isArray(rawWeights)) {
+      return res.status(400).json({ message: 'INVALID_BODY' });
+    }
+    if (!rawSnaps.length && !rawWeights.length) {
+      return res.status(400).json({ message: 'INVALID_BODY', field: 'EMPTY_BATCH' });
+    }
+    if (rawSnaps.length > MAX_BATCH_SNAPSHOTS || rawWeights.length > MAX_BATCH_WEIGHTS) {
+      return res.status(400).json({ message: 'INVALID_BODY', field: 'BATCH_TOO_LARGE' });
+    }
+
+    const validSnaps = [];
+    for (let i = 0; i < rawSnaps.length; i++) {
+      const check = validateSnapshot(rawSnaps[i]);
+      if (!check.ok) return res.status(400).json({ message: 'INVALID_BODY', field: `snapshots[${i}].${check.error}` });
+      validSnaps.push(check.value);
+    }
+    const validWeights = [];
+    for (let i = 0; i < rawWeights.length; i++) {
+      const check = validateWeight(rawWeights[i]);
+      if (!check.ok) return res.status(400).json({ message: 'INVALID_BODY', field: `weights[${i}].${check.error}` });
+      validWeights.push(check.value);
+    }
+
+    const data = await withTx(db, async (client) => {
+      for (const s of validSnaps) await upsertSnapshotRow(client, req.userId, s);
+      for (const w of validWeights) await upsertWeightRow(client, req.userId, w);
+      return loadUserProgress(client, req.userId);
+    });
+    res.status(201).json(data);
+  });
+
+  router.delete('/', async (req, res) => {
+    await withTx(db, async (client) => {
+      await client.query('DELETE FROM public.weekly_snapshots WHERE user_id = $1', [req.userId]);
+      await client.query('DELETE FROM public.weight_logs WHERE user_id = $1', [req.userId]);
+    });
+    res.sendStatus(204);
   });
 
   router.post('/snapshots', async (req, res) => {
     const check = validateSnapshot(req.body);
     if (!check.ok) return res.status(400).json({ message: 'INVALID_BODY', field: check.error });
-    const v = check.value;
-    const r = await db.query(
-      `INSERT INTO public.weekly_snapshots
-         (id, user_id, week_start, store, tier, people, budget, cart_total, alt_store_total,
-          item_count, pack_count, calories_target, protein_target, menu_snapshot, note)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
-       ON CONFLICT (user_id, week_start) DO UPDATE SET
-         store = excluded.store,
-         tier = excluded.tier,
-         people = excluded.people,
-         budget = excluded.budget,
-         cart_total = excluded.cart_total,
-         alt_store_total = excluded.alt_store_total,
-         item_count = excluded.item_count,
-         pack_count = excluded.pack_count,
-         calories_target = excluded.calories_target,
-         protein_target = excluded.protein_target,
-         menu_snapshot = excluded.menu_snapshot,
-         note = excluded.note
-       RETURNING id, week_start, store, tier, people, budget, cart_total, alt_store_total,
-                 item_count, pack_count, calories_target, protein_target, menu_snapshot, note, created_at`,
-      [
-        randomUUID(), req.userId, v.week_start, v.store, v.tier, v.people, v.budget,
-        v.cart_total, v.alt_store_total, v.item_count, v.pack_count, v.calories_target,
-        v.protein_target, JSON.stringify(v.menu_snapshot), v.note
-      ]
-    );
-    res.status(201).json({ snapshot: serializeSnapshot(r.rows[0]) });
+    const snapshot = await upsertSnapshotRow(db, req.userId, check.value);
+    res.status(201).json({ snapshot });
   });
 
   router.delete('/snapshots/:id', async (req, res) => {
@@ -359,18 +444,8 @@ function progressRouter(db) {
   router.post('/weights', async (req, res) => {
     const check = validateWeight(req.body);
     if (!check.ok) return res.status(400).json({ message: 'INVALID_BODY', field: check.error });
-    const v = check.value;
-    const r = await db.query(
-      `INSERT INTO public.weight_logs (id, user_id, logged_on, weight_kg, goal, note)
-       VALUES ($1, $2, $3, $4, $5, $6)
-       ON CONFLICT (user_id, logged_on) DO UPDATE SET
-         weight_kg = excluded.weight_kg,
-         goal = excluded.goal,
-         note = excluded.note
-       RETURNING id, logged_on, weight_kg, goal, note, created_at`,
-      [randomUUID(), req.userId, v.logged_on, v.weight_kg, v.goal, v.note]
-    );
-    res.status(201).json({ weight: serializeWeight(r.rows[0]) });
+    const weight = await upsertWeightRow(db, req.userId, check.value);
+    res.status(201).json({ weight });
   });
 
   router.delete('/weights/:id', async (req, res) => {
@@ -390,6 +465,7 @@ function progressRouter(db) {
 module.exports = {
   progressRouter,
   computeSummary,
+  formatIsoDate,
   normalizeDate,
   normalizeWeekStart,
   validateSnapshot,
