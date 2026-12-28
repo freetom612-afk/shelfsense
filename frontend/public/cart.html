@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 
 <html dir="rtl" lang="he"><head><script src="assets/config.js"></script><script src="assets/neon.js"></script><script src="assets/auth.js"></script><script src="assets/a11y.js"></script><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..900;1,300..900&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script src="assets/catalog.js"></script><script src="assets/data.js"></script><script src="assets/product-art.js"></script><script src="assets/state.js"></script><script src="assets/theme.js"></script><script src="assets/orna.js"></script><style>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script src="assets/catalog.js"></script><script src="assets/data.js"></script><script src="assets/product-art.js"></script><script src="assets/state.js"></script><script src="assets/theme.js"></script><script src="assets/progress.js"></script><script src="assets/orna.js"></script><style>
 /* Text size (CSS zoom) does not change media queries, so these follow the real width of the box. */
 body>header>div{container-type:inline-size}
 @container (max-width:1400px){
   body>header>div div:has(>div>[data-ss="header-budget"]){display:none}
   body>header>div a[href="index.html"] span+span{display:none}
 }
-@container (max-width:1000px){
+@container (max-width:1120px){
   body>header>div div:has(>[data-ss="header-budget"]),body>header>div div:has(>div>[data-ss="header-budget"]),body>header>div div.cursor-pointer:has(>.material-symbols-outlined){display:none}
-  body>header>div nav{gap:0}
-  body>header>div nav a{padding-inline:6px}
+  body>header>div nav{gap:2px}
+  body>header>div nav a{padding-inline:6px;font-size:13px}
 }
 main .lg\:col-span-8{container-type:inline-size}
 @container (max-width:700px){
@@ -36,7 +36,7 @@ html:is(.ss-s1,.ss-s2,.ss-s3) body.ss-has-tabbar.ss-has-dock #ss-a11y-root{botto
 html:is(.ss-s1,.ss-s2,.ss-s3) body.ss-has-tabbar.ss-has-dock #ss-a11y-panel{max-height:calc(100vh / var(--ss-z,1) - 146px)}
 html:is(.ss-s1,.ss-s2,.ss-s3) body.ss-orna-right.ss-has-tabbar.ss-has-dock #orna-fab-wrap{bottom:70px;--orna-docked:1}
 }
-</style><title>ShelfSense — סל קניות חכם</title></head><body class="bg-background font-body-md text-on-surface antialiased selection:bg-primary-fixed selection:text-on-primary-fixed"><header class="fixed top-0 w-full z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 md:h-20 w-full px-4 md:px-margin flex items-center justify-between gap-space-lg"><div class="flex items-center gap-space-md md:gap-space-sm lg:gap-space-xl min-w-0"><div class="flex items-center gap-space-md"><a href="index.html" class="flex shrink-0 items-center gap-space-sm md:gap-space-md cursor-pointer hover:opacity-90"><img alt="ShelfSense Logo" class="h-8 w-auto object-contain" src="assets/screen1.png"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary tracking-tight leading-none">ShelfSense</span><span class="hidden sm:inline md:hidden xl:inline whitespace-nowrap font-label-sm text-label-sm text-on-surface-variant font-medium mt-space-xs">תזונה מדויקת • סל חכם</span></div></a></div><nav class="hidden md:flex items-center gap-space-xs overflow-x-auto whitespace-nowrap min-w-0" data-active-classes="bg-primary-container text-on-primary font-headline-sm rounded-lg shadow-sm"><a class="px-space-xs lg:px-space-sm xl:px-space-md py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="dashboard" href="dashboard.html">תכנון שבועי</a><a aria-current="page" class="px-space-xs lg:px-space-sm xl:px-space-md py-space-sm transition-all inline-flex items-center gap-space-xs bg-primary-container text-on-primary font-headline-sm rounded-lg shadow-sm" data-path="cart" href="cart.html"><span>סל ומזווה</span><span class="px-space-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm" data-ss="cart-lines">14</span></a><a class="px-space-xs lg:px-space-sm xl:px-space-md py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="recipes" href="recipe.html">ספר מתכונים</a><a class="px-space-xs lg:px-space-sm xl:px-space-md py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="onboarding" href="onboarding.html">שאלון התאמה</a></nav></div><div class="hidden md:flex items-center gap-space-md"><div class="hidden 2xl:flex items-center gap-space-sm whitespace-nowrap"><div class="flex items-center gap-space-xs bg-surface-container-low px-space-md py-space-xs rounded-full"><span class="w-2 h-2 rounded-full bg-tertiary"></span><span class="font-label-sm text-label-sm text-on-surface font-medium" data-ss="header-targets">חיטוב: 2,150 קל׳ | 165ג חלבון</span></div><div class="flex items-center gap-space-xs bg-surface-container-low px-space-md py-space-xs rounded-full"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="font-label-sm text-label-sm text-on-surface font-medium" data-ss="header-budget">תקציב שבועי: ₪385 / ₪380</span></div></div><div class="hidden lg:flex items-center gap-space-xs whitespace-nowrap bg-surface-container-lowest px-space-md py-space-xs rounded-lg shadow-[0_1px_4px_rgba(0,0,0,0.03)] cursor-pointer hover:bg-surface-container-low transition-colors"><span class="font-label-sm text-label-sm text-on-surface-variant">רשת פעילה:</span><span class="font-label-md text-label-md text-primary font-bold">רמי לוי</span><span class="material-symbols-outlined text-outline text-[16px]">expand_more</span></div></div></div></header><main class="w-full pt-16 md:pt-20 bg-background min-h-screen"><div class="flex flex-col w-full">
+</style><title>ShelfSense — סל קניות חכם</title></head><body class="bg-background font-body-md text-on-surface antialiased selection:bg-primary-fixed selection:text-on-primary-fixed"><header class="fixed top-0 w-full z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 md:h-20 w-full px-4 md:px-margin flex items-center justify-between gap-space-lg"><div class="flex items-center gap-space-md md:gap-space-sm lg:gap-space-xl min-w-0"><div class="flex items-center gap-space-md"><a href="index.html" class="flex shrink-0 items-center gap-space-sm md:gap-space-md cursor-pointer hover:opacity-90"><img alt="ShelfSense Logo" class="h-8 w-auto object-contain" src="assets/screen1.png"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary tracking-tight leading-none">ShelfSense</span><span class="hidden sm:inline md:hidden xl:inline whitespace-nowrap font-label-sm text-label-sm text-on-surface-variant font-medium mt-space-xs">תזונה מדויקת • סל חכם</span></div></a></div><nav class="hidden md:flex items-center gap-space-xs overflow-x-auto whitespace-nowrap min-w-0" data-active-classes="bg-primary-container text-on-primary font-headline-sm rounded-lg shadow-sm"><a class="px-space-xs lg:px-space-sm xl:px-space-md py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="dashboard" href="dashboard.html">תכנון שבועי</a><a aria-current="page" class="px-space-xs lg:px-space-sm xl:px-space-md py-space-sm transition-all inline-flex items-center gap-space-xs bg-primary-container text-on-primary font-headline-sm rounded-lg shadow-sm" data-path="cart" href="cart.html"><span>סל ומזווה</span><span class="px-space-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm" data-ss="cart-lines">14</span></a><a class="px-space-xs lg:px-space-sm xl:px-space-md py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="recipes" href="recipe.html">ספר מתכונים</a><a class="px-space-xs lg:px-space-sm xl:px-space-md py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="progress" href="progress.html">מעקב והתקדמות</a><a class="px-space-xs lg:px-space-sm xl:px-space-md py-space-sm rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="onboarding" href="onboarding.html">שאלון התאמה</a></nav></div><div class="hidden md:flex items-center gap-space-md"><div class="hidden 2xl:flex items-center gap-space-sm whitespace-nowrap"><div class="flex items-center gap-space-xs bg-surface-container-low px-space-md py-space-xs rounded-full"><span class="w-2 h-2 rounded-full bg-tertiary"></span><span class="font-label-sm text-label-sm text-on-surface font-medium" data-ss="header-targets">חיטוב: 2,150 קל׳ | 165ג חלבון</span></div><div class="flex items-center gap-space-xs bg-surface-container-low px-space-md py-space-xs rounded-full"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="font-label-sm text-label-sm text-on-surface font-medium" data-ss="header-budget">תקציב שבועי: ₪385 / ₪380</span></div></div><div class="hidden lg:flex items-center gap-space-xs whitespace-nowrap bg-surface-container-lowest px-space-md py-space-xs rounded-lg shadow-[0_1px_4px_rgba(0,0,0,0.03)] cursor-pointer hover:bg-surface-container-low transition-colors"><span class="font-label-sm text-label-sm text-on-surface-variant">רשת פעילה:</span><span class="font-label-md text-label-md text-primary font-bold">רמי לוי</span><span class="material-symbols-outlined text-outline text-[16px]">expand_more</span></div></div></div></header><main class="w-full pt-16 md:pt-20 bg-background min-h-screen"><div class="flex flex-col w-full">
 <!-- TOP CONTEXT SCRIM & AMBIENT GLOW -->
 <div class="relative w-full overflow-hidden bg-surface-container-low pb-space-xl">
 <div class="absolute -top-24 right-1/4 w-96 h-96 rounded-full bg-primary-fixed/25 blur-3xl pointer-events-none"></div>
@@ -406,6 +406,7 @@ html:is(.ss-s1,.ss-s2,.ss-s3) body.ss-orna-right.ss-has-tabbar.ss-has-dock #orna
           <p class="font-label-sm text-label-sm text-tertiary min-h-[1.25rem] mb-3" id="export-copy-status" role="status" aria-live="polite"></p>
           <div class="flex flex-wrap gap-3 justify-center">
             <button type="button" id="export-copy" class="px-5 py-2.5 bg-primary hover:bg-surface-tint text-on-primary rounded-lg font-label-lg text-label-lg">העתקת רשימת הקניות</button>
+            <button type="button" id="export-save-progress" class="px-5 py-2.5 border border-primary text-primary hover:bg-primary-fixed/40 rounded-lg font-label-lg text-label-lg">שמירת הקנייה להיסטוריה</button>
             <button type="button" class="close-modal px-5 py-2.5 bg-surface-container-high hover:bg-surface-container-highest text-on-surface rounded-lg font-label-lg text-label-lg">סגור</button>
             <a href="dashboard.html" class="px-5 py-2.5 bg-surface-container-high hover:bg-surface-container-highest text-on-surface rounded-lg font-label-lg text-label-lg">חזרה לתכנון השבועי</a>
           </div>
@@ -421,6 +422,28 @@ html:is(.ss-s1,.ss-s2,.ss-s3) body.ss-orna-right.ss-has-tabbar.ss-has-dock #orna
         try { await navigator.clipboard.writeText(cartListText()); status.textContent = 'הרשימה הועתקה ללוח. לא נשלח דבר לחנות.'; }
         catch (e) { status.textContent = 'לא ניתן להעתיק אוטומטית. אפשר לסמן ולהעתיק את הרשימה ידנית מהסל.'; }
       });
+      const saveProgBtn = overlay.querySelector('#export-save-progress');
+      if (saveProgBtn) {
+        saveProgBtn.addEventListener('click', async () => {
+          const status = overlay.querySelector('#export-copy-status');
+          if (!window.ShelfSenseProgress || !window.ShelfSenseProgress.saveCurrentWeek) {
+            status.textContent = 'מודול ההיסטוריה לא נטען. רעננו את הדף ונסו שוב.';
+            return;
+          }
+          saveProgBtn.disabled = true;
+          const prevLabel = saveProgBtn.textContent;
+          saveProgBtn.textContent = 'שומר להיסטוריה...';
+          try {
+            await window.ShelfSenseProgress.saveCurrentWeek();
+            saveProgBtn.textContent = 'נשמר בהיסטוריה ✓';
+            status.innerHTML = 'השבוע נשמר במסד הנתונים! <a href="progress.html" class="text-primary underline font-semibold">לצפייה במעקב ההתקדמות</a>';
+          } catch (err) {
+            saveProgBtn.disabled = false;
+            saveProgBtn.textContent = prevLabel;
+            status.textContent = 'שגיאה בשמירת הקנייה להיסטוריה. בדקו חיבור לשרת ונסו שוב.';
+          }
+        });
+      }
       overlay.querySelector('#export-copy').focus();
     }
 
@@ -464,6 +487,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-path="dashboard"]').forEach(el => el.href = 'dashboard.html');
     document.querySelectorAll('[data-path="cart"]').forEach(el => el.href = 'cart.html');
     document.querySelectorAll('[data-path="recipes"]').forEach(el => el.href = 'recipe.html');
+    document.querySelectorAll('[data-path="progress"]').forEach(el => el.href = 'progress.html');
     document.querySelectorAll('[data-path="onboarding"]').forEach(el => el.href = 'onboarding.html');
     document.getElementById('exportCartBtn').addEventListener('click', exportCart);
     renderCart();
