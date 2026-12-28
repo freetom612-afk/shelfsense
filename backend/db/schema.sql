@@ -138,3 +138,41 @@ CREATE INDEX IF NOT EXISTS household_links_user_b ON public.household_links (use
 REVOKE ALL ON public.household_invites, public.household_links FROM PUBLIC, anonymous, authenticated;
 ALTER TABLE public.household_invites ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.household_links ENABLE ROW LEVEL SECURITY;
+
+-- Progress tracking: weekly shopping/menu snapshots & body-weight check-ins (backend-only access).
+CREATE TABLE IF NOT EXISTS public.weekly_snapshots (
+  id text PRIMARY KEY,
+  user_id text NOT NULL,
+  week_start date NOT NULL,
+  store text NOT NULL DEFAULT 'רמי לוי',
+  tier text NOT NULL CHECK (tier IN ('saver', 'balanced', 'free')),
+  people integer NOT NULL DEFAULT 1 CHECK (people BETWEEN 1 AND 8),
+  budget numeric(8,2) NOT NULL CHECK (budget > 0 AND budget <= 20000),
+  cart_total numeric(8,2) NOT NULL CHECK (cart_total >= 0 AND cart_total <= 20000),
+  alt_store_total numeric(8,2) NOT NULL DEFAULT 0 CHECK (alt_store_total >= 0 AND alt_store_total <= 20000),
+  item_count integer NOT NULL DEFAULT 0 CHECK (item_count BETWEEN 0 AND 500),
+  pack_count integer NOT NULL DEFAULT 0 CHECK (pack_count BETWEEN 0 AND 1000),
+  calories_target integer NOT NULL CHECK (calories_target BETWEEN 800 AND 8000),
+  protein_target integer NOT NULL CHECK (protein_target BETWEEN 20 AND 500),
+  menu_snapshot jsonb NOT NULL DEFAULT '{}'::jsonb,
+  note text NOT NULL DEFAULT '',
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (user_id, week_start)
+);
+CREATE INDEX IF NOT EXISTS weekly_snapshots_user_week ON public.weekly_snapshots (user_id, week_start DESC);
+
+CREATE TABLE IF NOT EXISTS public.weight_logs (
+  id text PRIMARY KEY,
+  user_id text NOT NULL,
+  logged_on date NOT NULL,
+  weight_kg numeric(5,1) NOT NULL CHECK (weight_kg BETWEEN 30 AND 250),
+  goal text NOT NULL DEFAULT 'cut' CHECK (goal IN ('cut', 'maintain', 'bulk')),
+  note text NOT NULL DEFAULT '',
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (user_id, logged_on)
+);
+CREATE INDEX IF NOT EXISTS weight_logs_user_date ON public.weight_logs (user_id, logged_on DESC);
+
+REVOKE ALL ON public.weekly_snapshots, public.weight_logs FROM PUBLIC, anonymous, authenticated;
+ALTER TABLE public.weekly_snapshots ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.weight_logs ENABLE ROW LEVEL SECURITY;

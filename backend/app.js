@@ -1,6 +1,7 @@
 // ShelfSense API. All user data is scoped to the user id taken from a verified Neon Auth token.
 const express = require('express');
 const { householdRouter } = require('./household');
+const { progressRouter } = require('./progress');
 
 const TABLES = {
   profile: {
@@ -94,6 +95,7 @@ function createApp({ db, verifyToken, allowedOrigins }) {
 
   app.use('/api/me', me);
   app.use('/api/household', requireUser, householdRouter(db));
+  app.use('/api/progress', requireUser, progressRouter(db));
   app.use((req, res) => res.status(404).json({ message: 'NOT_FOUND' }));
   app.use((err, req, res, next) => {
     // 22xxx / 23xxx: the database rejected the values (type or CHECK constraint)
