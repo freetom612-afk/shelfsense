@@ -338,7 +338,7 @@
       const val = (niceMax / gridSteps) * i;
       const y = yPos(val);
       grid += `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="#E2E8F0" stroke-width="1"/>`;
-      grid += `<text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#475569" font-family="Rubik, sans-serif">₪${Math.round(val)}</text>`;
+      grid += `<text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" direction="ltr" font-size="11" fill="#475569" font-family="Rubik, sans-serif">&#x2066;₪${Math.round(val)}&#x2069;</text>`;
     }
 
     const slotW = chartW / ordered.length;
@@ -385,7 +385,7 @@
     const totalSpent = ordered.reduce((acc, s) => acc + (Number(s.cart_total) || 0), 0);
     const aria = `גרף הוצאות שבועיות ל-${ordered.length} שבועות. סך הכל הוצאה ${money(totalSpent, 2)}.`;
 
-    return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" dir="ltr" role="img" aria-label="${esc(aria)}">
+    return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" direction="ltr" style="direction:ltr" role="img" aria-label="${esc(aria)}">
       <title>${esc(aria)}</title>
       ${grid}
       ${bars}
@@ -449,7 +449,7 @@
     const last = Number(ordered[ordered.length - 1].weight_kg).toFixed(1);
     const aria = `גרף מגמת משקל עם ${ordered.length} שקילות, מ-${first} קילוגרם עד ${last} קילוגרם.`;
 
-    return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" dir="ltr" role="img" aria-label="${esc(aria)}">
+    return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" direction="ltr" style="direction:ltr" role="img" aria-label="${esc(aria)}">
       <title>${esc(aria)}</title>
       <defs>
         <linearGradient id="ss-weight-fill" x1="0" y1="0" x2="0" y2="1">

@@ -120,7 +120,7 @@
             <span class="font-label-md text-label-md text-on-surface-variant">חיסכון מצטבר מהשוואת רשתות</span>
             <span class="w-9 h-9 rounded-lg bg-tertiary-fixed text-tertiary flex items-center justify-center shrink-0"><span class="material-symbols-outlined fill-icon text-[20px]" aria-hidden="true">savings</span></span>
           </div>
-          <div id="kpi-savings" class="font-numeric-stat text-numeric-stat md:font-display-lg md:text-display-lg text-tertiary leading-tight">₪0</div>
+          <div id="kpi-savings" dir="ltr" class="font-numeric-stat text-numeric-stat md:font-display-lg md:text-display-lg text-tertiary leading-tight text-right">₪0</div>
           <span id="kpi-savings-sub" class="font-body-sm text-body-sm text-on-surface-variant">מול הרשת המתחרה בכל שבוע שמור</span>
         </article>
 
@@ -375,7 +375,7 @@
     if (sum.latestWeightKg != null) {
       const delta = sum.weightDeltaKg || 0;
       const sign = delta > 0 ? '+' : '';
-      $('kpi-weight-delta').textContent = `${sign}${delta.toFixed(1)} ק״ג`;
+      $('kpi-weight-delta').innerHTML = `<span dir="ltr" class="inline-block">${sign}${delta.toFixed(1)}</span> ק״ג`;
       $('kpi-weight-sub').textContent = `משקל אחרון: ${sum.latestWeightKg.toFixed(1)} ק״ג (התחלה: ${sum.startWeightKg.toFixed(1)})`;
     } else {
       $('kpi-weight-delta').textContent = '—';
@@ -500,7 +500,7 @@
         const d = Math.round((Number(w.weight_kg) - Number(prev.weight_kg)) * 10) / 10;
         const sign = d > 0 ? '+' : '';
         const good = (w.goal === 'cut' && d <= 0) || (w.goal === 'bulk' && d >= 0) || (w.goal === 'maintain' && Math.abs(d) <= 0.4);
-        deltaHtml = `<span class="font-label-sm text-label-sm ${good ? 'text-tertiary' : 'text-secondary'}">${sign}${d.toFixed(1)} ק״ג מהקודמת</span>`;
+        deltaHtml = `<span class="font-label-sm text-label-sm ${good ? 'text-tertiary' : 'text-secondary'}"><span dir="ltr" class="inline-block">${sign}${d.toFixed(1)}</span> ק״ג מהקודמת</span>`;
       }
       return `<article class="rounded-xl bg-surface-container-lowest p-space-sm px-space-md shadow-sm flex items-center justify-between gap-space-sm" style="font-variant-numeric: tabular-nums;">
         <div class="min-w-0">
