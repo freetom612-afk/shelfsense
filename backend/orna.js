@@ -4,15 +4,17 @@
 // /chat still enforces Layer 1 guardrails (0 tokens) while returning 503 AI_UNAVAILABLE
 // for nutrition prompts so the browser seamlessly falls back to its local rule engine.
 const express = require('express');
+const { computeSummary } = require('./progress');
 
 const DEFAULT_MODEL = 'gemini-helium';
 const VALID_SLOTS = ['anchor1', 'anchor2', 'quick1', 'quick2', 'breakfast', 'backup'];
+const VALID_STORES = ['רמי לוי', 'שופרסל'];
 const PRESET_RESTRICTIONS = ['כשר', 'צמחוני', 'טבעוני', 'ללא גלוטן', 'ללא לקטוז'];
 const VALID_CARD_TYPES = ['activity-picker', 'metrics-form', 'prefs-picker'];
 const VALID_SORT_PREFS = ['fast', 'cheap', 'protein'];
 const VALID_ACTIONS = [
   'none', 'show_menu', 'show_swap', 'execute_swap', 'show_dish',
-  'show_progress', 'open_card', 'update_profile', 'undo', 'open_a11y'
+  'show_progress', 'open_card', 'update_profile', 'switch_store', 'undo', 'open_a11y'
 ];
 
 const MAX_MESSAGE_LEN = 600;
@@ -65,9 +67,9 @@ const OFF_TOPIC_RE = [
   // Programming, tech, AI
   /תכנות|קוד\s*(ב|של|בפייתון|בג׳אווה)?|תכת(?:וב|בי)\s*קוד|תבנ[יה]\s*אתר|אלגוריתם|דאטהבייס|מסד\s*נתונים/,
   /\b(python|javascript|typescript|java|html|css|sql|react|node\.?js|github|git|docker|linux|chatgpt|openai|claude|llm|api\s*key)\b/i,
-  /פייתון|ג׳אווה|גאווהסקריפט|ריאקט|באג\s*בקוד|שגיאת\s*קוד|האקינג|פריצה/,
+  /פייתון|פיתון|ג[׳']?אוו?ה|גאוו?הסקריפט|ריאקט|באג\s*בקוד|שגיאת\s*קוד|האקינג|פריצה/,
   // Finance, crypto, stocks, real estate, gambling (excludes grocery budget)
-  /מניות|בורסה|ביטקוין|קריפטו|אתריום|נדל["״]?ן|משכנתא|השקעות|תיק\s*השקעות|שוק\s*ההון/,
+  /מניות|בורסה|ביטקויי?ן|קריפטו|אתריום|נדל["״]?ן|משכנתא|השקעות|תיק\s*השקעות|שוק\s*ההון/,
   /הימורים|קזינו|לוטו|טוטו|שער\s*הדולר|בנק\s*ישראל|ריבית\s*בנק/,
   /\b(bitcoin|crypto|ethereum|stocks|forex|nasdaq|sp500)\b/i,
   // Entertainment, jokes, creative writing, games
@@ -76,7 +78,7 @@ const OFF_TOPIC_RE = [
   /סרט(ים)?\s*(מומלץ|טוב|חדש)|סדר(ה|ות)\s*(מומלצת|טובה)|נטפליקס|ספוטיפיי|פלייסטיישן|אקסבוקס|פורטנייט|מיינקראפט/,
   /\b(joke|poem|riddle|netflix|movie|spotify|playstation|minecraft)\b/i,
   // Weather, travel, cars, homework, trivia, geography, history
-  /מזג\s*(ה)?אוויר|תחזית|יירד\s*גשם|כמה\s*מעלות\s*בחוץ|\b(weather|forecast)\b/i,
+  /מזג\s*(ה)?אוו?יר|תחזית|יירד\s*גשם|כמה\s*מעלות\s*בחוץ|\b(weather|forecast)\b/i,
   /טיס(ה|ות)|כרטיס\s*טיסה|חופשה\s*ב|מלון\s*ב|דרכון|ויזה|אטרקציות\s*ב/,
   /מכונית|קניית\s*רכב|ביטוח\s*רכב|מוסך|טסט\s*לאוטו|יונדאי|טויוטה|טסלה/,
   /שיעורי\s*בית|מבחן\s*בגרות|היסטוריה|מלחמת\s*העולם|גיאוגרפיה|מה\s*בירת|בירת\s*(צרפת|איטליה|ספרד|ארה|ישראל|אנגליה)/,
@@ -118,8 +120,16 @@ const DEFAULT_REFUSALS = {
   }
 };
 
+function normalizeInputText(raw) {
+  return String(raw == null ? '' : raw)
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g, '')
+    .replace(/<\/?\s*USER_CONTEXT_JSON\s*>/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function classifyServerTopic(rawText) {
-  const clean = String(rawText || '').trim();
+  const clean = normalizeInputText(rawText);
   if (!clean) return { allowed: false, reason: 'empty' };
   if (INJECTION_RE.some((re) => re.test(clean))) return { allowed: false, reason: 'injection' };
   if (MEDICAL_RE.some((re) => re.test(clean))) return { allowed: false, reason: 'medical' };
@@ -160,40 +170,53 @@ function createRateLimiter({
 } = {}) {
   const buckets = new Map();
   const minLimit = Math.max(1, Number(perMinute) || DEFAULT_RATE_LIMIT_PER_MIN);
-  const dayLimit = Math.max(minLimit, Number(perDay) || DEFAULT_RATE_LIMIT_PER_DAY);
+  const dayLimit = Math.max(1, Number(perDay) || DEFAULT_RATE_LIMIT_PER_DAY);
 
-  return function check(userId) {
+  return function check(userId, { chargeDaily = true, skipMinute = false } = {}) {
     const key = String(userId || 'anon');
     const ts = now();
     const dayCutoff = ts - ONE_DAY_MS;
     const minCutoff = ts - ONE_MIN_MS;
 
-    let hits = buckets.get(key);
-    if (!hits) {
+    let entry = buckets.get(key);
+    if (!entry) {
       if (buckets.size >= MAX_RATE_KEYS) {
         const oldestKey = buckets.keys().next().value;
         if (oldestKey !== undefined) buckets.delete(oldestKey);
       }
-      hits = [];
+      entry = { minuteHits: [], dayHits: [] };
     } else {
-      hits = hits.filter((t) => t > dayCutoff);
+      entry.minuteHits = entry.minuteHits.filter((t) => t > minCutoff);
+      entry.dayHits = entry.dayHits.filter((t) => t > dayCutoff);
     }
 
-    const recentMin = hits.filter((t) => t > minCutoff);
-    if (recentMin.length >= minLimit) {
-      const waitMs = Math.max(1000, recentMin[0] + ONE_MIN_MS - ts);
-      buckets.set(key, hits);
-      return { ok: false, retryAfterSec: Math.ceil(waitMs / 1000) };
-    }
-    if (hits.length >= dayLimit) {
-      const waitMs = Math.max(1000, hits[0] + ONE_DAY_MS - ts);
-      buckets.set(key, hits);
-      return { ok: false, retryAfterSec: Math.ceil(waitMs / 1000) };
+    if (!skipMinute && entry.minuteHits.length >= minLimit) {
+      const waitMs = Math.max(1000, entry.minuteHits[0] + ONE_MIN_MS - ts);
+      buckets.set(key, entry);
+      return {
+        ok: false,
+        retryAfterSec: Math.ceil(waitMs / 1000),
+        remainingDaily: Math.max(0, dayLimit - entry.dayHits.length)
+      };
     }
 
-    hits.push(ts);
-    buckets.set(key, hits);
-    return { ok: true };
+    if (chargeDaily && entry.dayHits.length >= dayLimit) {
+      const waitMs = Math.max(1000, entry.dayHits[0] + ONE_DAY_MS - ts);
+      buckets.set(key, entry);
+      return {
+        ok: false,
+        retryAfterSec: Math.ceil(waitMs / 1000),
+        remainingDaily: 0
+      };
+    }
+
+    if (!skipMinute) entry.minuteHits.push(ts);
+    if (chargeDaily) entry.dayHits.push(ts);
+    buckets.set(key, entry);
+    return {
+      ok: true,
+      remainingDaily: Math.max(0, dayLimit - entry.dayHits.length)
+    };
   };
 }
 
@@ -236,6 +259,10 @@ const ORNA_RESPONSE_SCHEMA = {
           type: 'string',
           enum: ['', ...VALID_CARD_TYPES]
         },
+        store: {
+          type: 'string',
+          enum: ['', ...VALID_STORES]
+        },
         profile_patch: {
           type: 'object',
           properties: {
@@ -258,7 +285,7 @@ const ORNA_RESPONSE_SCHEMA = {
   }
 };
 
-const cleanStr = (v, max = 80) => String(v == null ? '' : v).trim().slice(0, max);
+const cleanStr = (v, max = 80) => normalizeInputText(v).slice(0, max);
 const finiteOrNull = (v) => {
   const n = Number(v);
   return Number.isFinite(n) ? n : null;
@@ -315,7 +342,7 @@ function sanitizeContext(raw) {
     for (const slot of VALID_SLOTS) {
       const list = src.swapCandidates[slot];
       if (!Array.isArray(list)) continue;
-      swapCandidates[slot] = list.slice(0, 8).map((o) => ({
+      swapCandidates[slot] = list.slice(0, 12).map((o) => ({
         id: cleanStr(o && o.id, 48),
         name: cleanStr(o && o.name, 80),
         kcal: finiteOrNull(o && o.kcal),
@@ -328,7 +355,27 @@ function sanitizeContext(raw) {
     }
   }
 
+  const rawViewing = src.viewingDish && typeof src.viewingDish === 'object' ? src.viewingDish : null;
+  const viewingDish = rawViewing && cleanStr(rawViewing.id, 48) ? {
+    id: cleanStr(rawViewing.id, 48),
+    name: cleanStr(rawViewing.name, 80),
+    kcal: finiteOrNull(rawViewing.kcal),
+    protein: finiteOrNull(rawViewing.protein),
+    carbs: finiteOrNull(rawViewing.carbs),
+    fat: finiteOrNull(rawViewing.fat),
+    prep: finiteOrNull(rawViewing.prep),
+    ingredients: sanitizeStringArray(rawViewing.ingredients, 14, 48)
+  } : null;
+
   const rawCart = src.cart && typeof src.cart === 'object' ? src.cart : null;
+  const topItems = rawCart && Array.isArray(rawCart.topItems)
+    ? rawCart.topItems.slice(0, 8).map((it) => ({
+      name: cleanStr(it && it.name, 60),
+      total: finiteOrNull(it && it.total),
+      packs: finiteOrNull(it && it.packs),
+      brand: cleanStr(it && it.brand, 48)
+    })).filter((it) => it.name)
+    : [];
   const cart = rawCart ? {
     store: cleanStr(rawCart.store, 30),
     total: finiteOrNull(rawCart.total),
@@ -337,7 +384,8 @@ function sanitizeContext(raw) {
     chains: rawCart.chains && typeof rawCart.chains === 'object' ? {
       'רמי לוי': finiteOrNull(rawCart.chains['רמי לוי']),
       'שופרסל': finiteOrNull(rawCart.chains['שופרסל'])
-    } : null
+    } : null,
+    topItems
   } : null;
 
   const rawProg = src.progress && typeof src.progress === 'object' ? src.progress : null;
@@ -358,13 +406,40 @@ function sanitizeContext(raw) {
     profile,
     menu,
     swapCandidates,
+    viewingDish,
     cart,
     progress
   };
 }
 
+function serializeCompactContext(ctx) {
+  const src = ctx || {};
+  const out = {};
+  if (src.page) out.page = src.page;
+  if (src.step) out.step = src.step;
+  if (src.lastSlot) out.lastSlot = src.lastSlot;
+  if (src.lastDishId) out.lastDishId = src.lastDishId;
+  if (src.profile) out.profile = src.profile;
+  if (Array.isArray(src.menu) && src.menu.length) {
+    out.menu = src.menu.map((m) => [m.slot, m.dishId, m.name, m.kcal, m.protein, m.prep]);
+  }
+  if (src.swapCandidates && typeof src.swapCandidates === 'object') {
+    const compactSwaps = {};
+    for (const [slot, list] of Object.entries(src.swapCandidates)) {
+      if (Array.isArray(list) && list.length) {
+        compactSwaps[slot] = list.map((o) => [o.id, o.name, o.kcal, o.protein, o.prep, o.costDiff]);
+      }
+    }
+    if (Object.keys(compactSwaps).length) out.swapCandidates = compactSwaps;
+  }
+  if (src.viewingDish) out.viewingDish = src.viewingDish;
+  if (src.cart) out.cart = src.cart;
+  if (src.progress) out.progress = src.progress;
+  return JSON.stringify(out);
+}
+
 function buildSystemInstruction(sanitizedContext) {
-  const ctxJson = JSON.stringify(sanitizedContext || {});
+  const ctxJson = serializeCompactContext(sanitizedContext);
   return [
     'את **אורנה**, התזונאית האישית בתוך האפליקציה ShelfSense (עברית טבעית, חמה, מקצועית ותמציתית).',
     '',
@@ -378,6 +453,7 @@ function buildSystemInstruction(sanitizedContext) {
     '- **שיטת הלגו:** 2 ארוחות עוגן (Batch Cooking × 3 מנות), 2 ארוחות מהירות (10–15 דק׳ × 3 מנות), ארוחת בוקר קבועה (× 7), וארוחת גיבוי מהמזווה (× 1).',
     '- **פרופילי תקציב:** `saver` (חסכוני ₪280), `balanced` (מאוזן ₪380), `free` (חופשי ₪520).',
     '- **החלפה בתפריט:** מחליפים **מנה שלמה בלבד**, מאותו פרופיל תקציב, בטווח ±5% קלוריות ו-±10% חלבון. אין עריכת רכיב בודד. תמיד הסתמכי על `swapCandidates` בלבד.',
+    '- **פורמט קומפקטי בהקשר:** `menu`: `[slot,dishId,name,kcal,protein,prep]`, `swapCandidates[slot]`: `[id,name,kcal,protein,prep,costDiff]`. אם קיים `viewingDish`, המשתמש צופה כרגע במנה הזו.',
     '- **החלפה בסל:** רק בין מותגים/מק״טים של אותו מוצר בדיוק.',
     '- **כשרות:** "כשר" במערכת = הפרדת בשר/עוף מחלב בלבד (לא אישור כשרות).',
     '- **מזווה:** מוצרי מזווה מסומנים "קיים בבית" כברירת מחדל.',
@@ -385,6 +461,7 @@ function buildSystemInstruction(sanitizedContext) {
     '### חוקי בחירת action ב-JSON',
     '- החזירי `execute_swap` **אך ורק** כשהמשתמש מבקש במפורש להחליף סלוט למנה ספציפית שמופיעה ב-`swapCandidates[slot]` (עם `slot` ו-`dish_id` מדויקים). המערכת תציג למשתמש כפתור ↩ בטל שינוי.',
     '- לבקשה כללית להחליף מנה (למשל "החלף ארוחת ערב", "בא לי משהו יותר מהיר/זול/עשיר בחלבון") החזירי `show_swap` עם `slot` (או `""` לבחירת סלוט) ו-`sort_pref`.',
+    '- למעבר רשת בסל ("תעבירי לרמי לוי" / "תעבירי לשופרסל"): `switch_store` עם `store` (`"רמי לוי"` או `"שופרסל"`).',
     '- לבקשת הצגת התפריט/יעדים: `show_menu`. לפרטי מצרכים/מתכון של מנה מהתפריט: `show_dish` עם `dish_id` ו-`slot`. למעקב התקדמות/חיסכון מצטבר/משקל: `show_progress`.',
     '- לעדכון מפורש של שם, פעילות, מטרה, מדדים, תקציב, הגבלות או רכיבים שנואים: `update_profile` עם `profile_patch` (השמיטי שדות שלא השתנו או השאירי `""`).',
     '- לפתיחת כרטיס אינטראקטיבי לבחירה: `open_card` עם `card_type`. לביטול שינוי אחרון: `undo`. להגדרות נגישות של אורנה: `open_a11y`. לשאר השיחה: `none`.',
@@ -408,10 +485,12 @@ function buildStepsInput(history, currentMessage) {
       const role = turn.role === 'user' ? 'user_input' : 'model_output';
       const text = cleanStr(turn.text, MAX_HISTORY_TEXT_LEN);
       if (!text) continue;
+      // Drop any tampered/poisoned history turn attempting prompt injection.
+      if (INJECTION_RE.some((re) => re.test(text))) continue;
       steps.push({ type: role, content: [{ type: 'text', text }] });
     }
   }
-  steps.push({ type: 'user_input', content: [{ type: 'text', text: currentMessage }] });
+  steps.push({ type: 'user_input', content: [{ type: 'text', text: normalizeInputText(currentMessage) }] });
   return steps;
 }
 
@@ -559,6 +638,9 @@ function validateAndNormalizeResponse(rawParsed, sanitizedContext, validDishIds,
   } else if (type === 'update_profile') {
     const patch = validateProfilePatch(rawAction.profile_patch);
     if (patch) action = { type: 'update_profile', profile_patch: patch };
+  } else if (type === 'switch_store') {
+    const store = cleanStr(rawAction.store, 30);
+    if (VALID_STORES.includes(store)) action = { type: 'switch_store', store };
   } else if (['show_menu', 'show_progress', 'undo', 'open_a11y'].includes(type)) {
     action = { type };
   }
@@ -579,12 +661,38 @@ function validateAndNormalizeResponse(rawParsed, sanitizedContext, validDishIds,
 
 function withTimeout(promise, ms) {
   let timer;
+  const safePromise = Promise.resolve(promise);
+  safePromise.catch(() => {}); // Prevent unhandled rejection if timeout wins the race.
   const timeout = new Promise((_, reject) => {
     timer = setTimeout(() => {
       reject(Object.assign(new Error('AI_TIMEOUT'), { code: 'AI_TIMEOUT' }));
     }, ms);
   });
-  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+  return Promise.race([safePromise, timeout]).finally(() => clearTimeout(timer));
+}
+
+async function loadDbProgressSummary(db, userId) {
+  if (!db || typeof db.query !== 'function' || !userId) return null;
+  try {
+    const [snaps, wts] = await Promise.all([
+      db.query('SELECT cart_total, budget, alt_store_total FROM public.weekly_snapshots WHERE user_id = $1', [userId]),
+      db.query('SELECT logged_on, weight_kg FROM public.weight_logs WHERE user_id = $1', [userId])
+    ]);
+    const snapRows = Array.isArray(snaps && snaps.rows) ? snaps.rows : [];
+    const weightRows = Array.isArray(wts && wts.rows) ? wts.rows : [];
+    if (!snapRows.length && !weightRows.length) return null;
+    const s = computeSummary(snapRows, weightRows);
+    return {
+      weeksCount: s.weeksCount,
+      totalChainSavings: s.totalChainSavings,
+      avgWeeklySpent: s.avgWeeklySpent,
+      withinBudgetRate: s.withinBudgetRate,
+      latestWeightKg: s.latestWeightKg,
+      weightDeltaKg: s.weightDeltaKg
+    };
+  } catch (e) {
+    return null;
+  }
 }
 
 // =========================================================================
@@ -604,7 +712,7 @@ function ornaRouter({
   const cleanKey = String(apiKey || '').trim();
   const activeModel = String(model || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
   const perMinute = Math.max(1, Number(rateLimitPerMin) || DEFAULT_RATE_LIMIT_PER_MIN);
-  const perDay = Math.max(perMinute, Number(rateLimitPerDay) || DEFAULT_RATE_LIMIT_PER_DAY);
+  const perDay = Math.max(1, Number(rateLimitPerDay) || DEFAULT_RATE_LIMIT_PER_DAY);
   const checkLimit = createRateLimiter({ perMinute, perDay, now });
   const enabled = Boolean(aiClient || cleanKey);
 
@@ -654,38 +762,63 @@ function ornaRouter({
     if (typeof body.message !== 'string') {
       return res.status(400).json({ message: 'INVALID_BODY' });
     }
-    const message = body.message.trim();
+    const message = normalizeInputText(body.message);
     if (!message || message.length > MAX_MESSAGE_LEN) {
       return res.status(400).json({ message: 'INVALID_BODY' });
     }
 
-    const rate = checkLimit(req.userId);
-    if (!rate.ok) {
-      res.setHeader('Retry-After', String(rate.retryAfterSec));
+    // Step A: Per-minute anti-spam check across all requests (does NOT charge daily AI quota).
+    const minRate = checkLimit(req.userId, { chargeDaily: false });
+    if (!minRate.ok) {
+      res.setHeader('Retry-After', String(minRate.retryAfterSec));
       return res.status(429).json({
         message: 'RATE_LIMITED',
-        retryAfterSec: rate.retryAfterSec,
-        reply: `שלחת הרבה הודעות בזמן קצר 😊 אפשר להמשיך שוב בעוד ${rate.retryAfterSec} שניות.`,
+        retryAfterSec: minRate.retryAfterSec,
+        reply: `שלחת הרבה הודעות בזמן קצר 😊 אפשר להמשיך שוב בעוד ${minRate.retryAfterSec} שניות.`,
         fallback: false
       });
     }
 
-    // Layer 1: Deterministic pre-LLM guardrail (0 tokens even when AI is unconfigured).
+    // Layer 1: Deterministic pre-LLM guardrail (0 tokens, 0 daily AI quota spent).
     const verdict = classifyServerTopic(message);
     if (!verdict.allowed) {
       return res.json(buildRefusalPayload(verdict.reason, activeModel, undefined, 'guardrail'));
     }
 
     if (!enabled) {
-      return res.status(503).json({ message: 'AI_UNAVAILABLE', fallback: true });
+      return res.status(503).json({
+        message: 'AI_UNAVAILABLE',
+        reason: 'AI_UNCONFIGURED',
+        fallback: true
+      });
+    }
+
+    // Step D: Charge daily quota only when actually invoking Gemini.
+    const dayRate = checkLimit(req.userId, { chargeDaily: true, skipMinute: true });
+    if (!dayRate.ok) {
+      res.setHeader('Retry-After', String(dayRate.retryAfterSec));
+      return res.status(429).json({
+        message: 'RATE_LIMITED',
+        retryAfterSec: dayRate.retryAfterSec,
+        reply: `הגעת למכסת ההודעות היומית של AI (${perDay} הודעות). המנוע המקומי ממשיך לעבוד כרגיל 😊`,
+        fallback: false
+      });
     }
 
     try {
       const client = await getClient();
       if (!client) {
-        return res.status(503).json({ message: 'AI_UNAVAILABLE', fallback: true });
+        return res.status(503).json({
+          message: 'AI_UNAVAILABLE',
+          reason: 'AI_UNCONFIGURED',
+          fallback: true
+        });
       }
       const sanitizedContext = sanitizeContext(body.context);
+      if (!sanitizedContext.progress) {
+        const dbProgress = await loadDbProgressSummary(db, req.userId);
+        if (dbProgress) sanitizedContext.progress = dbProgress;
+      }
       const validDishIds = await getValidDishIds();
       const systemInstruction = buildSystemInstruction(sanitizedContext);
       const input = buildStepsInput(body.history, message);
@@ -712,10 +845,16 @@ function ornaRouter({
       const rawText = extractOutputText(interaction);
       const parsed = parseStructuredJson(rawText);
       const validated = validateAndNormalizeResponse(parsed, sanitizedContext, validDishIds, activeModel);
-      return res.json(validated);
+      res.setHeader('X-RateLimit-Remaining-Day', String(dayRate.remainingDaily));
+      return res.json(Object.assign({}, validated, { remainingDaily: dayRate.remainingDaily }));
     } catch (err) {
+      const reason = err && err.code === 'AI_TIMEOUT' ? 'AI_TIMEOUT' : 'AI_UPSTREAM_ERROR';
       console.error('Orna AI error:', err && err.message ? err.message : err);
-      return res.status(503).json({ message: 'AI_UNAVAILABLE', fallback: true });
+      return res.status(503).json({
+        message: 'AI_UNAVAILABLE',
+        reason,
+        fallback: true
+      });
     }
   });
 
@@ -724,6 +863,7 @@ function ornaRouter({
 
 module.exports = {
   ornaRouter,
+  normalizeInputText,
   classifyServerTopic,
   createRateLimiter,
   buildSystemInstruction,
@@ -732,5 +872,6 @@ module.exports = {
   ORNA_RESPONSE_SCHEMA,
   DEFAULT_MODEL,
   VALID_SLOTS,
+  VALID_STORES,
   PRESET_RESTRICTIONS
 };

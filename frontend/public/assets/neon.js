@@ -239,12 +239,16 @@
         Authorization: 'Bearer ' + token,
         'Content-Type': 'application/json'
       };
-      return fetch(CONFIG.apiUrl + path, {
+      const fetchOpts = {
         method: options.method || 'GET',
         headers,
         body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
         keepalive: !!options.keepalive
-      });
+      };
+      if (options.timeoutMs > 0 && typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+        fetchOpts.signal = AbortSignal.timeout(options.timeoutMs);
+      }
+      return fetch(CONFIG.apiUrl + path, fetchOpts);
     };
 
     let res = await doFetch(auth.jwt);
@@ -264,7 +268,8 @@
       const errData = await safeJson(res);
       throw Object.assign(new Error((errData && errData.message) || ('HTTP_' + res.status)), {
         code: 'HTTP_' + res.status,
-        status: res.status
+        status: res.status,
+        data: errData
       });
     }
 
