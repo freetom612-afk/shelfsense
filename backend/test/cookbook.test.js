@@ -15,6 +15,26 @@ function createMockCookbookDb() {
     rows,
     async query(rawSql, params = []) {
       const sql = rawSql.replace(/\s+/g, ' ').trim();
+      if (/AS total_entries/i.test(sql) && /FROM public\.cookbook_entries WHERE user_id = \$1/i.test(sql)) {
+        const list = [...rows.values()].filter((r) => r.user_id === params[0]);
+        let favorites_count = 0, rated_count = 0, rating_sum = 0, notes_count = 0, total_cooked = 0;
+        for (const r of list) {
+          if (r.favorite) favorites_count++;
+          if (r.rating != null) { rated_count++; rating_sum += Number(r.rating); }
+          if (r.note && String(r.note).trim()) notes_count++;
+          total_cooked += Number(r.cooked_count) || 0;
+        }
+        return {
+          rows: [{
+            total_entries: list.length,
+            favorites_count,
+            rated_count,
+            avg_rating: rated_count ? Math.round((rating_sum / rated_count) * 10) / 10 : null,
+            notes_count,
+            total_cooked
+          }]
+        };
+      }
       if (/FROM public\.cookbook_entries WHERE user_id = \$1 AND dish_id = \$2/i.test(sql) && /^SELECT/i.test(sql)) {
         const r = rows.get(`${params[0]}::${params[1]}`);
         return { rows: r ? [r] : [] };
@@ -26,19 +46,32 @@ function createMockCookbookDb() {
         return { rows: list };
       }
       if (/^INSERT INTO public\.cookbook_entries/i.test(sql)) {
-        const [user_id, dish_id, favorite, rating, note, cooked_count, last_cooked_at] = params;
+        const [user_id, dish_id, hasFav, favVal, hasRating, ratingVal, hasNote, noteVal, incCooked, nowIso] = params;
+        const key = `${user_id}::${dish_id}`;
+        const cur = rows.get(key) || {
+          user_id, dish_id, favorite: false, rating: null, note: '', cooked_count: 0, last_cooked_at: null
+        };
         const row = {
           user_id,
           dish_id,
-          favorite: !!favorite,
-          rating: rating == null ? null : Number(rating),
-          note: String(note || ''),
-          cooked_count: Number(cooked_count) || 0,
-          last_cooked_at: last_cooked_at || null,
+          favorite: hasFav ? !!favVal : cur.favorite,
+          rating: hasRating ? (ratingVal == null ? null : Number(ratingVal)) : cur.rating,
+          note: hasNote ? String(noteVal || '') : cur.note,
+          cooked_count: incCooked ? Math.min(999, (Number(cur.cooked_count) || 0) + 1) : (Number(cur.cooked_count) || 0),
+          last_cooked_at: incCooked ? (nowIso || new Date().toISOString()) : cur.last_cooked_at,
           updated_at: new Date().toISOString()
         };
-        rows.set(`${user_id}::${dish_id}`, row);
+        rows.set(key, row);
         return { rows: [row] };
+      }
+      if (/^DELETE FROM public\.cookbook_entries WHERE user_id = \$1 AND dish_id = \$2 AND favorite = false/i.test(sql)) {
+        const key = `${params[0]}::${params[1]}`;
+        const r = rows.get(key);
+        if (r && !r.favorite && r.rating == null && !r.note && (Number(r.cooked_count) || 0) === 0) {
+          rows.delete(key);
+          return { rows: [], rowCount: 1 };
+        }
+        return { rows: [], rowCount: 0 };
       }
       if (/^DELETE FROM public\.cookbook_entries WHERE user_id = \$1 AND dish_id = \$2/i.test(sql)) {
         const key = `${params[0]}::${params[1]}`;
@@ -163,12 +196,28 @@ test('cookbook API supports partial upsert, incrementCooked, auto-prune, validat
   assert.strictEqual(pruned.deleted, true);
   assert.strictEqual(pruned.entry, null);
   assert.strictEqual(pruned.summary.totalEntries, 0);
+
+  // Concurrent parallel PUTs preserve all sibling fields atomically
+  await Promise.all([
+    fetch(base + '/api/cookbook/mex-chicken', { method: 'PUT', headers: h1, body: JSON.stringify({ favorite: true }) }),
+    fetch(base + '/api/cookbook/mex-chicken', { method: 'PUT', headers: h1, body: JSON.stringify({ rating: 4 }) }),
+    fetch(base + '/api/cookbook/mex-chicken', { method: 'PUT', headers: h1, body: JSON.stringify({ note: 'מהיר וטעים' }) }),
+    fetch(base + '/api/cookbook/mex-chicken', { method: 'PUT', headers: h1, body: JSON.stringify({ incrementCooked: true }) })
+  ]);
+  const concRes = await (await fetch(base + '/api/cookbook', { headers: h1 })).json();
+  assert.strictEqual(concRes.entries.length, 1);
+  assert.strictEqual(concRes.entries[0].favorite, true);
+  assert.strictEqual(concRes.entries[0].rating, 4);
+  assert.strictEqual(concRes.entries[0].note, 'מהיר וטעים');
+  assert.strictEqual(concRes.entries[0].cooked_count, 1);
+  assert.strictEqual(concRes.summary.totalCooked, 1);
 }));
 
-test('schema.sql defines backend-only cookbook_entries table with RLS and trigger', () => {
+test('schema.sql defines backend-only cookbook_entries table with RLS, note length check, and trigger', () => {
   const sql = read('backend/db/schema.sql');
   assert.ok(sql.includes('CREATE TABLE IF NOT EXISTS public.cookbook_entries'));
   assert.ok(sql.includes('PRIMARY KEY (user_id, dish_id)'));
+  assert.ok(sql.includes("note text NOT NULL DEFAULT '' CHECK (char_length(note) <= 300)"));
   assert.ok(sql.includes('REVOKE ALL ON public.cookbook_entries FROM PUBLIC, anonymous, authenticated'));
   assert.ok(sql.includes('ALTER TABLE public.cookbook_entries ENABLE ROW LEVEL SECURITY'));
 });
@@ -232,4 +281,97 @@ test('frontend assets/cookbook.js enforces ShelfSense slot rules, explains ineli
     assert.ok(fastHighProt[i].cost >= fastHighProt[i - 1].cost);
   }
   assert.strictEqual(Object.keys(D.DISHES).length, 55);
+
+  // 5. queryWithCounts single-pass + cooked sort + zero buildCart calls when includeCostDiff is false
+  const origBuildCart = D.buildCart;
+  let buildCartCalls = 0;
+  D.buildCart = (...args) => { buildCartCalls++; return origBuildCart(...args); };
+  const qwc = CB.queryWithCounts({ tab: 'favorites', entries, sort: 'cooked', profile: { tier: 'balanced', restrictions: [], dislikes: [], people: 1 } });
+  D.buildCart = origBuildCart;
+  assert.strictEqual(buildCartCalls, 0);
+  assert.strictEqual(qwc.counts.all, 55);
+  assert.strictEqual(qwc.counts.favorites, 2);
+  assert.strictEqual(qwc.items.length, 2);
+  assert.strictEqual(qwc.items[0].id, 'shakshuka');
+
+  // 6. hasDairy lactose check matches dishes containing dairy ingredients even without dish.dairy flag
+  const dairyDishId = Object.keys(D.DISHES).find((id) => {
+    const d = D.DISHES[id];
+    return !d.dairy && d.ing.some(([pid]) => ['cottage', 'greek-yogurt', 'feta'].includes(pid));
+  });
+  if (dairyDishId) {
+    const lacElig = CB.analyzeDishEligibility(dairyDishId, { tier: 'balanced', restrictions: ['ללא לקטוז'], dislikes: [], people: 1 }, undefined, undefined, { includeCostDiff: false });
+    assert.ok(lacElig.reasons.some((r) => r.includes('לקטוז')));
+  }
+
+  // 7. formatLastCooked returns Hebrew relative labels
+  assert.strictEqual(CB.formatLastCooked(new Date().toISOString()), 'היום');
+  assert.strictEqual(CB.formatLastCooked(new Date(Date.now() - 86400000).toISOString()), 'אתמול');
+  assert.strictEqual(CB.formatLastCooked(new Date(Date.now() - 3 * 86400000).toISOString()), 'לפני 3 ימים');
+  assert.strictEqual(CB.formatLastCooked(null), '');
+});
+
+test('frontend assets/cookbook.js queues offline patches and flushes before fetchAll()', async () => {
+  const store = new Map();
+  let online = false;
+  const serverEntries = new Map();
+  const restCalls = [];
+  const sandbox = {
+    localStorage: {
+      getItem: (k) => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => store.set(k, String(v)),
+      removeItem: (k) => store.delete(k)
+    },
+    CustomEvent: class { constructor(t, i) { this.type = t; this.detail = i && i.detail; } },
+    dispatchEvent() {},
+    addEventListener() {},
+    ShelfSenseNeon: {
+      async rest(urlPath, opts = {}) {
+        restCalls.push({ urlPath, method: opts.method || 'GET', body: opts.body });
+        if (!online) throw Object.assign(new Error('OFFLINE'), { code: 'NETWORK_ERROR' });
+        if (opts.method === 'PUT') {
+          const id = decodeURIComponent(urlPath.split('/').pop());
+          const cur = serverEntries.get(id) || { dish_id: id, favorite: false, rating: null, note: '', cooked_count: 0, last_cooked_at: null };
+          const next = {
+            dish_id: id,
+            favorite: opts.body.favorite !== undefined ? opts.body.favorite : cur.favorite,
+            rating: opts.body.rating !== undefined ? opts.body.rating : cur.rating,
+            note: opts.body.note !== undefined ? opts.body.note : cur.note,
+            cooked_count: cur.cooked_count + (opts.body.incrementCooked ? 1 : 0),
+            last_cooked_at: opts.body.incrementCooked ? new Date().toISOString() : cur.last_cooked_at
+          };
+          serverEntries.set(id, next);
+          return { entry: next };
+        }
+        if (opts.method === 'DELETE') {
+          const id = decodeURIComponent(urlPath.split('/').pop());
+          serverEntries.delete(id);
+          return { deleted: true };
+        }
+        return { entries: [...serverEntries.values()] };
+      }
+    }
+  };
+  sandbox.window = sandbox;
+  vm.runInNewContext(read('frontend/public/assets/cookbook.js'), sandbox, { filename: 'cookbook.js' });
+  const CB = sandbox.window.ShelfSenseCookbook;
+
+  // Offline writes queue in localStorage instead of being lost
+  const r1 = await CB.saveEntry('mex-chicken', { favorite: true, rating: 5 });
+  const r2 = await CB.saveEntry('mex-chicken', { note: 'אופליין', incrementCooked: true });
+  assert.strictEqual(r1.synced, false);
+  assert.strictEqual(r2.synced, false);
+  assert.strictEqual(CB.loadPending()['mex-chicken'].note, 'אופליין');
+  assert.strictEqual(CB.loadPending()['mex-chicken'].cookedDelta, 1);
+
+  // Coming back online: fetchAll() flushes pending patches BEFORE GET /api/cookbook
+  online = true;
+  await CB.fetchAll();
+  assert.strictEqual(Object.keys(CB.loadPending()).length, 0);
+  const synced = CB.entryFor('mex-chicken');
+  assert.strictEqual(synced.favorite, true);
+  assert.strictEqual(synced.rating, 5);
+  assert.strictEqual(synced.note, 'אופליין');
+  assert.strictEqual(synced.cooked_count, 1);
+  assert.ok(restCalls.some((c) => c.method === 'PUT' && c.urlPath === '/api/cookbook/mex-chicken'));
 });

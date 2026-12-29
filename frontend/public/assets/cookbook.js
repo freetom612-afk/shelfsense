@@ -1,7 +1,7 @@
 /* ShelfSense — Personal Cookbook client (window.ShelfSenseCookbook).
  * Manages per-user favorites, 1-5 ratings, personal notes, and cook counter (/api/cookbook)
- * with per-account localStorage caching, plus dish catalog search/filter/sort and
- * ShelfSense-compliant weekly slot assignment.
+ * with per-account localStorage caching, serialized per-dish write queue, offline pending
+ * sync, single-pass catalog search/filter/sort, and ShelfSense-compliant weekly slot assignment.
  */
 (function () {
   const TYPE_LABELS = {
@@ -27,14 +27,17 @@
   const cleanText = (v, maxLen) =>
     String(v == null ? '' : v).replace(/[\u0000-\u001F<>]/g, '').trim().slice(0, maxLen);
 
-  function cacheKey() {
+  function accountSuffix() {
     try {
       const s = JSON.parse(localStorage.getItem('shelfsense_session'));
-      return 'shelfsense_cookbook_cache' + (s && s.email ? ':' + s.email : '');
+      return s && s.email ? ':' + s.email : '';
     } catch (e) {
-      return 'shelfsense_cookbook_cache';
+      return '';
     }
   }
+
+  const cacheKey = () => 'shelfsense_cookbook_cache' + accountSuffix();
+  const pendingKey = () => 'shelfsense_cookbook_pending' + accountSuffix();
 
   function normalizeEntry(dishId, raw) {
     const src = raw && typeof raw === 'object' ? raw : {};
@@ -53,6 +56,26 @@
 
   function isEmptyEntry(e) {
     return !e || (!e.favorite && e.rating == null && !e.note && (!e.cooked_count || e.cooked_count <= 0));
+  }
+
+  function entriesEqual(a, b) {
+    if (a === b) return true;
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    const byId = new Map();
+    for (let i = 0; i < a.length; i++) byId.set(a[i].dish_id, a[i]);
+    for (let i = 0; i < b.length; i++) {
+      const x = byId.get(b[i].dish_id);
+      const y = b[i];
+      if (!x) return false;
+      if (
+        x.favorite !== y.favorite ||
+        x.rating !== y.rating ||
+        x.note !== y.note ||
+        x.cooked_count !== y.cooked_count ||
+        (x.last_cooked_at || null) !== (y.last_cooked_at || null)
+      ) return false;
+    }
+    return true;
   }
 
   function computeSummary(entries) {
@@ -83,6 +106,24 @@
     };
   }
 
+  function formatLastCooked(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    const now = new Date();
+    const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const startThat = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const days = Math.round((startToday - startThat) / 86400000);
+    if (days <= 0) return 'היום';
+    if (days === 1) return 'אתמול';
+    if (days < 14) return `לפני ${days} ימים`;
+    try {
+      return d.toLocaleDateString('he-IL', { day: 'numeric', month: 'short' });
+    } catch (e) {
+      return `${d.getDate()}.${d.getMonth() + 1}`;
+    }
+  }
+
   function loadCache() {
     try {
       const parsed = JSON.parse(localStorage.getItem(cacheKey()));
@@ -95,20 +136,85 @@
     return { entries: empty, summary: computeSummary(empty), syncedAt: 0 };
   }
 
-  function saveCache(entries, syncedAt) {
+  function saveCache(entries, syncedAt, opts) {
     const clean = (Array.isArray(entries) ? entries : [])
       .map((e) => normalizeEntry(e.dish_id, e))
       .filter((e) => e.dish_id && !isEmptyEntry(e));
+    const silentIfSame = !!(opts && opts.silentIfSame);
+    const prev = silentIfSame ? loadCache().entries : null;
     const payload = {
       entries: clean,
       summary: computeSummary(clean),
       syncedAt: syncedAt !== undefined ? syncedAt : Date.now()
     };
     try { localStorage.setItem(cacheKey(), JSON.stringify(payload)); } catch (e) { /* ignore */ }
-    try {
-      window.dispatchEvent(new CustomEvent('shelfsense:cookbook', { detail: payload }));
-    } catch (e) { /* ignore */ }
+    if (!silentIfSame || !entriesEqual(prev, clean)) {
+      try {
+        window.dispatchEvent(new CustomEvent('shelfsense:cookbook', { detail: payload }));
+      } catch (e) { /* ignore */ }
+    }
     return payload;
+  }
+
+  // ---------- Offline pending queue ----------
+  function loadPending() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(pendingKey()));
+      return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function savePending(map) {
+    try {
+      if (!map || !Object.keys(map).length) localStorage.removeItem(pendingKey());
+      else localStorage.setItem(pendingKey(), JSON.stringify(map));
+    } catch (e) { /* ignore */ }
+  }
+
+  function recordPendingPatch(dishId, patch) {
+    const map = loadPending();
+    const cur = map[dishId] && !map[dishId].deleted ? Object.assign({}, map[dishId]) : {};
+    if (patch.favorite !== undefined) cur.favorite = !!patch.favorite;
+    if (patch.rating !== undefined) cur.rating = patch.rating === null ? null : Number(patch.rating);
+    if (patch.note !== undefined) cur.note = cleanText(patch.note, MAX_NOTE_LEN);
+    if (patch.incrementCooked) cur.cookedDelta = (Number(cur.cookedDelta) || 0) + 1;
+    delete cur.deleted;
+    map[dishId] = cur;
+    savePending(map);
+  }
+
+  function recordPendingDelete(dishId) {
+    const map = loadPending();
+    map[dishId] = { deleted: true };
+    savePending(map);
+  }
+
+  function clearPendingDish(dishId) {
+    const map = loadPending();
+    if (map[dishId]) {
+      delete map[dishId];
+      savePending(map);
+    }
+  }
+
+  // Per-dish promise serialization + sequence numbers prevent out-of-order responses or flicker
+  const pendingByDish = new Map();
+  const opSeqByDish = new Map();
+  function nextDishSeq(dishId) {
+    const seq = (opSeqByDish.get(dishId) || 0) + 1;
+    opSeqByDish.set(dishId, seq);
+    return seq;
+  }
+  function enqueueDishOp(dishId, task) {
+    const prev = pendingByDish.get(dishId) || Promise.resolve();
+    const next = prev.catch(() => {}).then(task);
+    pendingByDish.set(dishId, next);
+    next.finally(() => {
+      if (pendingByDish.get(dishId) === next) pendingByDish.delete(dishId);
+    });
+    return next;
   }
 
   function entryFor(dishId) {
@@ -128,10 +234,70 @@
     return N.rest(path, opts);
   }
 
+  let flushPromise = null;
+  async function flushPending() {
+    if (flushPromise) return flushPromise;
+    flushPromise = (async () => {
+      const ids = Object.keys(loadPending());
+      if (!ids.length) return { flushed: 0, remaining: 0 };
+      let flushed = 0;
+      for (const dishId of ids) {
+        const snapshot = loadPending()[dishId];
+        if (!snapshot) continue;
+        try {
+          if (snapshot.deleted) {
+            await neonRest('/api/cookbook/' + encodeURIComponent(dishId), { method: 'DELETE' });
+          } else {
+            const fieldPatch = {};
+            if (snapshot.favorite !== undefined) fieldPatch.favorite = !!snapshot.favorite;
+            if (snapshot.rating !== undefined) fieldPatch.rating = snapshot.rating === null ? null : Number(snapshot.rating);
+            if (snapshot.note !== undefined) fieldPatch.note = cleanText(snapshot.note, MAX_NOTE_LEN);
+            let delta = Math.max(0, Math.round(Number(snapshot.cookedDelta) || 0));
+            const hasFields = Object.keys(fieldPatch).length > 0;
+            if (hasFields) {
+              const firstBody = delta > 0 ? Object.assign({}, fieldPatch, { incrementCooked: true }) : fieldPatch;
+              if (delta > 0) delta -= 1;
+              await neonRest('/api/cookbook/' + encodeURIComponent(dishId), { method: 'PUT', body: firstBody });
+            }
+            while (delta > 0) {
+              await neonRest('/api/cookbook/' + encodeURIComponent(dishId), { method: 'PUT', body: { incrementCooked: true } });
+              delta -= 1;
+            }
+          }
+          clearPendingDish(dishId);
+          flushed++;
+        } catch (err) {
+          // Stop early on offline/network errors; keep remaining queue intact
+          if (err && (err.code === 'API_UNAVAILABLE' || !err.status)) break;
+        }
+      }
+      return { flushed, remaining: Object.keys(loadPending()).length };
+    })();
+    try {
+      return await flushPromise;
+    } finally {
+      flushPromise = null;
+    }
+  }
+
   async function fetchAll() {
+    await flushPending().catch(() => {});
     const res = await neonRest('/api/cookbook');
-    const entries = res && Array.isArray(res.entries) ? res.entries : [];
-    return saveCache(entries, Date.now());
+    const fetched = res && Array.isArray(res.entries) ? res.entries : [];
+    const pending = loadPending();
+    const pendingIds = Object.keys(pending);
+    if (!pendingIds.length) {
+      return saveCache(fetched, Date.now(), { silentIfSame: true });
+    }
+    // Preserve any local offline changes that haven't synced yet
+    const localEntries = loadCache().entries;
+    const merged = fetched.filter((e) => !pending[e.dish_id]);
+    pendingIds.forEach((id) => {
+      if (pending[id].deleted) return;
+      const local = localEntries.find((e) => e.dish_id === id);
+      if (local && !isEmptyEntry(local)) merged.unshift(local);
+    });
+    return saveCache(merged, Date.now(), { silentIfSame: true });
   }
 
   function upsertLocalEntry(dishId, patch) {
@@ -150,8 +316,8 @@
     return { payload: saveCache(rest, cache.syncedAt), entry: isEmptyEntry(next) ? null : next };
   }
 
-  async function saveEntry(dishId, patch) {
-    if (!dishId) return { ok: false, error: 'INVALID_DISH_ID' };
+  function saveEntry(dishId, patch) {
+    if (!dishId) return Promise.resolve({ ok: false, error: 'INVALID_DISH_ID' });
     const safePatch = {};
     if (patch.favorite !== undefined) safePatch.favorite = !!patch.favorite;
     if (patch.rating !== undefined) safePatch.rating = patch.rating === null ? null : Number(patch.rating);
@@ -159,20 +325,30 @@
     if (patch.incrementCooked !== undefined) safePatch.incrementCooked = !!patch.incrementCooked;
 
     // Optimistic local update so UI reacts immediately
+    const seq = nextDishSeq(dishId);
     const local = upsertLocalEntry(dishId, safePatch);
-    try {
-      const res = await neonRest('/api/cookbook/' + encodeURIComponent(dishId), {
-        method: 'PUT',
-        body: safePatch
-      });
-      const cache = loadCache();
-      const rest = cache.entries.filter((e) => e.dish_id !== dishId);
-      if (res && res.entry && !res.deleted) rest.unshift(normalizeEntry(dishId, res.entry));
-      const payload = saveCache(rest, Date.now());
-      return { ok: true, synced: true, entry: (res && res.entry) || null, summary: payload.summary };
-    } catch (err) {
-      return { ok: true, synced: false, entry: local.entry, summary: local.payload.summary, error: err && err.code };
-    }
+
+    return enqueueDishOp(dishId, async () => {
+      try {
+        const res = await neonRest('/api/cookbook/' + encodeURIComponent(dishId), {
+          method: 'PUT',
+          body: safePatch
+        });
+        clearPendingDish(dishId);
+        // Only apply server row to local cache when no newer local mutation for this dish is queued
+        if (opSeqByDish.get(dishId) === seq && !loadPending()[dishId]) {
+          const cache = loadCache();
+          const rest = cache.entries.filter((e) => e.dish_id !== dishId);
+          if (res && res.entry && !res.deleted) rest.unshift(normalizeEntry(dishId, res.entry));
+          const payload = saveCache(rest, Date.now(), { silentIfSame: true });
+          return { ok: true, synced: true, entry: (res && res.entry) || null, summary: payload.summary };
+        }
+        return { ok: true, synced: true, entry: (res && res.entry) || null, summary: loadCache().summary };
+      } catch (err) {
+        recordPendingPatch(dishId, safePatch);
+        return { ok: true, synced: false, entry: local.entry, summary: local.payload.summary, error: err && err.code };
+      }
+    });
   }
 
   function toggleFavorite(dishId) {
@@ -194,18 +370,35 @@
     return saveEntry(dishId, { incrementCooked: true });
   }
 
-  async function deleteEntry(dishId) {
-    if (!dishId) return { ok: false, error: 'INVALID_DISH_ID' };
+  function deleteEntry(dishId) {
+    if (!dishId) return Promise.resolve({ ok: false, error: 'INVALID_DISH_ID' });
+    const seq = nextDishSeq(dishId);
     const cache = loadCache();
     const rest = cache.entries.filter((e) => e.dish_id !== dishId);
     const localPayload = saveCache(rest, cache.syncedAt);
-    try {
-      await neonRest('/api/cookbook/' + encodeURIComponent(dishId), { method: 'DELETE' });
-      const payload = saveCache(rest, Date.now());
-      return { ok: true, synced: true, summary: payload.summary };
-    } catch (err) {
-      return { ok: true, synced: false, summary: localPayload.summary, error: err && err.code };
-    }
+
+    return enqueueDishOp(dishId, async () => {
+      try {
+        await neonRest('/api/cookbook/' + encodeURIComponent(dishId), { method: 'DELETE' });
+        clearPendingDish(dishId);
+        if (opSeqByDish.get(dishId) === seq && !loadPending()[dishId]) {
+          const payload = saveCache(loadCache().entries.filter((e) => e.dish_id !== dishId), Date.now(), { silentIfSame: true });
+          return { ok: true, synced: true, summary: payload.summary };
+        }
+        return { ok: true, synced: true, summary: loadCache().summary };
+      } catch (err) {
+        recordPendingDelete(dishId);
+        return { ok: true, synced: false, summary: localPayload.summary, error: err && err.code };
+      }
+    });
+  }
+
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('online', () => {
+      flushPending().then((r) => {
+        if (r && r.flushed > 0) fetchAll().catch(() => {});
+      }).catch(() => {});
+    });
   }
 
   // ---------- Catalog, Cost & ShelfSense Rule Engine ----------
@@ -244,24 +437,36 @@
     if (r.includes('ללא גלוטן') && dish.gluten && !D.dietOk(dish, ['ללא גלוטן'])) {
       reasons.push('מכילה רכיבי גלוטן ללא תחליף ישיר בקטלוג');
     }
-    if (r.includes('ללא לקטוז') && dish.dairy) {
+    if (r.includes('ללא לקטוז') && hasDairy) {
       reasons.push('מכילה מוצרי חלב/לקטוז');
     }
     return reasons;
   }
 
-  function analyzeDishEligibility(dishId, profile, menu, cartState) {
+  function buildSlotCandidatesMap(D, profile) {
+    const map = {};
+    Object.keys(D.SLOTS).forEach((slot) => {
+      map[slot] = new Set(D.slotCandidates(slot, profile));
+    });
+    return map;
+  }
+
+  function analyzeDishEligibility(dishId, profile, menu, cartState, opts) {
     const D = window.ShelfSenseData;
     const SS = window.ShelfSense;
     if (!D || !D.DISHES[dishId]) {
       return { dishId, eligible: false, eligibleSlots: [], assignedSlots: [], reasons: ['המנה לא נמצאה בקטלוג.'] };
     }
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const includeCostDiff = o.includeCostDiff !== false;
+    const slotCandidatesMap = o.slotCandidatesMap || null;
+
     const prof = profile || (SS ? SS.loadProfile() : { tier: 'balanced', restrictions: [], dislikes: [], people: 1 });
     const rawDish = D.DISHES[dishId];
     const adaptedDish = D.dishFor(dishId, prof);
     const activeCart = cartState || (SS ? SS.loadCart() : { store: 'רמי לוי' });
     const activeMenu = menu || D.buildMenu(prof, SS ? SS.loadMenu() : {});
-    const beforeTotal = D.buildCart(prof, activeMenu, activeCart).total;
+    const beforeTotal = includeCostDiff ? D.buildCart(prof, activeMenu, activeCart).total : null;
 
     const assignedSlots = Object.keys(D.SLOTS).filter((slot) => activeMenu[slot] === dishId);
     const eligibleSlots = [];
@@ -269,12 +474,18 @@
     Object.keys(D.SLOTS).forEach((slot) => {
       const slotDef = D.SLOTS[slot];
       if (slotDef.type !== rawDish.type) return;
-      const valid = D.slotCandidates(slot, prof);
-      if (!valid.includes(dishId)) return;
+      const isValid = slotCandidatesMap && slotCandidatesMap[slot]
+        ? slotCandidatesMap[slot].has(dishId)
+        : D.slotCandidates(slot, prof).includes(dishId);
+      if (!isValid) return;
 
       const t = slotDef.target;
-      const nextMenu = Object.assign({}, activeMenu, { [slot]: dishId });
-      const afterTotal = D.buildCart(prof, nextMenu, activeCart).total;
+      let costDiff = null;
+      if (includeCostDiff) {
+        const nextMenu = Object.assign({}, activeMenu, { [slot]: dishId });
+        const afterTotal = D.buildCart(prof, nextMenu, activeCart).total;
+        costDiff = Math.round((afterTotal - beforeTotal) * 100) / 100;
+      }
       const currentDishId = activeMenu[slot] || null;
       const currentDish = currentDishId ? D.dishFor(currentDishId, prof) : null;
 
@@ -288,7 +499,7 @@
         currentDishName: currentDish ? currentDish.name : 'ללא מנה',
         kcalDiff: (rawDish.kcal - t.kcal) / t.kcal,
         proteinDiff: (rawDish.protein - t.protein) / t.protein,
-        costDiff: Math.round((afterTotal - beforeTotal) * 100) / 100,
+        costDiff,
         adaptedKcal: adaptedDish.kcal,
         adaptedProtein: adaptedDish.protein
       });
@@ -361,10 +572,10 @@
     };
   }
 
-  function queryDishes(opts) {
+  function queryWithCounts(opts) {
     const D = window.ShelfSenseData;
     const SS = window.ShelfSense;
-    if (!D) return [];
+    if (!D) return { items: [], counts: { all: 0, favorites: 0, eligible: 0, in_menu: 0 } };
     const o = opts && typeof opts === 'object' ? opts : {};
     const profile = o.profile || (SS ? SS.loadProfile() : { tier: 'balanced', restrictions: [], dislikes: [], people: 1 });
     const cartState = o.cartState || (SS ? SS.loadCart() : { store: 'רמי לוי' });
@@ -374,7 +585,10 @@
     const entriesById = {};
     entriesList.forEach((e) => { entriesById[e.dish_id] = normalizeEntry(e.dish_id, e); });
 
+    const slotCandidatesMap = buildSlotCandidatesMap(D, profile);
+
     const q = String(o.q || '').trim().toLowerCase();
+    const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
     const tab = o.tab || 'all';
     const typeFilter = o.type || 'all';
     const dietFilter = o.diet || 'all';
@@ -385,16 +599,24 @@
     const onlyGf = !!o.onlyGf;
     const sortBy = o.sort || 'fit';
 
+    const counts = { all: 0, favorites: 0, eligible: 0, in_menu: 0 };
     const items = Object.keys(D.DISHES).map((id) => {
       const rawDish = D.DISHES[id];
       const dish = D.dishFor(id, profile) || rawDish;
       const entry = entriesById[id] || normalizeEntry(id, {});
-      const eligibility = analyzeDishEligibility(id, profile, activeMenu, cartState);
+      const eligibility = analyzeDishEligibility(id, profile, activeMenu, cartState, {
+        includeCostDiff: false,
+        slotCandidatesMap
+      });
       const cost = servingCost(id, profile, cartState.store);
       const ingNames = dish.ing.map(([pid]) => (D.PRODUCTS[pid] ? D.PRODUCTS[pid].name : '')).join(' ');
       const searchBlob = [dish.name, dish.desc, (rawDish.tags || []).join(' '), ingNames, DIET_LABELS[rawDish.diet] || '', TYPE_LABELS[rawDish.type] || '']
         .join(' ')
         .toLowerCase();
+      counts.all++;
+      if (entry.favorite) counts.favorites++;
+      if (eligibility.eligible) counts.eligible++;
+      if (eligibility.assignedSlots.length > 0) counts.in_menu++;
       return {
         id,
         dish,
@@ -419,10 +641,7 @@
       if (minProtein > 0 && item.dish.protein < minProtein) return false;
       if (onlyNotes && !item.entry.note) return false;
       if (onlyGf && !item.isGfCompatible) return false;
-      if (q) {
-        const tokens = q.split(/\s+/).filter(Boolean);
-        if (!tokens.every((t) => item.searchBlob.includes(t))) return false;
-      }
+      if (tokens.length && !tokens.every((t) => item.searchBlob.includes(t))) return false;
       return true;
     });
 
@@ -431,6 +650,18 @@
       if (sortBy === 'protein') return b.dish.protein - a.dish.protein || a.dish.kcal - b.dish.kcal;
       if (sortBy === 'kcal') return a.dish.kcal - b.dish.kcal || b.dish.protein - a.dish.protein;
       if (sortBy === 'prep') return a.rawDish.prep - b.rawDish.prep || a.cost - b.cost;
+      if (sortBy === 'cooked') {
+        const ca = a.entry.cooked_count || 0;
+        const cb = b.entry.cooked_count || 0;
+        if (cb !== ca) return cb - ca;
+        const la = a.entry.last_cooked_at || '';
+        const lb = b.entry.last_cooked_at || '';
+        if (lb !== la) return lb.localeCompare(la);
+        const ra = a.entry.rating || 0;
+        const rb = b.entry.rating || 0;
+        if (rb !== ra) return rb - ra;
+        return a.dish.name.localeCompare(b.dish.name, 'he');
+      }
       if (sortBy === 'rating') {
         const ra = a.entry.rating || 0;
         const rb = b.entry.rating || 0;
@@ -446,7 +677,11 @@
       return a.dish.name.localeCompare(b.dish.name, 'he');
     });
 
-    return filtered;
+    return { items: filtered, counts };
+  }
+
+  function queryDishes(opts) {
+    return queryWithCounts(opts).items;
   }
 
   window.ShelfSenseCookbook = {
@@ -455,7 +690,10 @@
     TIER_LABELS,
     MAX_NOTE_LEN,
     computeSummary,
+    formatLastCooked,
     loadCache,
+    loadPending,
+    flushPending,
     entryFor,
     getSummary,
     fetchAll,
@@ -468,6 +706,7 @@
     servingCost,
     analyzeDishEligibility,
     assignToSlot,
+    queryWithCounts,
     queryDishes
   };
 })();

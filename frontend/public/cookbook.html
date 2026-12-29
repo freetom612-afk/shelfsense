@@ -197,6 +197,7 @@
             <option value="kcal">הכי פחות קלוריות</option>
             <option value="prep">הכי מהיר להכנה</option>
             <option value="rating">הדירוג האישי שלי</option>
+            <option value="cooked">בושלו הכי הרבה</option>
           </select>
         </div>
       </div>
@@ -295,6 +296,7 @@
         <span>נשמר פר-משתמש בענן ב-Neon</span>
         <span id="note-char-count">0 / 300</span>
       </div>
+      <p id="note-last-cooked" hidden class="font-label-sm text-label-sm text-tertiary"></p>
     </div>
 
     <div class="flex flex-wrap items-center justify-between gap-space-sm pt-2 border-t border-outline-variant/60">
@@ -333,19 +335,47 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const pct = (x) => (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(1) + '%';
 
+  const VALID_TABS = ['all', 'favorites', 'eligible', 'in_menu'];
+  const VALID_TYPES = ['all', 'anchor', 'quick', 'breakfast', 'backup'];
+  const VALID_DIETS = ['all', 'meat', 'fish', 'veg', 'vegan'];
+  const VALID_TIERS = ['all', 'saver', 'balanced', 'free'];
+  const VALID_SORTS = ['fit', 'cost', 'protein', 'kcal', 'prep', 'rating', 'cooked'];
+
   const params = new URLSearchParams(location.search);
+  const pickParam = (k, allowed, def) => (allowed.includes(params.get(k)) ? params.get(k) : def);
   const state = {
-    tab: ['all', 'favorites', 'eligible', 'in_menu'].includes(params.get('tab')) ? params.get('tab') : 'all',
+    tab: pickParam('tab', VALID_TABS, 'all'),
     q: params.get('q') || '',
-    type: 'all',
-    diet: 'all',
-    tier: 'all',
-    maxPrep: 0,
-    minProtein: 0,
-    onlyGf: false,
-    onlyNotes: false,
-    sort: 'fit'
+    type: pickParam('type', VALID_TYPES, 'all'),
+    diet: pickParam('diet', VALID_DIETS, 'all'),
+    tier: pickParam('tier', VALID_TIERS, 'all'),
+    maxPrep: params.get('fast') === '1' ? 15 : 0,
+    minProtein: params.get('prot') === '1' ? 40 : 0,
+    onlyGf: params.get('gf') === '1',
+    onlyNotes: params.get('notes') === '1',
+    sort: pickParam('sort', VALID_SORTS, 'fit')
   };
+
+  function syncUrl() {
+    try {
+      const p = new URLSearchParams();
+      if (state.tab !== 'all') p.set('tab', state.tab);
+      if (state.q.trim()) p.set('q', state.q.trim());
+      if (state.type !== 'all') p.set('type', state.type);
+      if (state.diet !== 'all') p.set('diet', state.diet);
+      if (state.tier !== 'all') p.set('tier', state.tier);
+      if (state.sort !== 'fit') p.set('sort', state.sort);
+      if (state.maxPrep === 15) p.set('fast', '1');
+      if (state.minProtein === 40) p.set('prot', '1');
+      if (state.onlyGf) p.set('gf', '1');
+      if (state.onlyNotes) p.set('notes', '1');
+      const qs = p.toString();
+      const target = location.pathname + (qs ? '?' + qs : '') + location.hash;
+      if (target !== location.pathname + location.search + location.hash) {
+        history.replaceState(null, '', target);
+      }
+    } catch (e) { /* ignore */ }
+  }
 
   let modalRelease = null;
   let lastOpener = null;
@@ -353,6 +383,7 @@
   let draftRating = null;
   let draftFav = false;
   let toastTimer = null;
+  let searchTimer = null;
   let lastUndo = null;
 
   function showToast(msg, undoFn) {
@@ -465,15 +496,8 @@
     </article>`;
   }
 
-  function renderControls() {
-    const allItems = CB.queryDishes({ tab: 'all' });
+  function renderControls(counts) {
     const summary = CB.getSummary();
-    const counts = {
-      all: allItems.length,
-      favorites: allItems.filter((x) => x.entry.favorite).length,
-      eligible: allItems.filter((x) => x.eligibility.eligible).length,
-      in_menu: allItems.filter((x) => x.inMenuSlots.length > 0).length
-    };
 
     $('kpi-total').textContent = counts.all;
     $('kpi-favs').textContent = summary.favoritesCount;
@@ -510,19 +534,34 @@
     toggleStyle('q-gf', state.onlyGf);
     toggleStyle('q-notes', state.onlyNotes);
 
-    $('cb-search').value = state.q;
+    if (document.activeElement !== $('cb-search')) $('cb-search').value = state.q;
     $('cb-search-clear').hidden = !state.q;
     $('cb-diet').value = state.diet;
     $('cb-tier').value = state.tier;
     $('cb-sort').value = state.sort;
   }
 
+  function getGridFocusSelector() {
+    const grid = $('cb-grid');
+    const el = document.activeElement;
+    if (!el || !grid || !grid.contains(el)) return null;
+    if (el.dataset.favId) return `[data-fav-id="${CSS.escape(el.dataset.favId)}"]`;
+    if (el.dataset.rateDish && el.dataset.rate) {
+      return `[data-rate-dish="${CSS.escape(el.dataset.rateDish)}"][data-rate="${CSS.escape(el.dataset.rate)}"]`;
+    }
+    if (el.dataset.assignId) return `[data-assign-id="${CSS.escape(el.dataset.assignId)}"]`;
+    if (el.dataset.noteId) return `[data-note-id="${CSS.escape(el.dataset.noteId)}"]`;
+    return null;
+  }
+
   function renderGrid() {
-    renderControls();
-    const results = CB.queryDishes(state);
+    syncUrl();
+    const { items: results, counts } = CB.queryWithCounts(state);
+    renderControls(counts);
     $('cb-count').textContent = results.length === 1 ? 'נמצאה מנה אחת' : `מוצגות ${results.length} מנות`;
     const grid = $('cb-grid');
     const empty = $('cb-empty');
+    const focusSel = getGridFocusSelector();
 
     if (!results.length) {
       grid.innerHTML = '';
@@ -537,6 +576,10 @@
     } else {
       empty.hidden = true;
       grid.innerHTML = results.map(cardHtml).join('');
+      if (focusSel) {
+        const nextFocus = grid.querySelector(focusSel);
+        if (nextFocus && typeof nextFocus.focus === 'function') nextFocus.focus({ preventScroll: true });
+      }
     }
     SS.apply();
   }
@@ -630,6 +673,9 @@
     $('note-fav-btn').classList.toggle('is-fav', draftFav);
     $('note-fav-btn').setAttribute('aria-pressed', String(draftFav));
     $('note-cooked-label').textContent = entry.cooked_count > 0 ? `בישלתי (${entry.cooked_count}×)` : 'בישלתי (+1)';
+    const lastCookedLbl = CB.formatLastCooked(entry.last_cooked_at);
+    $('note-last-cooked').textContent = entry.cooked_count > 0 && lastCookedLbl ? `בושל לאחרונה: ${lastCookedLbl}` : '';
+    $('note-last-cooked').hidden = !(entry.cooked_count > 0 && lastCookedLbl);
     $('note-delete').hidden = !entry.favorite && entry.rating == null && !entry.note && !entry.cooked_count;
     renderNoteStars();
 
@@ -666,8 +712,19 @@
     state.type = b.dataset.type;
     renderGrid();
   });
-  $('cb-search').addEventListener('input', (e) => { state.q = e.target.value; renderGrid(); });
-  $('cb-search-clear').addEventListener('click', () => { state.q = ''; renderGrid(); $('cb-search').focus(); });
+  $('cb-search').addEventListener('input', (e) => {
+    state.q = e.target.value;
+    $('cb-search-clear').hidden = !state.q;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(renderGrid, 90);
+  });
+  $('cb-search-clear').addEventListener('click', () => {
+    clearTimeout(searchTimer);
+    state.q = '';
+    $('cb-search').value = '';
+    renderGrid();
+    $('cb-search').focus();
+  });
   $('cb-diet').addEventListener('change', (e) => { state.diet = e.target.value; renderGrid(); });
   $('cb-tier').addEventListener('change', (e) => { state.tier = e.target.value; renderGrid(); });
   $('cb-sort').addEventListener('change', (e) => { state.sort = e.target.value; renderGrid(); });
@@ -684,13 +741,11 @@
       const id = fav.dataset.favId;
       const res = await CB.toggleFavorite(id);
       if (res.ok) showToast(res.entry && res.entry.favorite ? 'נשמר בספר האישי שלך' : 'הוסר מהספר האישי');
-      renderGrid();
       return;
     }
     const rate = e.target.closest('[data-rate-dish]');
     if (rate) {
       await CB.setRating(rate.dataset.rateDish, Number(rate.dataset.rate));
-      renderGrid();
       return;
     }
     const assign = e.target.closest('[data-assign-id]');
@@ -735,11 +790,13 @@
   $('note-cooked-btn').addEventListener('click', async () => {
     if (!activeNoteDish) return;
     const res = await CB.recordCooked(activeNoteDish);
-    const cnt = (res.entry && res.entry.cooked_count) || CB.entryFor(activeNoteDish).cooked_count;
-    $('note-cooked-label').textContent = `בישלתי (${cnt}×)`;
+    const curEntry = (res.entry && res.entry.cooked_count != null) ? res.entry : CB.entryFor(activeNoteDish);
+    $('note-cooked-label').textContent = `בישלתי (${curEntry.cooked_count}×)`;
+    const lastLbl = CB.formatLastCooked(curEntry.last_cooked_at);
+    $('note-last-cooked').textContent = lastLbl ? `בושל לאחרונה: ${lastLbl}` : '';
+    $('note-last-cooked').hidden = !lastLbl;
     $('note-delete').hidden = false;
     showToast('נוסף בישול לספר האישי (+1)');
-    renderGrid();
   });
   $('note-save').addEventListener('click', async () => {
     if (!activeNoteDish) return;
@@ -750,14 +807,12 @@
     });
     closeModal($('note-modal'));
     showToast(res.synced ? 'נשמר בספר האישי בענן' : 'נשמר מקומית (יסונכרן כשיתחבר השרת)');
-    renderGrid();
   });
   $('note-delete').addEventListener('click', async () => {
     if (!activeNoteDish) return;
     await CB.deleteEntry(activeNoteDish);
     closeModal($('note-modal'));
     showToast('הרשומה נמחקה מהספר האישי');
-    renderGrid();
   });
 
   $('cb-toast-undo').addEventListener('click', () => {

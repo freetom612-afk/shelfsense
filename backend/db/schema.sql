@@ -188,7 +188,7 @@ CREATE TABLE IF NOT EXISTS public.cookbook_entries (
   dish_id text NOT NULL,
   favorite boolean NOT NULL DEFAULT false,
   rating integer CHECK (rating IS NULL OR rating BETWEEN 1 AND 5),
-  note text NOT NULL DEFAULT '',
+  note text NOT NULL DEFAULT '' CHECK (char_length(note) <= 300),
   cooked_count integer NOT NULL DEFAULT 0 CHECK (cooked_count BETWEEN 0 AND 999),
   last_cooked_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),

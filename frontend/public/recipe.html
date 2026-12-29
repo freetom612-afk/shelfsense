@@ -333,7 +333,10 @@
       <label for="rcb-note" class="font-label-md text-label-md text-on-surface-variant">הערת בישול אישית (נשמר בענן ב-Neon)</label>
       <textarea id="rcb-note" rows="3" maxlength="300" placeholder="תיבול מועדף, התאמות למשפחה, זמני תנור..." class="w-full p-3 rounded-lg border border-outline bg-surface-container-lowest text-on-surface font-body-md text-body-md"></textarea>
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <span id="rcb-status" class="font-label-sm text-label-sm text-tertiary min-h-[1.25rem]" role="status" aria-live="polite"></span>
+        <div class="flex flex-wrap items-center gap-2 min-h-[1.5rem]">
+          <span id="rcb-status" class="font-label-sm text-label-sm text-tertiary" role="status" aria-live="polite"></span>
+          <button type="button" id="rcb-undo-btn" hidden class="px-2.5 py-0.5 rounded-md bg-primary text-on-primary font-label-sm text-label-sm hover:bg-surface-tint transition-colors">בטל</button>
+        </div>
         <button type="button" id="rcb-save-note" class="h-10 px-space-lg rounded-lg bg-primary text-on-primary hover:bg-surface-tint font-label-lg text-label-lg transition-colors">שמירת הערה</button>
       </div>
     </div>
@@ -380,7 +383,7 @@
 <span>ShelfSense</span>
 </div>
 <p class="font-body-sm text-body-sm text-on-surface-variant">
-          © 2025 ShelfSense. כל הזכויות שמורות. תוכנן באהבה לקהילת הפיטנס והקולינריה בישראל.
+          © 2026 ShelfSense Israel. כל הזכויות שמורות. תוכנן באהבה לקהילת הפיטנס והקולינריה בישראל.
         </p>
 </div>
 <!-- Links Array from JSON -->
@@ -661,7 +664,14 @@ function syncRecipeCookbook() {
   const noteEl = document.getElementById('rcb-note');
   if (noteEl && document.activeElement !== noteEl) noteEl.value = e.note || '';
   const cookedBadge = document.getElementById('rcb-cooked-badge');
-  if (cookedBadge) cookedBadge.textContent = e.cooked_count > 0 ? `בושל ${e.cooked_count} פעמים` : 'טרם סומן שבושל';
+  if (cookedBadge) {
+    if (e.cooked_count > 0) {
+      const lastLbl = RCB.formatLastCooked ? RCB.formatLastCooked(e.last_cooked_at) : '';
+      cookedBadge.textContent = `בושל ${e.cooked_count === 1 ? 'פעם אחת' : e.cooked_count + ' פעמים'}${lastLbl ? ' · לאחרונה ' + lastLbl : ''}`;
+    } else {
+      cookedBadge.textContent = 'טרם סומן שבושל';
+    }
+  }
 }
 
 (function bindRecipeCookbook() {
@@ -675,12 +685,25 @@ function syncRecipeCookbook() {
   }
   if (!RCB) return;
   const statusEl = document.getElementById('rcb-status');
-  const setStatus = (msg) => {
+  const undoBtn = document.getElementById('rcb-undo-btn');
+  const pct = (x) => (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(1) + '%';
+  let lastUndo = null;
+  const setStatus = (msg, undoFn) => {
     if (!statusEl) return;
+    lastUndo = undoFn || null;
     statusEl.textContent = msg;
+    if (undoBtn) undoBtn.hidden = !undoFn;
     clearTimeout(setStatus.t);
-    setStatus.t = setTimeout(() => { statusEl.textContent = ''; }, 4000);
+    setStatus.t = setTimeout(() => {
+      statusEl.textContent = '';
+      if (undoBtn) undoBtn.hidden = true;
+      lastUndo = null;
+    }, undoFn ? 7000 : 4000);
   };
+  undoBtn?.addEventListener('click', () => {
+    if (lastUndo) lastUndo();
+    setStatus('השיבוץ בוטל והתפריט שוחזר');
+  });
 
   let rAssignRelease = null;
   const rModal = document.getElementById('recipe-assign-modal');
@@ -706,10 +729,26 @@ function syncRecipeCookbook() {
       const elig = RCB.analyzeDishEligibility(DISH_ID, RS.loadProfile(), RS.currentMenu(), RS.loadCart());
       const body = document.getElementById('r-assign-body');
       body.innerHTML = elig.eligible
-        ? elig.eligibleSlots.map((s) => `<div class="p-3 rounded-xl border border-outline-variant bg-surface-container-low flex items-center justify-between gap-2">
-            <div><div class="font-label-lg text-label-lg text-on-surface">${escR(s.label)}</div><div class="font-body-sm text-body-sm text-on-surface-variant">כרגע: ${escR(s.currentDishName)}</div></div>
-            <button type="button" data-r-confirm-slot="${escR(s.slot)}" ${s.alreadyAssigned ? 'disabled' : ''} class="h-9 px-3 rounded-lg ${s.alreadyAssigned ? 'bg-surface-container-high text-on-surface-variant' : 'bg-primary text-on-primary hover:bg-surface-tint'} font-label-md text-label-md">${s.alreadyAssigned ? 'משובץ כבר' : 'שבץ כאן'}</button>
-          </div>`).join('')
+        ? `<div class="p-3 rounded-lg bg-tertiary-fixed/50 text-on-surface font-body-sm text-body-sm">כל הסלוטים המוצגים עומדים בחוקי ShelfSense (±5% קלוריות, ±10% חלבון, אותו תקציב והגבלות).</div>` +
+          elig.eligibleSlots.map((s) => {
+            const diffText = s.costDiff === 0
+              ? 'ללא שינוי בסל'
+              : `<span dir="ltr" class="${s.costDiff < 0 ? 'text-tertiary' : 'text-secondary'} font-semibold">${s.costDiff > 0 ? '+' : '−'}${RS.money(Math.abs(s.costDiff), 2)}</span> לסל השבועי`;
+            const srvText = s.servings === 1 ? 'מנה אחת' : `${s.servings} מנות`;
+            return `<div class="p-3 rounded-xl border border-outline-variant bg-surface-container-low flex flex-col gap-2" style="font-variant-numeric: tabular-nums;">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="font-label-lg text-label-lg text-on-surface">${escR(s.label)} <span class="font-label-sm text-label-sm text-on-surface-variant">(${srvText})</span></div>
+                  <div class="font-body-sm text-body-sm text-on-surface-variant">כרגע: ${escR(s.currentDishName)}</div>
+                </div>
+                <span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-surface-container-lowest border border-outline-variant whitespace-nowrap">${diffText}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 font-label-sm text-label-sm text-on-surface-variant">
+                <span>סטייה מהיעד: <span dir="ltr">${pct(s.kcalDiff)}</span> קל׳ · <span dir="ltr">${pct(s.proteinDiff)}</span> חלבון</span>
+                <button type="button" data-r-confirm-slot="${escR(s.slot)}" ${s.alreadyAssigned ? 'disabled' : ''} class="h-9 px-3 rounded-lg ${s.alreadyAssigned ? 'bg-surface-container-high text-on-surface-variant cursor-default' : 'bg-primary text-on-primary hover:bg-surface-tint'} font-label-md text-label-md">${s.alreadyAssigned ? 'משובץ כבר' : 'שבץ כאן'}</button>
+              </div>
+            </div>`;
+          }).join('')
         : `<div class="p-3 rounded-xl bg-secondary-fixed/60 border border-secondary/30 font-body-md text-body-md text-on-surface"><ul class="list-disc ps-5 space-y-1">${elig.reasons.map((r) => `<li>${escR(r)}</li>`).join('')}</ul></div>`;
       rModal.hidden = false;
       if (window.ShelfSenseA11y) rAssignRelease = window.ShelfSenseA11y.trapFocus(rModal, closeRModal);
@@ -719,7 +758,11 @@ function syncRecipeCookbook() {
     if (cSlot && !cSlot.disabled) {
       const res = RCB.assignToSlot(DISH_ID, cSlot.dataset.rConfirmSlot);
       closeRModal();
-      if (res.ok) setStatus(`המנה שובצה ב${res.slotLabel}!`);
+      if (res.ok) {
+        const deltaStr = res.costDiff === 0 ? 'ללא שינוי בסל' : `${res.costDiff > 0 ? '+' : '−'}${RS.money(Math.abs(res.costDiff), 2)} לסל`;
+        setStatus(`המנה שובצה ב${res.slotLabel} (${deltaStr})`, () => res.undo());
+        document.getElementById('personal-cookbook-card')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
     }
   });
 

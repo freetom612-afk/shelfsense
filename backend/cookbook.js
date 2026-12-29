@@ -112,6 +112,30 @@ async function listEntries(db, userId) {
   return (res.rows || []).map(normalizeRow);
 }
 
+async function querySummary(db, userId) {
+  const res = await db.query(
+    `SELECT
+       COUNT(*)::int AS total_entries,
+       COUNT(*) FILTER (WHERE favorite)::int AS favorites_count,
+       COUNT(rating)::int AS rated_count,
+       ROUND(AVG(rating)::numeric, 1)::float AS avg_rating,
+       COUNT(*) FILTER (WHERE note <> '')::int AS notes_count,
+       COALESCE(SUM(cooked_count), 0)::int AS total_cooked
+     FROM public.cookbook_entries
+     WHERE user_id = $1`,
+    [userId]
+  );
+  const r = (res.rows && res.rows[0]) || {};
+  return {
+    totalEntries: Number(r.total_entries) || 0,
+    favoritesCount: Number(r.favorites_count) || 0,
+    ratedCount: Number(r.rated_count) || 0,
+    avgRating: r.avg_rating == null ? null : Number(r.avg_rating),
+    notesCount: Number(r.notes_count) || 0,
+    totalCooked: Number(r.total_cooked) || 0
+  };
+}
+
 function cookbookRouter(db) {
   const router = express.Router();
 
@@ -128,53 +152,50 @@ function cookbookRouter(db) {
     if (!check.ok) return res.status(400).json({ message: check.error });
     const patch = check.patch;
 
-    const existingRes = await db.query(
-      `SELECT dish_id, favorite, rating, note, cooked_count, last_cooked_at, updated_at
-       FROM public.cookbook_entries
-       WHERE user_id = $1 AND dish_id = $2`,
-      [req.userId, dishId]
-    );
-    const cur = existingRes.rows && existingRes.rows[0] ? normalizeRow(existingRes.rows[0]) : {
-      dish_id: dishId,
-      favorite: false,
-      rating: null,
-      note: '',
-      cooked_count: 0,
-      last_cooked_at: null
-    };
-
-    const next = {
-      favorite: patch.favorite !== undefined ? patch.favorite : cur.favorite,
-      rating: patch.rating !== undefined ? patch.rating : cur.rating,
-      note: patch.note !== undefined ? patch.note : cur.note,
-      cooked_count: patch.incrementCooked ? Math.min(MAX_COOKED, cur.cooked_count + 1) : cur.cooked_count,
-      last_cooked_at: patch.incrementCooked ? new Date().toISOString() : cur.last_cooked_at
-    };
-
-    if (!next.favorite && next.rating == null && !next.note && next.cooked_count === 0) {
-      await db.query(
-        'DELETE FROM public.cookbook_entries WHERE user_id = $1 AND dish_id = $2',
-        [req.userId, dishId]
-      );
-      const entries = await listEntries(db, req.userId);
-      return res.json({ entry: null, deleted: true, summary: computeSummary(entries) });
-    }
+    const hasFav = patch.favorite !== undefined;
+    const favVal = hasFav ? patch.favorite : false;
+    const hasRating = patch.rating !== undefined;
+    const ratingVal = hasRating ? patch.rating : null;
+    const hasNote = patch.note !== undefined;
+    const noteVal = hasNote ? patch.note : '';
+    const incCooked = !!patch.incrementCooked;
+    const nowIso = incCooked ? new Date().toISOString() : null;
 
     const upsertRes = await db.query(
       `INSERT INTO public.cookbook_entries (user_id, dish_id, favorite, rating, note, cooked_count, last_cooked_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       VALUES ($1, $2, $4::boolean, $6::integer, $8::text, CASE WHEN $9::boolean THEN 1 ELSE 0 END, $10::timestamptz)
        ON CONFLICT (user_id, dish_id) DO UPDATE SET
-         favorite = excluded.favorite,
-         rating = excluded.rating,
-         note = excluded.note,
-         cooked_count = excluded.cooked_count,
-         last_cooked_at = excluded.last_cooked_at
+         favorite = CASE WHEN $3::boolean THEN $4::boolean ELSE public.cookbook_entries.favorite END,
+         rating = CASE WHEN $5::boolean THEN $6::integer ELSE public.cookbook_entries.rating END,
+         note = CASE WHEN $7::boolean THEN $8::text ELSE public.cookbook_entries.note END,
+         cooked_count = CASE WHEN $9::boolean THEN LEAST(999, public.cookbook_entries.cooked_count + 1) ELSE public.cookbook_entries.cooked_count END,
+         last_cooked_at = CASE WHEN $9::boolean THEN $10::timestamptz ELSE public.cookbook_entries.last_cooked_at END
        RETURNING dish_id, favorite, rating, note, cooked_count, last_cooked_at, updated_at`,
-      [req.userId, dishId, next.favorite, next.rating, next.note, next.cooked_count, next.last_cooked_at]
+      [req.userId, dishId, hasFav, favVal, hasRating, ratingVal, hasNote, noteVal, incCooked, nowIso]
     );
-    const entry = upsertRes.rows && upsertRes.rows[0] ? normalizeRow(upsertRes.rows[0]) : { dish_id: dishId, ...next };
-    const entries = await listEntries(db, req.userId);
-    res.json({ entry, summary: computeSummary(entries) });
+    const entry = upsertRes.rows && upsertRes.rows[0] ? normalizeRow(upsertRes.rows[0]) : {
+      dish_id: dishId,
+      favorite: favVal,
+      rating: ratingVal,
+      note: noteVal,
+      cooked_count: incCooked ? 1 : 0,
+      last_cooked_at: nowIso,
+      updated_at: null
+    };
+
+    if (!entry.favorite && entry.rating == null && !entry.note && entry.cooked_count === 0) {
+      const pruneRes = await db.query(
+        `DELETE FROM public.cookbook_entries
+         WHERE user_id = $1 AND dish_id = $2
+           AND favorite = false AND rating IS NULL AND note = '' AND cooked_count = 0`,
+        [req.userId, dishId]
+      );
+      if ((pruneRes.rowCount || 0) > 0) {
+        return res.json({ entry: null, deleted: true, summary: await querySummary(db, req.userId) });
+      }
+    }
+
+    res.json({ entry, summary: await querySummary(db, req.userId) });
   });
 
   router.delete('/:dishId', async (req, res) => {
@@ -185,11 +206,10 @@ function cookbookRouter(db) {
       'DELETE FROM public.cookbook_entries WHERE user_id = $1 AND dish_id = $2',
       [req.userId, dishId]
     );
-    const entries = await listEntries(db, req.userId);
-    res.json({ deleted: (delRes.rowCount || 0) > 0, summary: computeSummary(entries) });
+    res.json({ deleted: (delRes.rowCount || 0) > 0, summary: await querySummary(db, req.userId) });
   });
 
   return router;
 }
 
-module.exports = { cookbookRouter, validateDishId, validateEntryPatch, computeSummary, VALID_DISH_IDS };
+module.exports = { cookbookRouter, validateDishId, validateEntryPatch, computeSummary, querySummary, VALID_DISH_IDS };
