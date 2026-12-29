@@ -333,10 +333,14 @@
       tier: row.tier || 'balanced',
       restrictions: Array.isArray(row.restrictions) ? row.restrictions : [],
       dislikes: Array.isArray(row.dislikes) ? row.dislikes : [],
-      themePref: pickOne(row.theme_pref, ['light', 'dark', 'system'], 'light'),
       completed: !!row.completed,
       updatedAt: row.updated_at ? Date.parse(row.updated_at) || Date.now() : Date.now()
     };
+    if (['light', 'dark', 'system'].includes(row.theme_pref)) {
+      out.themePref = row.theme_pref;
+    } else if (ssMeta && ['light', 'dark', 'system'].includes(ssMeta.themePref)) {
+      out.themePref = ssMeta.themePref;
+    }
     if (row.people != null) {
       out.people = clampInt(row.people, 1, 8, 1);
     } else if (ssMeta && ssMeta.people != null) {
@@ -466,6 +470,7 @@
       const meta = {};
       if (ssMeta.people !== undefined) meta.people = clampInt(ssMeta.people, 1, 8, 1);
       if (ssMeta.household !== undefined) meta.household = ssMeta.household;
+      if (ssMeta.themePref && ['light', 'dark', 'system'].includes(ssMeta.themePref)) meta.themePref = ssMeta.themePref;
       if (Object.keys(meta).length > 0) a11yPayload.__ss_meta = meta;
     }
     try {

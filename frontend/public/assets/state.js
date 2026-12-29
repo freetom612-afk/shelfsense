@@ -243,6 +243,7 @@
     if (!N || !hasNeonSession()) return Promise.resolve(null);
 
     const myRev = rev[kind];
+    const pushedTheme = window.ShelfSenseTheme ? window.ShelfSenseTheme.get() : loadProfile().themePref;
     let job;
     if (kind === 'profile') job = N.upsertProfile(loadProfile(), opts);
     else if (kind === 'menu') job = N.upsertMenu(loadMenu(), opts);
@@ -250,13 +251,26 @@
     else if (kind === 'orna') {
       const h = loadHousehold();
       // linked members live in their own server table; never copy another account's data into this one
-      const meta = { people: clampPeople(loadProfile().people), household: Object.assign({}, h, { members: h.members.filter((m) => !m.linked) }) };
+      const meta = {
+        people: clampPeople(loadProfile().people),
+        themePref: pushedTheme,
+        household: Object.assign({}, h, { members: h.members.filter((m) => !m.linked) })
+      };
       job = N.upsertOrna(loadOrna(), loadOrnaA11y(), opts, meta);
     }
     else return Promise.resolve(null);
 
     const p = job.then((res) => {
       if (rev[kind] === myRev) dirty[kind] = false;
+      const T = window.ShelfSenseTheme;
+      if (res && T && T.markSynced && pushedTheme) {
+        const profileMatched = kind === 'profile' && res.theme_pref === pushedTheme;
+        const ornaMatched = kind === 'orna' && res.a11y_prefs && res.a11y_prefs.__ss_meta && res.a11y_prefs.__ss_meta.themePref === pushedTheme;
+        if (profileMatched || ornaMatched) {
+          const serverTs = res.updated_at ? Date.parse(res.updated_at) || 0 : 0;
+          T.markSynced(pushedTheme, serverTs);
+        }
+      }
       return res;
     }).catch((err) => {
       handleCloudError(err, opts);
@@ -304,9 +318,40 @@
         } else if (localProfile && localProfile.people != null) {
           mergedProfile.people = clampPeople(localProfile.people);
         }
+        const VALID_THEMES = ['light', 'dark', 'system'];
+        const T = window.ShelfSenseTheme;
+        const localTheme = T ? T.get() : (localProfile && localProfile.themePref);
+        const localDirty = !!(T && T.isDirty && T.isDirty());
+        const localTs = (T && T.getUpdatedAt) ? T.getUpdatedAt() : 0;
+        const cloudTheme = VALID_THEMES.includes(data.profile.themePref) ? data.profile.themePref : undefined;
+        const cloudTs = Number(data.profile.updatedAt) || 0;
+        let shouldPushTheme = false;
+
+        if (localDirty) {
+          mergedProfile.themePref = VALID_THEMES.includes(localTheme) ? localTheme : DEFAULT_PROFILE.themePref;
+          if (cloudTheme === mergedProfile.themePref && T && T.markSynced) {
+            T.markSynced(mergedProfile.themePref, cloudTs);
+          } else {
+            shouldPushTheme = true;
+          }
+        } else if (cloudTheme) {
+          if (localTs === 0 || cloudTs > localTs) {
+            mergedProfile.themePref = cloudTheme;
+            if (T && T.set) T.set(cloudTheme, { source: 'cloud', updatedAt: cloudTs });
+          } else if (VALID_THEMES.includes(localTheme) && localTheme !== cloudTheme) {
+            mergedProfile.themePref = localTheme;
+            shouldPushTheme = true;
+          } else {
+            mergedProfile.themePref = cloudTheme;
+          }
+        } else {
+          mergedProfile.themePref = VALID_THEMES.includes(localTheme) ? localTheme : DEFAULT_PROFILE.themePref;
+        }
+
         write(KEYS.profile, mergedProfile);
-        if (mergedProfile.themePref && window.ShelfSenseTheme && window.ShelfSenseTheme.set) {
-          window.ShelfSenseTheme.set(mergedProfile.themePref, { source: 'cloud' });
+        if (shouldPushTheme) {
+          scheduleCloudSave('profile', true);
+          scheduleCloudSave('orna', true);
         }
         notify(KEYS.profile, 'cloud');
       }
@@ -346,8 +391,13 @@
   const saveProfile = (p) => {
     const src = p || {};
     const curPeople = src.people != null ? src.people : loadProfile().people;
+    const VALID_THEMES = ['light', 'dark', 'system'];
+    const curTheme = VALID_THEMES.includes(src.themePref)
+      ? src.themePref
+      : (window.ShelfSenseTheme ? window.ShelfSenseTheme.get() : loadProfile().themePref);
     const next = Object.assign({}, src, {
       people: clampPeople(curPeople),
+      themePref: VALID_THEMES.includes(curTheme) ? curTheme : DEFAULT_PROFILE.themePref,
       updatedAt: Date.now()
     });
     write(KEYS.profile, next);
@@ -507,12 +557,13 @@
     const d = e && e.detail;
     if (!d || d.source !== 'user' || !d.pref) return;
     const p = loadProfile();
-    if (p.themePref === d.pref) return;
+    const changed = p.themePref !== d.pref;
     p.themePref = d.pref;
     p.updatedAt = Date.now();
     write(KEYS.profile, p);
-    notify(KEYS.profile, 'local');
-    scheduleCloudSave('profile', false);
+    if (changed) notify(KEYS.profile, 'local');
+    scheduleCloudSave('profile', true);
+    scheduleCloudSave('orna', true);
   });
 
   window.addEventListener('pagehide', () => flushCloud({ keepalive: true }));
