@@ -14,6 +14,7 @@
 <script src="assets/state.js"></script>
 <script src="assets/recipes.js"></script>
 <script src="assets/cook-steps.js"></script>
+<script src="assets/cookbook.js"></script>
 <script src="assets/scenes.js"></script>
 <style>
   :root { --bg: #0B1220; --card: rgba(255,255,255,.06); --line: rgba(255,255,255,.12); --text: #F8FAFC; --muted: #94A3B8; --accent: #34D399; --accent-soft: rgba(52,211,153,.16); --primary: #0F766E; }
@@ -391,7 +392,20 @@
     $('stage').innerHTML = (kind === 'done' ? '' : `<span class="badge"><span class="material-symbols-outlined" style="font-size:18px">${KIND_ICON[kind]}</span>${esc(KIND_NAME[kind])}</span>`) + '<div class="halo"></div>' + (SCENES[kind] || '');
     $('stage').style.display = kind === 'done' ? 'none' : '';
     if (st.i <= N) confetti.innerHTML = '';
-    if (st.i === 0) renderIngredients(); else if (st.i > N) renderFinish(); else renderStep();
+    if (st.i === 0) renderIngredients(); else if (st.i > N) {
+      renderFinish();
+      try {
+        const ckKey = 'ss_cooked_logged:' + dishId + ':' + (sessionStorage.getItem('ss_cook_sid') || (() => {
+          const sid = String(Date.now());
+          sessionStorage.setItem('ss_cook_sid', sid);
+          return sid;
+        })());
+        if (!sessionStorage.getItem(ckKey) && window.ShelfSenseCookbook && window.ShelfSenseCookbook.recordCooked) {
+          sessionStorage.setItem(ckKey, '1');
+          window.ShelfSenseCookbook.recordCooked(dishId);
+        }
+      } catch (e) { /* storage unavailable */ }
+    } else renderStep();
     renderProgress(); renderDock();
     $('btn-prev').style.visibility = st.i === 0 ? 'hidden' : 'visible';
     $('nav').hidden = st.i > N;

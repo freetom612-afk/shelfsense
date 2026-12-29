@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <!-- Tailwind CSS v3 -->
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script src="assets/catalog.js"></script><script src="assets/data.js"></script><script src="assets/state.js"></script><script src="assets/recipes.js"></script><script src="assets/cook-steps.js"></script>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script src="assets/catalog.js"></script><script src="assets/data.js"></script><script src="assets/state.js"></script><script src="assets/recipes.js"></script><script src="assets/cook-steps.js"></script><script src="assets/cookbook.js"></script>
 <!-- Injected Tailwind Config -->
 <script src="assets/theme.js"></script><script src="assets/orna.js"></script>
 <style>
@@ -51,7 +51,7 @@
 <!-- Desktop Navigation Links -->
 <nav class="hidden md:flex items-center gap-space-xs whitespace-nowrap">
 <a class="text-on-surface-variant hover:text-on-surface font-normal transition-colors px-1 lg:px-2 py-1 font-label-lg text-label-lg" href="dashboard.html">לוח שבועי</a>
-<a aria-current="page" class="border-b-2 border-primary text-primary font-semibold pb-1 px-1 lg:px-2 font-label-lg text-label-lg" href="recipe.html">מתכונים ועוגנים</a>
+<a aria-current="page" class="border-b-2 border-primary text-primary font-semibold pb-1 px-1 lg:px-2 font-label-lg text-label-lg" href="cookbook.html">ספר מתכונים</a>
 <a class="text-on-surface-variant hover:text-on-surface font-normal transition-colors px-1 lg:px-2 py-1 font-label-lg text-label-lg" href="low-calorie-recipes.html">דלי קלוריות</a>
 <a class="text-on-surface-variant hover:text-on-surface font-normal transition-colors px-1 lg:px-2 py-1 font-label-lg text-label-lg" href="cart.html">סל קניות חכם</a>
 <a class="text-on-surface-variant hover:text-on-surface font-normal transition-colors px-1 lg:px-2 py-1 font-label-lg text-label-lg" href="progress.html">מעקב והתקדמות</a>
@@ -60,21 +60,18 @@
 </div>
 <!-- Right Trailing Actions -->
 <div class="flex items-center gap-space-sm">
-<div class="relative hidden 2xl:block">
-<input class="h-10 w-64 pl-4 pr-10 rounded-lg border border-outline-variant text-body-md font-body-md bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" aria-label="חיפוש מתכון, רכיב או ערכי מאקרו" placeholder="חיפוש מתכון, רכיב, ערכי מאקרו..." type="text"/>
+<form class="relative hidden 2xl:block" id="recipe-search-form" role="search">
+<input id="recipe-search-input" class="h-10 w-64 pl-4 pr-10 rounded-lg border border-outline-variant text-body-md font-body-md bg-surface-container-lowest text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" aria-label="חיפוש מתכון, רכיב או ערכי מאקרו" placeholder="חיפוש מתכון, רכיב, ערכי מאקרו..." type="search"/>
 <span class="material-symbols-outlined absolute right-3 top-2.5 text-outline pointer-events-none" data-icon="search">search</span>
-</div>
-<button aria-label="Notifications" class="p-2 md:hidden lg:block text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 rounded-lg active:scale-[0.98]">
-<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
-</button>
-<button aria-label="Shopping Cart" class="p-2 text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 rounded-lg relative active:scale-[0.98]">
+</form>
+<a href="cart.html" aria-label="סל קניות חכם" class="p-2 text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 rounded-lg relative active:scale-[0.98]">
 <span class="material-symbols-outlined" data-icon="shopping_cart">shopping_cart</span>
-<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-secondary-container rounded-full"></span>
-</button>
-<button class="hidden sm:flex md:hidden lg:flex shrink-0 whitespace-nowrap items-center gap-1.5 bg-primary hover:bg-primary-container text-on-primary px-space-md py-2 rounded-lg font-label-lg text-label-lg transition-transform active:scale-[0.98] shadow-sm">
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-secondary rounded-full" aria-hidden="true"></span>
+</a>
+<a href="onboarding.html" class="hidden sm:flex md:hidden lg:flex shrink-0 whitespace-nowrap items-center gap-1.5 bg-primary hover:bg-surface-tint text-on-primary px-space-md py-2 rounded-lg font-label-lg text-label-lg transition-transform active:scale-[0.98] shadow-sm">
 <span class="material-symbols-outlined text-lg" data-icon="auto_awesome">auto_awesome</span>
 <span>בנה תפריט שבועי</span>
-</button>
+</a>
 
 </div>
 </div>
@@ -311,6 +308,40 @@
 </div>
 </div>
 </section>
+<!-- 4.5 PERSONAL COOKBOOK CARD (FAVORITE / RATING / NOTE / COOK COUNTER) -->
+<section id="personal-cookbook-card" aria-labelledby="h-personal-cb" class="bg-surface-container-lowest p-space-md md:p-space-lg rounded-xl border border-outline-variant shadow-sm flex flex-col gap-space-md">
+  <div class="flex flex-wrap items-center justify-between gap-space-sm">
+    <div class="flex items-center gap-2">
+      <span class="material-symbols-outlined fill-icon text-primary text-[24px]" aria-hidden="true">bookmarks</span>
+      <h2 id="h-personal-cb" class="font-headline-md text-headline-md text-on-surface">הספר האישי שלי למנה זו</h2>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <span id="rcb-cooked-badge" class="px-2.5 py-1 rounded-full bg-surface-container-low font-label-sm text-label-sm text-on-surface-variant">טרם סומן שבושל</span>
+      <button type="button" id="rcb-cooked-btn" class="h-9 px-3 rounded-lg border border-tertiary/40 bg-tertiary-fixed/60 text-on-tertiary-fixed hover:bg-tertiary-fixed font-label-md text-label-md inline-flex items-center gap-1 transition-colors">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">skillet</span>
+        <span>בישלתי את המנה (+1)</span>
+      </button>
+    </div>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md items-start">
+    <div class="md:col-span-4 flex flex-col gap-2">
+      <span class="font-label-md text-label-md text-on-surface-variant">הדירוג שלך</span>
+      <div id="rcb-stars" class="flex items-center gap-1" role="group" aria-label="דירוג אישי למתכון"></div>
+      <a href="cookbook.html?tab=favorites" class="mt-1 font-label-md text-label-md text-primary underline self-start">לצפייה בכל הספר האישי</a>
+    </div>
+    <div class="md:col-span-8 flex flex-col gap-2">
+      <label for="rcb-note" class="font-label-md text-label-md text-on-surface-variant">הערת בישול אישית (נשמר בענן ב-Neon)</label>
+      <textarea id="rcb-note" rows="3" maxlength="300" placeholder="תיבול מועדף, התאמות למשפחה, זמני תנור..." class="w-full p-3 rounded-lg border border-outline bg-surface-container-lowest text-on-surface font-body-md text-body-md"></textarea>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2 min-h-[1.5rem]">
+          <span id="rcb-status" class="font-label-sm text-label-sm text-tertiary" role="status" aria-live="polite"></span>
+          <button type="button" id="rcb-undo-btn" hidden class="px-2.5 py-0.5 rounded-md bg-primary text-on-primary font-label-sm text-label-sm hover:bg-surface-tint transition-colors">בטל</button>
+        </div>
+        <button type="button" id="rcb-save-note" class="h-10 px-space-lg rounded-lg bg-primary text-on-primary hover:bg-surface-tint font-label-lg text-label-lg transition-colors">שמירת הערה</button>
+      </div>
+    </div>
+  </div>
+</section>
 <!-- 5. CHEF BATCH PREP PRO-TIPS CALLOUT -->
 <section class="bg-gradient-to-l from-primary/10 to-surface-container-low p-space-md rounded-xl border border-primary/20 flex flex-col sm:flex-row items-center justify-between gap-space-md">
 <div class="flex items-center gap-space-md">
@@ -324,10 +355,23 @@
           </p>
 </div>
 </div>
-<button class="shrink-0 bg-surface-container-lowest hover:bg-surface-container-low text-primary font-label-lg text-label-lg px-space-md py-2.5 rounded-lg border border-primary/30 transition-transform active:scale-95 shadow-sm">
-        שמור מתכון לספר האישי
+<button type="button" id="recipe-save-book-btn" aria-pressed="false" class="shrink-0 bg-surface-container-lowest hover:bg-surface-container-low text-primary font-label-lg text-label-lg px-space-md py-2.5 rounded-lg border border-primary/30 transition-all active:scale-95 shadow-sm inline-flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">favorite</span>
+        <span id="recipe-save-book-label">שמור מתכון לספר האישי</span>
       </button>
 </section>
+<!-- Assign-to-menu modal -->
+<div id="recipe-assign-modal" class="fixed inset-0 z-[10000] flex items-end md:items-center justify-center p-0 md:p-space-md bg-inverse-surface/50 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="r-assign-title" hidden>
+  <div class="bg-surface-container-lowest border border-outline-variant max-w-lg w-full max-h-[85vh] overflow-y-auto rounded-t-2xl md:rounded-xl p-space-md md:p-space-lg shadow-2xl flex flex-col gap-space-md">
+    <div class="flex items-start justify-between gap-space-md">
+      <h2 id="r-assign-title" class="font-headline-md text-headline-md text-on-surface">שיבוץ בתפריט השבועי</h2>
+      <button type="button" id="r-assign-close" aria-label="סגירת חלון שיבוץ" class="w-9 h-9 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface flex items-center justify-center">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+      </button>
+    </div>
+    <div id="r-assign-body" class="flex flex-col gap-space-sm"></div>
+  </div>
+</div>
 </main>
 <!-- WEB FOOTER (Shared Components JSON Anchor) -->
 <footer class="w-full mt-auto bg-surface-container-low border-t border-outline-variant/50">
@@ -339,17 +383,17 @@
 <span>ShelfSense</span>
 </div>
 <p class="font-body-sm text-body-sm text-on-surface-variant">
-          © 2025 ShelfSense. כל הזכויות שמורות. תוכנן באהבה לקהילת הפיטנס והקולינריה בישראל.
+          © 2026 ShelfSense Israel. כל הזכויות שמורות. תוכנן באהבה לקהילת הפיטנס והקולינריה בישראל.
         </p>
 </div>
 <!-- Links Array from JSON -->
 <nav class="flex flex-wrap items-center justify-center gap-space-md font-label-md text-label-md">
-<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">אודות</a>
-<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">השוואת רשתות</a>
-<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">מחשבון מאקרו</a>
-<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">תנאי שימוש</a>
-<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">פרטיות</a>
-<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">תמיכה ונגישות</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="index.html">דף הבית</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="cookbook.html">ספר מתכונים</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="cart.html">סל קניות והשוואה</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="onboarding.html">שאלון מאקרו</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="progress.html">מעקב התקדמות</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="accessibility.html">תמיכה ונגישות</a>
 </nav>
 </div>
 </footer>
@@ -357,7 +401,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-path="dashboard"]').forEach(el => el.href = 'dashboard.html');
     document.querySelectorAll('[data-path="cart"]').forEach(el => el.href = 'cart.html');
-    document.querySelectorAll('[data-path="recipes"]').forEach(el => el.href = 'recipe.html');
+    document.querySelectorAll('[data-path="recipes"]').forEach(el => el.href = 'cookbook.html');
     document.querySelectorAll('[data-path="progress"]').forEach(el => el.href = 'progress.html');
     document.querySelectorAll('[data-path="onboarding"]').forEach(el => el.href = 'onboarding.html');
 
@@ -447,6 +491,8 @@ function renderRecipe() {
       <div class="flex flex-wrap items-center gap-2">
         <a class="font-label-md text-label-md text-outline hover:text-primary" href="dashboard.html">תפריט שבועי</a>
         <span class="material-symbols-outlined text-xs text-outline">chevron_left</span>
+        <a class="font-label-md text-label-md text-outline hover:text-primary" href="cookbook.html">ספר מתכונים</a>
+        <span class="material-symbols-outlined text-xs text-outline">chevron_left</span>
         <span class="font-label-md text-label-md text-primary font-semibold">${SLOT_ID ? RD.SLOTS[SLOT_ID].label : typeLabel}</span>
         <span class="bg-surface-container-high text-on-surface font-label-sm text-label-sm px-2 py-0.5 rounded-full">זמן הכנה: ${d.prep} דק׳</span>
       </div>
@@ -455,12 +501,20 @@ function renderRecipe() {
         <p class="font-body-lg text-body-lg text-on-surface-variant">${escR(d.desc)}</p>
       </div>
       ${d.changes.length ? `<div id="recipe-changes" class="p-3 rounded-lg bg-tertiary-fixed text-on-surface font-body-sm text-body-sm flex items-start gap-2" role="note"><span class="material-symbols-outlined">swap_horiz</span><span><strong>התאמנו את המנה להעדפות שלך:</strong> ${escR(d.changes.join(' · '))}. המצרכים, הכמויות, הערכים והעלות כאן מעודכנים.${d.swaps.some(x => x.why === 'gluten') ? ' ודאו שעל האריזה כתוב ״ללא גלוטן״.' : ''}</span></div>` : ''}
-      <a href="cook.html?dish=${DISH_ID}${SLOT_ID ? '&slot=' + SLOT_ID : ''}&portions=${portions}" class="self-start inline-flex items-center gap-2 h-12 px-space-lg rounded-lg bg-primary text-on-primary font-label-lg text-label-lg shadow-md hover:bg-surface-tint active:scale-[0.98] transition">
-        <span class="material-symbols-outlined fill-icon">skillet</span><span>התחל לבשל (מצב בישול מודרך)</span>
-      </a>
-      <a href="short.html?dish=${DISH_ID}" class="self-start inline-flex items-center gap-2 h-12 px-space-lg rounded-lg border border-primary text-primary font-label-lg text-label-lg hover:bg-primary-fixed active:scale-[0.98] transition">
-        <span class="material-symbols-outlined fill-icon">play_circle</span><span>צפו בסרטון קצר (עד 30 שניות)</span>
-      </a>
+      <div class="flex flex-wrap items-center gap-space-sm">
+        <a href="cook.html?dish=${DISH_ID}${SLOT_ID ? '&slot=' + SLOT_ID : ''}&portions=${portions}" class="inline-flex items-center gap-2 h-12 px-space-lg rounded-lg bg-primary text-on-primary font-label-lg text-label-lg shadow-md hover:bg-surface-tint active:scale-[0.98] transition">
+          <span class="material-symbols-outlined fill-icon">skillet</span><span>התחל לבשל (מצב בישול מודרך)</span>
+        </a>
+        <a href="short.html?dish=${DISH_ID}" class="inline-flex items-center gap-2 h-12 px-space-lg rounded-lg border border-primary text-primary font-label-lg text-label-lg hover:bg-primary-fixed active:scale-[0.98] transition">
+          <span class="material-symbols-outlined fill-icon">play_circle</span><span>סרטון קצר</span>
+        </a>
+        <button type="button" id="recipe-fav-btn" aria-pressed="false" class="inline-flex items-center gap-2 h-12 px-space-md rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-label-lg text-label-lg hover:border-error hover:text-error transition">
+          <span class="material-symbols-outlined" aria-hidden="true">favorite</span><span id="recipe-fav-label">שמור לספר האישי</span>
+        </button>
+        <button type="button" id="recipe-assign-btn" class="inline-flex items-center gap-2 h-12 px-space-md rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-label-lg text-label-lg hover:border-primary hover:text-primary transition">
+          <span class="material-symbols-outlined" aria-hidden="true">calendar_add_on</span><span>שבץ בתפריט השבועי</span>
+        </button>
+      </div>
       ${notFlagship && d.library ? `<a class="p-3 rounded-lg bg-primary-fixed text-on-primary-fixed font-body-sm text-body-sm flex items-start gap-2 hover:bg-primary-fixed-dim" href="low-calorie-recipes.html"><span class="material-symbols-outlined">menu_book</span><span>מתכון מספריית המתכונים דלי הקלוריות. כאן מוצגת המנה המלאה לתפריט (עם ${escR(d.side)}). שלבי ההכנה המפורטים נמצאים <strong class="underline">בספריית המתכונים</strong>.</span></a>`
         : notFlagship ? `<div class="p-3 rounded-lg bg-secondary-fixed/40 text-on-surface font-body-sm text-body-sm flex items-start gap-2"><span class="material-symbols-outlined text-secondary">info</span><span>באב-הטיפוס, שלבי ההכנה המפורטים (עם סרטון מלא) קיימים רק למתכון הדגל. הסרטון הקצר למעלה נבנה אוטומטית מהמצרכים והשלבים. המצרכים, הכמויות והערכים התזונתיים כאן מדויקים למנה זו.</span></div>` : ''}
       <span class="font-label-md text-label-md text-on-surface-variant">ערכים תזונתיים למנה (הפס = חלק מהיעד היומי שלך)</span>
@@ -572,6 +626,160 @@ document.addEventListener('click', (e) => {
   portions = Number(b.dataset.portions);
   renderRecipe();
 });
-window.addEventListener('shelfsense:change', () => { renderRecipe(); RS.apply(); });
+window.addEventListener('shelfsense:change', () => { renderRecipe(); RS.apply(); syncRecipeCookbook(); });
+
+// ---- Personal Cookbook wiring on recipe.html ----
+const RCB = window.ShelfSenseCookbook;
+function syncRecipeCookbook() {
+  if (!RCB) return;
+  const e = RCB.entryFor(DISH_ID);
+  const fav = !!e.favorite;
+
+  const headFav = document.getElementById('recipe-fav-btn');
+  const headFavLbl = document.getElementById('recipe-fav-label');
+  if (headFav) {
+    headFav.setAttribute('aria-pressed', String(fav));
+    const icon = headFav.querySelector('.material-symbols-outlined');
+    if (icon) icon.classList.toggle('fill-icon', fav);
+    headFav.classList.toggle('border-error', fav);
+    headFav.classList.toggle('bg-error-container', fav);
+    headFav.classList.toggle('text-on-error-container', fav);
+    if (headFavLbl) headFavLbl.textContent = fav ? 'שמור בספר האישי ✓' : 'שמור לספר האישי';
+  }
+  const footFav = document.getElementById('recipe-save-book-btn');
+  const footFavLbl = document.getElementById('recipe-save-book-label');
+  if (footFav) {
+    footFav.setAttribute('aria-pressed', String(fav));
+    const icon = footFav.querySelector('.material-symbols-outlined');
+    if (icon) icon.classList.toggle('fill-icon', fav);
+    if (footFavLbl) footFavLbl.textContent = fav ? 'שמור בספר האישי ✓' : 'שמור מתכון לספר האישי';
+  }
+  const stars = document.getElementById('rcb-stars');
+  if (stars) {
+    stars.innerHTML = [1, 2, 3, 4, 5].map((n) => {
+      const on = e.rating != null && n <= e.rating;
+      return `<button type="button" data-rcb-rate="${n}" aria-label="דירוג ${n} מתוך 5" aria-pressed="${on}" class="w-9 h-9 rounded-lg hover:bg-surface-container flex items-center justify-center"><span class="material-symbols-outlined text-[26px] ${on ? 'fill-icon text-secondary' : 'text-outline'}" aria-hidden="true">star</span></button>`;
+    }).join('');
+  }
+  const noteEl = document.getElementById('rcb-note');
+  if (noteEl && document.activeElement !== noteEl) noteEl.value = e.note || '';
+  const cookedBadge = document.getElementById('rcb-cooked-badge');
+  if (cookedBadge) {
+    if (e.cooked_count > 0) {
+      const lastLbl = RCB.formatLastCooked ? RCB.formatLastCooked(e.last_cooked_at) : '';
+      cookedBadge.textContent = `בושל ${e.cooked_count === 1 ? 'פעם אחת' : e.cooked_count + ' פעמים'}${lastLbl ? ' · לאחרונה ' + lastLbl : ''}`;
+    } else {
+      cookedBadge.textContent = 'טרם סומן שבושל';
+    }
+  }
+}
+
+(function bindRecipeCookbook() {
+  const sForm = document.getElementById('recipe-search-form');
+  if (sForm) {
+    sForm.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const q = (document.getElementById('recipe-search-input')?.value || '').trim();
+      location.href = 'cookbook.html' + (q ? '?q=' + encodeURIComponent(q) : '');
+    });
+  }
+  if (!RCB) return;
+  const statusEl = document.getElementById('rcb-status');
+  const undoBtn = document.getElementById('rcb-undo-btn');
+  const pct = (x) => (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(1) + '%';
+  let lastUndo = null;
+  const setStatus = (msg, undoFn) => {
+    if (!statusEl) return;
+    lastUndo = undoFn || null;
+    statusEl.textContent = msg;
+    if (undoBtn) undoBtn.hidden = !undoFn;
+    clearTimeout(setStatus.t);
+    setStatus.t = setTimeout(() => {
+      statusEl.textContent = '';
+      if (undoBtn) undoBtn.hidden = true;
+      lastUndo = null;
+    }, undoFn ? 7000 : 4000);
+  };
+  undoBtn?.addEventListener('click', () => {
+    if (lastUndo) lastUndo();
+    setStatus('השיבוץ בוטל והתפריט שוחזר');
+  });
+
+  let rAssignRelease = null;
+  const rModal = document.getElementById('recipe-assign-modal');
+  const closeRModal = () => { if (rAssignRelease) { rAssignRelease(); rAssignRelease = null; } if (rModal) rModal.hidden = true; };
+  document.getElementById('r-assign-close')?.addEventListener('click', closeRModal);
+  rModal?.addEventListener('click', (ev) => { if (ev.target === rModal) closeRModal(); });
+
+  document.addEventListener('click', async (ev) => {
+    if (ev.target.closest('#recipe-fav-btn') || ev.target.closest('#recipe-save-book-btn')) {
+      const res = await RCB.toggleFavorite(DISH_ID);
+      syncRecipeCookbook();
+      setStatus(res.entry && res.entry.favorite ? 'נשמר בספר האישי' : 'הוסר מהספר האישי');
+      return;
+    }
+    const rBtn = ev.target.closest('[data-rcb-rate]');
+    if (rBtn) {
+      await RCB.setRating(DISH_ID, Number(rBtn.dataset.rcbRate));
+      syncRecipeCookbook();
+      setStatus('הדירוג נשמר');
+      return;
+    }
+    if (ev.target.closest('#recipe-assign-btn') && rModal) {
+      const elig = RCB.analyzeDishEligibility(DISH_ID, RS.loadProfile(), RS.currentMenu(), RS.loadCart());
+      const body = document.getElementById('r-assign-body');
+      body.innerHTML = elig.eligible
+        ? `<div class="p-3 rounded-lg bg-tertiary-fixed/50 text-on-surface font-body-sm text-body-sm">כל הסלוטים המוצגים עומדים בחוקי ShelfSense (±5% קלוריות, ±10% חלבון, אותו תקציב והגבלות).</div>` +
+          elig.eligibleSlots.map((s) => {
+            const diffText = s.costDiff === 0
+              ? 'ללא שינוי בסל'
+              : `<span dir="ltr" class="${s.costDiff < 0 ? 'text-tertiary' : 'text-secondary'} font-semibold">${s.costDiff > 0 ? '+' : '−'}${RS.money(Math.abs(s.costDiff), 2)}</span> לסל השבועי`;
+            const srvText = s.servings === 1 ? 'מנה אחת' : `${s.servings} מנות`;
+            return `<div class="p-3 rounded-xl border border-outline-variant bg-surface-container-low flex flex-col gap-2" style="font-variant-numeric: tabular-nums;">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="font-label-lg text-label-lg text-on-surface">${escR(s.label)} <span class="font-label-sm text-label-sm text-on-surface-variant">(${srvText})</span></div>
+                  <div class="font-body-sm text-body-sm text-on-surface-variant">כרגע: ${escR(s.currentDishName)}</div>
+                </div>
+                <span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-surface-container-lowest border border-outline-variant whitespace-nowrap">${diffText}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 font-label-sm text-label-sm text-on-surface-variant">
+                <span>סטייה מהיעד: <span dir="ltr">${pct(s.kcalDiff)}</span> קל׳ · <span dir="ltr">${pct(s.proteinDiff)}</span> חלבון</span>
+                <button type="button" data-r-confirm-slot="${escR(s.slot)}" ${s.alreadyAssigned ? 'disabled' : ''} class="h-9 px-3 rounded-lg ${s.alreadyAssigned ? 'bg-surface-container-high text-on-surface-variant cursor-default' : 'bg-primary text-on-primary hover:bg-surface-tint'} font-label-md text-label-md">${s.alreadyAssigned ? 'משובץ כבר' : 'שבץ כאן'}</button>
+              </div>
+            </div>`;
+          }).join('')
+        : `<div class="p-3 rounded-xl bg-secondary-fixed/60 border border-secondary/30 font-body-md text-body-md text-on-surface"><ul class="list-disc ps-5 space-y-1">${elig.reasons.map((r) => `<li>${escR(r)}</li>`).join('')}</ul></div>`;
+      rModal.hidden = false;
+      if (window.ShelfSenseA11y) rAssignRelease = window.ShelfSenseA11y.trapFocus(rModal, closeRModal);
+      return;
+    }
+    const cSlot = ev.target.closest('[data-r-confirm-slot]');
+    if (cSlot && !cSlot.disabled) {
+      const res = RCB.assignToSlot(DISH_ID, cSlot.dataset.rConfirmSlot);
+      closeRModal();
+      if (res.ok) {
+        const deltaStr = res.costDiff === 0 ? 'ללא שינוי בסל' : `${res.costDiff > 0 ? '+' : '−'}${RS.money(Math.abs(res.costDiff), 2)} לסל`;
+        setStatus(`המנה שובצה ב${res.slotLabel} (${deltaStr})`, () => res.undo());
+        document.getElementById('personal-cookbook-card')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    }
+  });
+
+  document.getElementById('rcb-save-note')?.addEventListener('click', async () => {
+    const val = document.getElementById('rcb-note')?.value || '';
+    const res = await RCB.setNote(DISH_ID, val);
+    syncRecipeCookbook();
+    setStatus(res.synced ? 'ההערה נשמרה בענן' : 'ההערה נשמרה מקומית');
+  });
+  document.getElementById('rcb-cooked-btn')?.addEventListener('click', async () => {
+    await RCB.recordCooked(DISH_ID);
+    syncRecipeCookbook();
+    setStatus('נוסף בישול לספר האישי (+1)');
+  });
+  window.addEventListener('shelfsense:cookbook', syncRecipeCookbook);
+  syncRecipeCookbook();
+  RCB.fetchAll().then(syncRecipeCookbook).catch(() => {});
+})();
 </script></body></html>
 

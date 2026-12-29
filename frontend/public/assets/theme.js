@@ -294,7 +294,7 @@
 
   const TABS = [
     { href: 'dashboard.html', icon: 'calendar_view_week', label: 'תפריט' },
-    { href: 'recipe.html', icon: 'menu_book', label: 'מתכונים' },
+    { href: 'cookbook.html', icon: 'menu_book', label: 'מתכונים' },
     { href: 'cart.html', icon: 'shopping_cart', label: 'סל', badge: true },
     { href: 'progress.html', icon: 'monitoring', label: 'מעקב' },
     { href: 'onboarding.html', icon: 'person', label: 'פרופיל' }
@@ -305,7 +305,7 @@
     const nav = document.createElement('nav');
     nav.id = 'ss-tabbar';
     nav.setAttribute('aria-label', 'ניווט ראשי');
-    const current = page === 'low-calorie-recipes.html' ? 'recipe.html' : page;
+    const current = (page === 'recipe.html' || page === 'low-calorie-recipes.html') ? 'cookbook.html' : page;
     nav.innerHTML = TABS.map((t) => `<a href="${t.href}"${t.href === current ? ' aria-current="page"' : ''}>
         <span class="material-symbols-outlined" aria-hidden="true">${t.icon}</span><span>${t.label}</span>
         ${t.badge ? '<span class="ss-badge" data-ss="cart-lines"></span>' : ''}</a>`).join('');

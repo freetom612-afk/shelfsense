@@ -10,7 +10,7 @@
 
 ## מבנה וסביבות (frontend / backend)
 - `frontend/` — האתר הסטטי ב-`frontend/public/` ושרת קטן `frontend/server.js` (בענן מייצר את `assets/config.js` ואת `assets/catalog.js` לפי הסביבה). **כל נתיבי `*.html` ו-`assets/` בהמשך הקובץ יחסיים ל-`frontend/public/`.**
-- `backend/` — API ב-Express: מאמת את אסימון Neon Auth ושומר את נתוני המשתמש ב-Postgres; `/api/catalog` מגיש מוצרים ומנות ממסד הנתונים; `/api/progress` מנהל היסטוריית שבועות ושקילות; `/api/orna` מפעיל את אורנה AI (Gemini Interactions API); `/health`. בדיקות: `npm test` בתוך `backend/`.
+- `backend/` — API ב-Express: מאמת את אסימון Neon Auth ושומר את נתוני המשתמש ב-Postgres; `/api/catalog` מגיש מוצרים ומנות ממסד הנתונים; `/api/progress` מנהל היסטוריית שבועות ושקילות; `/api/cookbook` מנהל את הספר האישי (מועדפים, דירוג, הערות ומונה בישולים); `/api/orna` מפעיל את אורנה AI (Gemini Interactions API); `/health`. בדיקות: `npm test` בתוך `backend/`.
 - מסד הנתונים: Neon, פרויקט `shelfsense` (`square-term-39420977`), ענף `main` ל-production וענף `dev` ל-dev. הסכמה ב-`backend/db/`; `npm run migrate` רץ לפני כל פריסה (pre-deploy). הגדרות הפריסה (ענף, תיקייה, פקודות, health check) שמורות ב-Railway עצמו.
 - אחרי שינוי מוצרים או מנות ב-`data.js`: `node scripts/export-catalog.js` (מעדכן את `backend/db/catalog.json`).
 - פריסה: Railway, סביבות `production` (ענף `main`) ו-`dev` (ענף `dev`), בכל אחת שירותים `frontend` ו-`backend`. GitHub Pages כבר לא בשימוש.
@@ -33,7 +33,8 @@
 | `login.html` | כניסה והרשמה מול Neon Auth (סיסמה של 8 תווים לפחות) |
 | `onboarding.html` | שאלון ב-4 צעדים: נתונים פיזיים, מטרה, תקציב (₪280 / ₪380 / ₪520), העדפות ורכיבים שנואים |
 | `dashboard.html` | התפריט השבועי: 2 ארוחות עוגן, 2 ארוחות מהירות, ארוחת בוקר וארוחת גיבוי מהמזווה. כולל "החלף מנה" |
-| `recipe.html` | מתכון: מצרכים מפוצלים למתכלים ולמזווה, 1/3/5 מנות, שלבים עם טיימר |
+| `cookbook.html` | ספר מתכונים אינטראקטיבי מלא: כל 55 המנות, חיפוש וסינון, מועדפים, דירוג, הערות אישיות בענן ושיבוץ חוקי בתפריט השבועי |
+| `recipe.html` | מתכון: מצרכים מפוצלים למתכלים ולמזווה, 1/3/5 מנות, שלבים עם טיימר, מועדפים, דירוג והערות אישיות |
 | `cook.html` | מצב בישול מודרך במסך מלא, שלב אחר שלב |
 | `short.html` | סרטון מתכון קצר (עד 29 שניות) לכל מנה, נוצר בדפדפן בלי קובצי וידאו |
 | `low-calorie-recipes.html` | ספריית 10 מתכונים דלי קלוריות, עם סינון |
@@ -78,6 +79,7 @@ assets/
   auth.js                 כניסה, session ותפריט חשבון
   theme.js                עיצוב משותף וסרגל ניווט במובייל
   progress.js             לקוח היסטוריה, גרפי SVG וייצוא CSV
+  cookbook.js             לקוח ספר המתכונים, סינון, שיבוץ חוקי ומועדפים בענן
   a11y.js                 נגישות
   orna.js                 הצ'אט של אורנה
   recipes.js              10 המתכונים דלי הקלוריות

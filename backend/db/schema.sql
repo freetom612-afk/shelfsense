@@ -181,3 +181,27 @@ CREATE INDEX IF NOT EXISTS weight_logs_user_date ON public.weight_logs (user_id,
 REVOKE ALL ON public.weekly_snapshots, public.weight_logs FROM PUBLIC, anonymous, authenticated;
 ALTER TABLE public.weekly_snapshots ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.weight_logs ENABLE ROW LEVEL SECURITY;
+
+-- Personal cookbook: per-user favorite dishes, 1-5 ratings, personal notes, and cook counter (backend-only).
+CREATE TABLE IF NOT EXISTS public.cookbook_entries (
+  user_id text NOT NULL,
+  dish_id text NOT NULL,
+  favorite boolean NOT NULL DEFAULT false,
+  rating integer CHECK (rating IS NULL OR rating BETWEEN 1 AND 5),
+  note text NOT NULL DEFAULT '' CHECK (char_length(note) <= 300),
+  cooked_count integer NOT NULL DEFAULT 0 CHECK (cooked_count BETWEEN 0 AND 999),
+  last_cooked_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, dish_id)
+);
+CREATE INDEX IF NOT EXISTS cookbook_entries_user_fav
+  ON public.cookbook_entries (user_id, favorite, updated_at DESC);
+
+DROP TRIGGER IF EXISTS trg_cookbook_entries_updated_at ON public.cookbook_entries;
+CREATE TRIGGER trg_cookbook_entries_updated_at
+  BEFORE UPDATE ON public.cookbook_entries
+  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+REVOKE ALL ON public.cookbook_entries FROM PUBLIC, anonymous, authenticated;
+ALTER TABLE public.cookbook_entries ENABLE ROW LEVEL SECURITY;
