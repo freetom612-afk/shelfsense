@@ -375,3 +375,23 @@ test('frontend assets/cookbook.js queues offline patches and flushes before fetc
   assert.strictEqual(synced.cooked_count, 1);
   assert.ok(restCalls.some((c) => c.method === 'PUT' && c.urlPath === '/api/cookbook/mex-chicken'));
 });
+
+test('all referenced dish images exist on disk and stay in sync between catalog.json and data.js', () => {
+  const catalog = JSON.parse(read('backend/db/catalog.json'));
+  const sandbox = { window: {} };
+  sandbox.window = sandbox;
+  vm.runInNewContext(read('frontend/public/assets/data.js'), sandbox, { filename: 'data.js' });
+  const dataDishes = sandbox.window.ShelfSenseData.DISHES;
+
+  const catImgs = Object.entries(catalog.dishes).filter(([, d]) => d.img).map(([id, d]) => [id, d.img]).sort();
+  const dataImgs = Object.entries(dataDishes).filter(([, d]) => d.img).map(([id, d]) => [id, d.img]).sort();
+  assert.deepStrictEqual(catImgs, dataImgs);
+  assert.strictEqual(catImgs.length, 18);
+
+  for (const [id, rel] of catImgs) {
+    const abs = path.join(ROOT, 'frontend/public', rel);
+    assert.ok(fs.existsSync(abs), `Missing image for ${id}: ${abs}`);
+    const stat = fs.statSync(abs);
+    assert.ok(stat.size > 5000, `Image too small for ${id}: ${stat.size} bytes`);
+  }
+});

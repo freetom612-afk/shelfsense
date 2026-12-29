@@ -679,6 +679,24 @@
     Object.assign(PRODUCTS, catalog.products);
     Object.assign(DISHES, catalog.dishes);
   }
+  const EXTRA_IMG = {
+    'turkey-shawarma': 'assets/img/dish-turkey-shawarma.jpg',
+    'teriyaki-chicken': 'assets/img/dish-teriyaki-chicken.jpg',
+    'beef-mushroom': 'assets/img/dish-beef-mushroom.jpg',
+    'entrecote': 'assets/img/dish-entrecote.jpg',
+    'tofu-teriyaki': 'assets/img/dish-tofu-teriyaki.jpg',
+    'lentil-tofu': 'assets/img/dish-lentil-tofu.jpg',
+    'lentil-chili': 'assets/img/dish-lentil-chili.jpg',
+    'stuffed-peppers': 'assets/img/dish-stuffed-peppers.jpg',
+    'lentil-pumpkin-soup': 'assets/img/dish-lentil-pumpkin-soup.jpg',
+    'tahini-chicken-quinoa': 'assets/img/dish-tahini-chicken-quinoa.jpg',
+    'lentil-chicken-feta-salad': 'assets/img/dish-lentil-chicken-feta-salad.jpg',
+    'salmon-bulgur': 'assets/img/dish-salmon-bulgur.jpg',
+    'palak-tofu': 'assets/img/dish-palak-tofu.jpg'
+  };
+  Object.keys(EXTRA_IMG).forEach((id) => {
+    if (DISHES[id] && !DISHES[id].img) DISHES[id].img = EXTRA_IMG[id];
+  });
 
   window.ShelfSenseData = {
     PRODUCTS, DISHES, SLOTS, KCAL_TOL, PROTEIN_TOL,
