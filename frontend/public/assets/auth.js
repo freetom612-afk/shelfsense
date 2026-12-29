@@ -85,6 +85,7 @@
         const cleanName = String(name || '').trim().slice(0, 40);
         const initProfile = Object.assign({}, SS.DEFAULT_PROFILE, {
           name: cleanName || (res.user && res.user.name) || '',
+          themePref: window.ShelfSenseTheme ? window.ShelfSenseTheme.get() : SS.DEFAULT_PROFILE.themePref,
           completed: false
         });
         SS.saveProfile(initProfile);

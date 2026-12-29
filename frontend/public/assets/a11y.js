@@ -15,6 +15,8 @@
 (function () {
   const KEY = 'shelfsense_a11y';
   const THEME_KEY = 'shelfsense_theme';
+  const THEME_TS_KEY = 'shelfsense_theme_ts';
+  const THEME_DIRTY_KEY = 'shelfsense_theme_dirty';
   const VALID_THEMES = ['light', 'dark', 'system'];
   const DEFAULT_THEME = 'light';
   const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
@@ -24,7 +26,8 @@
   const sessionEmail = () => {
     try { const s = JSON.parse(localStorage.getItem('shelfsense_session')); return s && s.email ? String(s.email) : ''; } catch (e) { return ''; }
   };
-  const acctThemeKey = () => { const em = sessionEmail(); return em ? THEME_KEY + ':' + em : ''; };
+  const scopedKey = (base) => { const em = sessionEmail(); return em ? base + ':' + em : ''; };
+  const acctThemeKey = () => scopedKey(THEME_KEY);
   const normTheme = (v) => (VALID_THEMES.includes(v) ? v : DEFAULT_THEME);
   const readThemePref = () => {
     try {
@@ -32,6 +35,41 @@
       const v = (ak && localStorage.getItem(ak)) || localStorage.getItem(THEME_KEY);
       return normTheme(v);
     } catch (e) { return DEFAULT_THEME; }
+  };
+  const readThemeTs = () => {
+    try {
+      const ak = scopedKey(THEME_TS_KEY);
+      const raw = (ak && localStorage.getItem(ak)) || localStorage.getItem(THEME_TS_KEY);
+      const n = Number(raw);
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    } catch (e) { return 0; }
+  };
+  const isThemeDirty = () => {
+    try {
+      const ak = scopedKey(THEME_DIRTY_KEY);
+      if (ak && localStorage.getItem(ak) !== null) return localStorage.getItem(ak) === '1';
+      return localStorage.getItem(THEME_DIRTY_KEY) === '1';
+    } catch (e) { return false; }
+  };
+  const writeThemeMeta = (ts, dirty) => {
+    try {
+      const akTs = scopedKey(THEME_TS_KEY);
+      const akDirty = scopedKey(THEME_DIRTY_KEY);
+      if (ts !== null && ts !== undefined) {
+        const val = String(Math.max(0, Number(ts) || 0));
+        if (akTs) localStorage.setItem(akTs, val);
+        localStorage.setItem(THEME_TS_KEY, val);
+      }
+      if (dirty !== null && dirty !== undefined) {
+        if (dirty) {
+          if (akDirty) localStorage.setItem(akDirty, '1');
+          localStorage.setItem(THEME_DIRTY_KEY, '1');
+        } else {
+          if (akDirty) localStorage.removeItem(akDirty);
+          localStorage.removeItem(THEME_DIRTY_KEY);
+        }
+      }
+    } catch (e) { /* storage blocked */ }
   };
   const writeThemePref = (pref) => {
     try {
@@ -72,20 +110,36 @@
     DEFAULT: DEFAULT_THEME,
     get: () => themePref,
     isDark: () => resolveDark(themePref),
+    getUpdatedAt: () => readThemeTs(),
+    isDirty: () => isThemeDirty(),
+    markSynced(syncedPref, serverTs) {
+      if (syncedPref && syncedPref !== themePref) return false;
+      const curTs = readThemeTs();
+      const nextTs = serverTs && Number(serverTs) > curTs ? Number(serverTs) : null;
+      writeThemeMeta(nextTs, false);
+      return true;
+    },
     set(pref, opts) {
       const clean = normTheme(pref);
+      const src = (opts && opts.source) || 'user';
       themePref = clean;
       writeThemePref(clean);
-      applyTheme(clean, (opts && opts.source) || 'user');
+      if (src === 'user') {
+        writeThemeMeta(Date.now(), true);
+      } else if (src === 'cloud') {
+        const ts = (opts && Number(opts.updatedAt) > 0) ? Number(opts.updatedAt) : Date.now();
+        writeThemeMeta(ts, false);
+      }
+      applyTheme(clean, src);
       return clean;
     },
     toggle() {
       return themeApi.set(themeApi.isDark() ? 'light' : 'dark', { source: 'user' });
     },
-    syncFromAccount() {
+    syncFromAccount(source) {
       const next = readThemePref();
       themePref = next;
-      applyTheme(next, 'account');
+      applyTheme(next, source || 'account');
       return next;
     }
   };
@@ -104,6 +158,10 @@
       themePref = next;
       applyTheme(next, 'storage');
     }
+  });
+  // Re-sync when restored from browser Back/Forward Cache (bfcache)
+  window.addEventListener('pageshow', () => {
+    themeApi.syncFromAccount('pageshow');
   });
 
   const DEFAULTS = { size: 0, contrast: false, links: false, font: false, spacing: false, motion: false };
