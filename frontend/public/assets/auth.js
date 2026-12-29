@@ -227,6 +227,7 @@
             <button type="button" class="ss-u-theme-btn" data-menu-theme="system" aria-pressed="false">מערכת</button>
           </div>
         </div>
+        <a role="menuitem" class="ss-u-link" href="cookbook.html?tab=favorites">הספר האישי שלי (מועדפים)</a>
         <a role="menuitem" class="ss-u-link" href="account.html">הגדרות חשבון ושיתוף</a>
         <a role="menuitem" class="ss-u-link" href="progress.html">מעקב התקדמות והיסטוריה</a>
         <a role="menuitem" class="ss-u-link" href="onboarding.html">עריכת פרופיל ותזונה</a>
