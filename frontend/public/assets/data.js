@@ -692,7 +692,21 @@
     'tahini-chicken-quinoa': 'assets/img/dish-tahini-chicken-quinoa.jpg',
     'lentil-chicken-feta-salad': 'assets/img/dish-lentil-chicken-feta-salad.jpg',
     'salmon-bulgur': 'assets/img/dish-salmon-bulgur.jpg',
-    'palak-tofu': 'assets/img/dish-palak-tofu.jpg'
+    'palak-tofu': 'assets/img/dish-palak-tofu.jpg',
+    'thighs-sweetpot': 'assets/img/dish-thighs-sweetpot.jpg',
+    'frozen-fish': 'assets/img/dish-frozen-fish.jpg',
+    'salmon-quinoa': 'assets/img/dish-salmon-quinoa.jpg',
+    'chicken-ptitim': 'assets/img/dish-chicken-ptitim.jpg',
+    'beef-stirfry': 'assets/img/dish-beef-stirfry.jpg',
+    'lemon-chicken-tray': 'assets/img/dish-lemon-chicken-tray.jpg',
+    'herb-salmon': 'assets/img/dish-herb-salmon.jpg',
+    'stuffed-sweet-potato': 'assets/img/dish-stuffed-sweet-potato.jpg',
+    'beef-potato-skillet': 'assets/img/dish-beef-potato-skillet.jpg',
+    'tuna-salad': 'assets/img/dish-tuna-salad.jpg',
+    'tofu-shakshuka': 'assets/img/dish-tofu-shakshuka.jpg',
+    'tuna-tortilla': 'assets/img/dish-tuna-tortilla.jpg',
+    'tofu-wrap': 'assets/img/dish-tofu-wrap.jpg',
+    'lentil-tahini-bowl': 'assets/img/dish-lentil-tahini-bowl.jpg'
   };
   Object.keys(EXTRA_IMG).forEach((id) => {
     if (DISHES[id] && !DISHES[id].img) DISHES[id].img = EXTRA_IMG[id];
