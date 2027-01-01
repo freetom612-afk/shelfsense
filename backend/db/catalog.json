@@ -2573,7 +2573,7 @@
     "עוף",
     "אורז"
    ],
-   "img": "",
+   "img": "assets/img/dish-chicken-rice-bowl.jpg",
    "type": "quick",
    "name": "קערת עוף, אורז וירקות טריים",
    "desc": "חזה עוף צלוי, אורז בסמטי, מלפפון ועגבניה — ללא גלוטן.",
@@ -2661,7 +2661,7 @@
     "גבינה",
     "ביצים"
    ],
-   "img": "",
+   "img": "assets/img/dish-cottage-toast.jpg",
    "type": "breakfast",
    "name": "טוסט מחמצת, קוטג׳ וביצה",
    "desc": "פרוסות מחמצת עם קוטג׳ 5%, ביצה קשה ומלפפון.",
@@ -2709,7 +2709,7 @@
     "בוטנים",
     "בננה"
    ],
-   "img": "",
+   "img": "assets/img/dish-oats-pb.jpg",
    "type": "breakfast",
    "name": "שיבולת שועל, משקה סויה וחמאת בוטנים",
    "desc": "דייסת שיבולת שועל במשקה סויה עם חמאת בוטנים ובננה.",
@@ -2756,7 +2756,7 @@
     "ביצים",
     "תפוחי אדמה"
    ],
-   "img": "",
+   "img": "assets/img/dish-eggs-potato.jpg",
    "type": "breakfast",
    "name": "חביתה, תפוח אדמה אפוי וירקות",
    "desc": "חביתה מ-3 ביצים, תפוח אדמה אפוי וסלט ירקות — ללא גלוטן וללא לקטוז.",
@@ -3066,7 +3066,7 @@
     "עגבניות",
     "אורז"
    ],
-   "img": "",
+   "img": "assets/img/dish-turkey-meatballs.jpg",
    "type": "anchor",
    "library": true,
    "side": "70 ג׳ אורז מלא",
@@ -3263,7 +3263,7 @@
     "גבינה",
     "קוטג׳"
    ],
-   "img": "",
+   "img": "assets/img/dish-green-shakshuka.jpg",
    "type": "quick",
    "library": true,
    "side": "פרוסת מחמצת",
@@ -3393,7 +3393,7 @@
     "דגים",
     "חומוס"
    ],
-   "img": "",
+   "img": "assets/img/dish-tuna-chickpea-salad.jpg",
    "type": "quick",
    "library": true,
    "side": "מנה מוגדלת של טונה וחומוס",
@@ -3458,7 +3458,7 @@
     "סויה",
     "אורז"
    ],
-   "img": "",
+   "img": "assets/img/dish-tofu-broccoli-stirfry.jpg",
    "type": "quick",
    "library": true,
    "side": "מנת טופו מוגדלת",
@@ -3523,7 +3523,7 @@
     "קינואה",
     "גבינה"
    ],
-   "img": "",
+   "img": "assets/img/dish-quinoa-egg-bowl.jpg",
    "type": "breakfast",
    "library": true,
    "side": "שתי ביצים וקוטג׳ במקום אבוקדו וטחינה",
@@ -3990,7 +3990,7 @@
     "פטה",
     "תרד"
    ],
-   "img": "",
+   "img": "assets/img/dish-feta-spinach-omelet.jpg",
    "type": "quick",
    "name": "חביתת תרד ופטה עם פרוסת לחם",
    "desc": "חביתה מ-2 ביצים עם תרד וגבינת פטה, ופרוסת לחם לצד.",
@@ -4129,7 +4129,7 @@
     "מלפפון",
     "עגבניות"
    ],
-   "img": "",
+   "img": "assets/img/dish-chicken-veggie-wrap.jpg",
    "type": "quick",
    "name": "ראפ עוף, מלפפון וטחינה",
    "desc": "פרוסות חזה עוף עם מלפפון ועגבנייה ורוטב טחינה בשתי טורטיות מלאות.",
@@ -4195,7 +4195,7 @@
     "אבוקדו",
     "עגבניות"
    ],
-   "img": "",
+   "img": "assets/img/dish-tuna-avocado-toast.jpg",
    "type": "quick",
    "name": "טוסט טונה ואבוקדו",
    "desc": "לחם קלוי עם מחית אבוקדו, טונה במים ועגבנייה.",
@@ -4534,7 +4534,7 @@
     "גזר",
     "לימון"
    ],
-   "img": "",
+   "img": "assets/img/dish-turkish-lentil-soup.jpg",
    "type": "quick",
    "name": "מרק עדשים טורקי עם תרד ולימון",
    "desc": "מרק עדשים כתומות מהיר עם גזר, בצל ותרד, בתיבול כמון ופפריקה וסחיטת לימון.",

@@ -386,7 +386,7 @@ test('all referenced dish images exist on disk and stay in sync between catalog.
   const catImgs = Object.entries(catalog.dishes).filter(([, d]) => d.img).map(([id, d]) => [id, d.img]).sort();
   const dataImgs = Object.entries(dataDishes).filter(([, d]) => d.img).map(([id, d]) => [id, d.img]).sort();
   assert.deepStrictEqual(catImgs, dataImgs);
-  assert.strictEqual(catImgs.length, 32);
+  assert.strictEqual(catImgs.length, 45);
 
   for (const [id, rel] of catImgs) {
     const abs = path.join(ROOT, 'frontend/public', rel);
