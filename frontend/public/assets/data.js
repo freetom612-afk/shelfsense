@@ -679,6 +679,10 @@
     Object.assign(PRODUCTS, catalog.products);
     Object.assign(DISHES, catalog.dishes);
   }
+  // Ensure every dish has a local photo path even before `npm run migrate` updates the DB catalog.
+  Object.keys(DISHES).forEach((id) => {
+    if (!DISHES[id].img) DISHES[id].img = 'assets/img/dish-' + id + '.jpg';
+  });
 
   window.ShelfSenseData = {
     PRODUCTS, DISHES, SLOTS, KCAL_TOL, PROTEIN_TOL,
