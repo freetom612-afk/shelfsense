@@ -679,50 +679,9 @@
     Object.assign(PRODUCTS, catalog.products);
     Object.assign(DISHES, catalog.dishes);
   }
-  const EXTRA_IMG = {
-    'turkey-shawarma': 'assets/img/dish-turkey-shawarma.jpg',
-    'teriyaki-chicken': 'assets/img/dish-teriyaki-chicken.jpg',
-    'beef-mushroom': 'assets/img/dish-beef-mushroom.jpg',
-    'entrecote': 'assets/img/dish-entrecote.jpg',
-    'tofu-teriyaki': 'assets/img/dish-tofu-teriyaki.jpg',
-    'lentil-tofu': 'assets/img/dish-lentil-tofu.jpg',
-    'lentil-chili': 'assets/img/dish-lentil-chili.jpg',
-    'stuffed-peppers': 'assets/img/dish-stuffed-peppers.jpg',
-    'lentil-pumpkin-soup': 'assets/img/dish-lentil-pumpkin-soup.jpg',
-    'tahini-chicken-quinoa': 'assets/img/dish-tahini-chicken-quinoa.jpg',
-    'lentil-chicken-feta-salad': 'assets/img/dish-lentil-chicken-feta-salad.jpg',
-    'salmon-bulgur': 'assets/img/dish-salmon-bulgur.jpg',
-    'palak-tofu': 'assets/img/dish-palak-tofu.jpg',
-    'thighs-sweetpot': 'assets/img/dish-thighs-sweetpot.jpg',
-    'frozen-fish': 'assets/img/dish-frozen-fish.jpg',
-    'salmon-quinoa': 'assets/img/dish-salmon-quinoa.jpg',
-    'chicken-ptitim': 'assets/img/dish-chicken-ptitim.jpg',
-    'beef-stirfry': 'assets/img/dish-beef-stirfry.jpg',
-    'lemon-chicken-tray': 'assets/img/dish-lemon-chicken-tray.jpg',
-    'herb-salmon': 'assets/img/dish-herb-salmon.jpg',
-    'stuffed-sweet-potato': 'assets/img/dish-stuffed-sweet-potato.jpg',
-    'beef-potato-skillet': 'assets/img/dish-beef-potato-skillet.jpg',
-    'tuna-salad': 'assets/img/dish-tuna-salad.jpg',
-    'tofu-shakshuka': 'assets/img/dish-tofu-shakshuka.jpg',
-    'tuna-tortilla': 'assets/img/dish-tuna-tortilla.jpg',
-    'tofu-wrap': 'assets/img/dish-tofu-wrap.jpg',
-    'lentil-tahini-bowl': 'assets/img/dish-lentil-tahini-bowl.jpg',
-    'turkey-meatballs': 'assets/img/dish-turkey-meatballs.jpg',
-    'chicken-rice-bowl': 'assets/img/dish-chicken-rice-bowl.jpg',
-    'green-shakshuka': 'assets/img/dish-green-shakshuka.jpg',
-    'tuna-chickpea-salad': 'assets/img/dish-tuna-chickpea-salad.jpg',
-    'tofu-broccoli-stirfry': 'assets/img/dish-tofu-broccoli-stirfry.jpg',
-    'feta-spinach-omelet': 'assets/img/dish-feta-spinach-omelet.jpg',
-    'chicken-veggie-wrap': 'assets/img/dish-chicken-veggie-wrap.jpg',
-    'tuna-avocado-toast': 'assets/img/dish-tuna-avocado-toast.jpg',
-    'turkish-lentil-soup': 'assets/img/dish-turkish-lentil-soup.jpg',
-    'cottage-toast': 'assets/img/dish-cottage-toast.jpg',
-    'oats-pb': 'assets/img/dish-oats-pb.jpg',
-    'eggs-potato': 'assets/img/dish-eggs-potato.jpg',
-    'quinoa-egg-bowl': 'assets/img/dish-quinoa-egg-bowl.jpg'
-  };
-  Object.keys(EXTRA_IMG).forEach((id) => {
-    if (DISHES[id] && !DISHES[id].img) DISHES[id].img = EXTRA_IMG[id];
+  // Ensure every dish has a local photo path even before `npm run migrate` updates the DB catalog.
+  Object.keys(DISHES).forEach((id) => {
+    if (!DISHES[id].img) DISHES[id].img = 'assets/img/dish-' + id + '.jpg';
   });
 
   window.ShelfSenseData = {
